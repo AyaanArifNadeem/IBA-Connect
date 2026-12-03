@@ -1,0 +1,28 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage{ibaconnect}
+\docinfo{Sprint 2 Test Plan Addendum: Gender Search}{1.0}{3 Dec 2026}
+
+\begin{document}
+\makedoctitle
+
+This addendum covers the gender profile and directory-filter requirement (FR1.11, FR2.4, US2.7). The Sprint 1 test strategy in \texttt{docs/testing/test-plan.tex} continues to apply.
+
+\section*{Scope}
+\begin{itemize}
+  \item Optional profile selection is persisted; unset values can be set during setup or later editing.
+  \item Members can change or clear a saved value through profile editing; omitted values preserve the saved choice.
+  \item The schema migration leaves existing user records unset; no demographic values are inferred.
+  \item Directory filtering matches only the selected searchable gender, composes with other filters and free-text search, and rejects unsupported values.
+  \item An unset profile is never returned by any gender selection; each explicit value (Male, Female, N/A) is filterable.
+\end{itemize}
+
+\section*{Automated and documented cases}
+\begin{itemize}
+  \item TC-094: positive opt-in and gender filter combined with free text.
+  \item TC-095: unset values do not match; N/A is filterable and invalid values are rejected.
+  \item TC-096: old profiles remain unset until a member selects a value; later changes and clearing are supported.
+\end{itemize}
+
+\textbf{Execution rule:} record actual output and pass/fail in \texttt{docs/testing/test-cases.json} only after running the corresponding test. Do not mark these cases as passed based on implementation alone.
+
+\end{document}

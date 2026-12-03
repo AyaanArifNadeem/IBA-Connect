@@ -1,5 +1,5 @@
 {
-  "$comment": "Sprint 1 test cases, written from the acceptance criteria. Course template columns. Fill 'actual' and 'result' only from real test runs. 'automated' names the test file that covers the case, once it exists.",
+  "$comment": "Test cases across sprints, written from acceptance criteria. Course template columns. Fill actual and result only from real test runs. automated names the test file that covers the case.",
   "cases": [
     {
       "id": "TC-001",
@@ -1494,6 +1494,64 @@
       "expected": "Refused; post stays open",
       "actual": "Another member closing it: 403; post still OPEN.",
       "result": "Pass"
+    },
+    {
+      "id": "TC-094",
+      "req": "FR2.4",
+      "feature": "Gender directory filter",
+      "scenario": "A member who selects a gender appears when that value is filtered (US2.7)",
+      "type": "Positive",
+      "pre": "Signed in; profiles exist with Male, Female, N/A and unset values",
+      "steps": [
+        "Open profile edit and select Female",
+        "Save the profile",
+        "Open directory filters and select Female",
+        "Apply the filter"
+      ],
+      "data": "gender=FEMALE",
+      "expected": "The voluntarily selected profile is returned; Male, N/A and unset profiles are excluded, and the filter combines with search",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/filters.test.ts; tests/integration/profile-routes.test.ts"
+    },
+    {
+      "id": "TC-095",
+      "req": "FR2.4",
+      "feature": "Gender directory filter",
+      "scenario": "Unset profiles do not match; N/A is a selectable and filterable value",
+      "type": "Negative",
+      "pre": "Signed in; profiles include unset and prefer-not-to-say values",
+      "steps": [
+        "Open the directory",
+        "Filter by N/A",
+        "Apply the filter",
+        "Try submitting an unsupported gender value"
+      ],
+      "data": "gender=NA; gender=UNKNOWN",
+      "expected": "Only members who selected N/A appear; unset profiles do not appear; unsupported values are rejected",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/filters.test.ts"
+    },
+    {
+      "id": "TC-096",
+      "req": "FR1.11",
+      "feature": "Optional gender profile",
+      "scenario": "Existing profiles stay unset until selected; saved gender can be edited or cleared",
+      "type": "Positive",
+      "pre": "A profile created before gender collection exists",
+      "steps": [
+        "Open profile edit",
+        "Confirm Gender is unset",
+        "Select Female and save",
+        "Change the saved value to Male",
+        "Clear the value to null through the API"
+      ],
+      "data": "gender=null, FEMALE, MALE, null",
+      "expected": "The earlier profile starts unset; Female can be changed to Male and then cleared",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/profile-routes.test.ts"
     }
   ]
 }

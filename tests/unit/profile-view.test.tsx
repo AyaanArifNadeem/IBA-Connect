@@ -12,6 +12,7 @@ const profile: MemberProfile = {
   batch: 2023,
   programme: "BS Computer Science",
   department: "Computer Science",
+  gender: null,
   semester: 7,
   bio: "Ask me about databases",
   field: null,
@@ -52,5 +53,10 @@ describe("ProfileView (US2.6)", () => {
   it("offers an edit link on your own profile", () => {
     render(<ProfileView profile={{ ...profile, isSelf: true, email: "me@khi.iba.edu.pk" }} />);
     expect(screen.getByRole("link", { name: "Edit your profile" })).toHaveAttribute("href", "/profile/edit");
+  });
+
+  it("shows a member's voluntarily shared gender", () => {
+    render(<ProfileView profile={{ ...profile, gender: "FEMALE" }} />);
+    expect(screen.getByText("BS Computer Science · Computer Science · Batch 2023 · Semester 7 · Female")).toBeInTheDocument();
   });
 });

@@ -1,6 +1,6 @@
 \documentclass[10pt,a4paper]{article}
 \usepackage{ibaconnect}
-\docinfo{Software Requirement Specification}{1.1}{18 Nov 2026}
+\docinfo{Software Requirement Specification}{1.2}{3 Dec 2026}
 
 % \fr{id}{title}{description}{inputs}{outputs}{rationale}{priority}{dependencies}
 \newcommand{\fr}[8]{%
@@ -21,7 +21,7 @@ Software Engineering, Fall 2026\\[14mm]
 \begin{tabular}{ll}
 \textbf{Team name:} NameNotFound & \textbf{Instructor:} Mr.\ Ahsan Jawed\\
 \textbf{Class section:} 102110 & \textbf{Milestone:} Software Requirement Specification\\
-\textbf{Version:} 1.1 & \textbf{Date:} 18 Nov 2026\\
+\textbf{Version:} 1.2 & \textbf{Date:} 3 Dec 2026\\
 \end{tabular}\\[10mm]
 \textbf{Team members}\\[2mm]
 \begin{tabular}{rll}
@@ -41,6 +41,7 @@ Software Engineering, Fall 2026\\[14mm]
 \begin{revisions}
 1.0 & Oct 2026 & Team NameNotFound & Submitted SRS (PDF).\\
 1.1 & 18 Nov 2026 & Ahmed Abdul Rahim & Rebuilt in LaTeX from v1.0 without changing the requirements, except: email provider Resend $\rightarrow$ Brevo; F7 Practice quizzes removed from scope (sprint planning, replacement to follow for Sprint 2); request limit and cooldown values (FR3.1), chat polling (FR3.8) and idle session limit (FR1.6) made specific; data model notes from the Sprint 1 implementation (6.1). Changes are marked \vone{\ldots}.\\
+1.2 & 3 Dec 2026 & Team NameNotFound & Add optional self-declared gender profile value and combinable directory filter (FR1.11, FR2.4); existing values remain unset and are never inferred.\\
 \end{revisions}
 
 \newpage
@@ -48,7 +49,7 @@ Software Engineering, Fall 2026\\[14mm]
 \newpage
 
 \section{Introduction}
-This SRS is accompanied by the companion document \emph{System Diagrams and User Stories}, which holds all system diagrams, the use cases and the 40 user stories with acceptance criteria.
+This SRS is accompanied by the companion document \emph{System Diagrams and User Stories}, which holds all system diagrams, the use cases and the 41 user stories with acceptance criteria.
 
 \subsection{Purpose}
 This document defines the functional, non-functional, interface, data and domain requirements for developing IBA Connect, a verified, IBA-only web platform that helps current students and alumni find the specific person they need on campus: a study partner, a project teammate, a senior who has already taken a course, or an alumnus working in a field of interest. The platform also provides private study and project groups with shared resources and practice quizzes. It replaces scattered, batch-bound WhatsApp groups with a searchable, persistent campus network.
@@ -57,8 +58,8 @@ This document defines the functional, non-functional, interface, data and domain
 IBA Connect will:
 \begin{itemize}
 \item Verify identity through IBA university accounts so that only real IBA students and alumni are admitted.
-\item Provide structured, self-declared profiles (batch, programme, department, courses, skills, bio).
-\item Let users search a directory by name, skill, course, and availability to advise.
+\item Provide structured, self-declared profiles (batch, programme, department, optional gender, courses, skills, bio).
+\item Let users search a directory by name, skill, course, and availability to advise; filter by voluntarily supplied gender.
 \item Support connection requests (send, accept, decline) followed by private one-to-one chat.
 \item Provide a Need Board where users post time-bound needs and others respond.
 \item Provide private, invite-only study/project groups with resource upload and download.
@@ -119,8 +120,8 @@ IBA Connect is a new, standalone web application. It is not integrated with IBA'
 \subsection{Product Functions}
 \begin{enumerate}
 \item Verified sign-in for students and alumni, with an email-and-password fallback.
-\item Self-declared profiles with courses, skills and an available-to-advise flag.
-\item Directory browsing, free-text search and combinable filters.
+\item Self-declared profiles with courses, skills, an available-to-advise flag and optional gender.
+\item Directory browsing, free-text search and combinable filters, including gender.
 \item Connection requests followed by private one-to-one chat.
 \item A Need Board for time-bound requests (14-day expiry).
 \item Private, invite-only groups with file sharing.
@@ -174,11 +175,13 @@ This section defines the functional capabilities that IBA Connect shall provide.
 \fr{FR1.8}{Account Deactivation and Deletion}{The system shall let a user deactivate or delete their account. The profile shall leave the directory immediately; records kept for audit (reports, admin actions) shall be anonymised.}{Deactivate or delete action with confirmation.}{Removed profile; anonymised retained records.}{Gives members control over their data.}{Medium}{FR1.4, Section 6.5.}
 \fr{FR1.9}{Alumni Code Management}{Administrators shall be able to create, list, expire and revoke alumni codes and invites, and to upload the university-supplied alumni list.}{Code settings; alumni list file.}{Active, expired or revoked codes; stored alumni records.}{FR1.3 depends on codes and a list, but nothing defined who manages them.}{High}{FR1.3.}
 \fr{FR1.10}{Course List Management}{Administrators shall be able to add, edit and retire courses in the seeded course list.}{Course code, title and department.}{Updated course list.}{The course list is team-maintained, with no official IBA data feed.}{Medium}{FR1.4.}
+\fr{FR1.11}{Optional Gender Profile}{The system shall let a member optionally select a self-declared gender value (Male, Female, or N/A), or leave it unset. The member may change or clear this value later. Gender shall not be inferred from a name, photograph, email, or other profile data.}{Optional gender selection or no value.}{Saved profile value; visible/searchable only for the selected value.}{Supports the requested directory filter while respecting member choice.}{High}{FR1.4.}
 
 \subsection{Directory and Search}
 \fr{FR2.1}{Browse Directory and View Profiles}{The system shall provide a paginated directory of verified members, with each result linking to a profile view visible only to signed-in verified users. Contact details shall never be shown in the directory.}{Page and sort selection.}{Paginated member cards and profile pages.}{Discovery of people is the core purpose of the platform.}{High}{FR1.4.}
 \fr{FR2.2}{Free-Text Search}{The system shall support free-text search across name, skill, and course.}{Search keywords.}{Matching members.}{Lets users find someone quickly without knowing which filter to use.}{High}{FR2.1.}
-\fr{FR2.3}{Search Filters}{The system shall provide combinable filters, in order of priority: course, skill, availability to advise, batch, and department/programme. For alumni, field and company filters shall be added.}{One or more filter values.}{Filtered, paginated results.}{Course comes first because finding a senior who has taken a course is the main use case.}{High}{FR1.4, FR1.5.}
+\fr{FR2.3}{Search Filters}{The system shall provide combinable filters, in order of priority: course, skill, availability to advise, batch, department/programme, and gender. For alumni, field and company filters shall be added.}{One or more filter values.}{Filtered, paginated results.}{Course comes first because finding a senior who has taken a course is the main use case.}{High}{FR1.4, FR1.5, FR1.11.}
+\fr{FR2.4}{Gender Directory Filter}{The system shall provide an optional gender filter with searchable values Male, Female, and N/A. It shall combine with all existing filters and free-text search, and only members who selected the requested value shall match. Unset values shall not match any gender selection.}{Optional gender filter value.}{Filtered, paginated member results.}{Lets verified users narrow directory results by members' voluntarily supplied gender.}{High}{FR1.11, FR2.1.}
 
 \subsection{Connections and Messaging}
 A connection request moves through the states below. The daily limit and cooldown in FR3.1 apply when a request is sent and after one is declined.
@@ -311,7 +314,7 @@ The data model below matches the entity relationship diagrams in the companion d
 \begin{longtable}{@{}p{24mm} >{\raggedright\arraybackslash}p{78mm} >{\raggedright\arraybackslash}p{48mm}@{}}
 \toprule
 \textbf{Entity} & \textbf{Key attributes} & \textbf{Notes}\\\midrule\endhead
-User & id, iba\_email (unique), personal\_email, name, avatar\_url, role (student, alumnus, admin), batch, programme, department, semester, bio, available\_to\_advise, field, company, status (active, suspended), created\_at & Holds the profile; field and company are for alumni. FR1.8 adds a deactivated status\\
+User & id, iba\_email (unique), personal\_email, name, avatar\_url, role (student, alumnus, admin), batch, programme, department, optional gender (Male, Female, N/A), semester, bio, available\_to\_advise, field, company, status (active, suspended), created\_at & Holds the profile; gender is self-declared and nullable; field and company are for alumni. FR1.8 adds a deactivated status\\
 AlumniRecord & id, personal\_email, invite\_code, claimed\_by (FK to User) & Alumni list entries and admin-issued codes; one record is claimed by one user\\
 Course & id, code, title, department & Seeded, team-maintained\\
 UserCourse & user\_id, course\_id, semester\_taken, can\_advise & Courses taken, with the advise flag per course\\
@@ -394,6 +397,7 @@ The first part of the ERD, covering users, profiles, courses, skills and alumni 
 \item \textbf{DR2:} Profile data (courses, skills, grades, and roles) is self-declared and shall not be presented as verified.
 \item \textbf{DR3:} Reported content shall be handled by the project team and the course administrator through the admin panel, using hide/remove, warn, or suspend actions.
 \item \textbf{DR4:} Group file sharing shall be limited to PDF, DOCX, PPTX, and images, and shall not permit archives or executables.
+\item \textbf{DR5:} Gender is optional, self-declared profile data. Existing values shall not be inferred or backfilled; a member may leave the value unset.
 \end{itemize}
 
 \section{Constraints}
@@ -423,8 +427,8 @@ The first part of the ERD, covering users, profiles, courses, skills and alumni 
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{38mm} l l l >{\raggedright\arraybackslash}X@{}}
 \toprule
 \textbf{Requirement group} & \textbf{Build order} & \textbf{Client Q\&A} & \textbf{Use cases} & \textbf{User stories}\\\midrule
-FR1 Identity and Profile & 1 & Q2, Q3, Q4, Q6 & UC1 to UC6 & US1.1 to US1.8\\
-FR2 Directory and Search & 1 & Q5, Q18 & UC7, UC8 & US2.1 to US2.6\\
+FR1 Identity and Profile & 1 & Q2, Q3, Q4, Q6 & UC1 to UC6 & US1.1 to US1.8, US2.7; FR1.11\\
+FR2 Directory and Search & 1 & Q5, Q18 & UC7, UC8 & US2.1 to US2.7\\
 FR3 Connections and Messaging & 2 & Q7 & UC9 to UC11 & US3.1 to US3.7\\
 FR4 Need Board & 3 & Q8 & UC12 to UC14 & US4.1 to US4.5\\
 FR5 Groups & 4 & Q1, Q9, Q10 & UC15 to UC17 & US5.1 to US5.4\\
@@ -444,9 +448,9 @@ UC1 & Sign in with Microsoft & Student; Microsoft Entra ID & US1.1 & FR1.1\\
 UC2 & Verify IBA domain (server-side) & System; Microsoft Entra ID & US1.1 & FR1.1\\
 UC3 & Sign up with email and password, verify & Student, Alumnus & US1.2, US1.3 & FR1.2\\
 UC4 & Verify alumni status & Alumnus; University Administration & US1.4 & FR1.3\\
-UC5 & Create / edit profile & Verified User & US1.5, US1.6, US1.7 & FR1.4\\
+UC5 & Create / edit profile & Verified User & US1.5, US1.6, US1.7, US2.7 & FR1.4, FR1.11\\
 UC6 & Set available to advise & Senior & US1.8 & FR1.5\\
-UC7 & Search and filter directory & Verified User & US2.2 to US2.5 & FR2.2, FR2.3\\
+UC7 & Search and filter directory & Verified User & US2.2 to US2.5, US2.7 & FR2.2 to FR2.4\\
 UC8 & View member profile & Verified User & US2.1, US2.6 & FR2.1\\
 UC9 & Send connection request & Verified User & US3.1, US3.2 & FR3.1\\
 UC10 & Accept / decline request & Verified User & US3.3, US3.4 & FR3.2, FR3.3\\

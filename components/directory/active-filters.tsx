@@ -11,6 +11,7 @@ export function ActiveFilters({ params }: { params: URLSearchParams }) {
     batch: (v) => `Batch ${v}`,
     department: (v) => v,
     programme: (v) => v,
+    gender: (v) => `Gender: ${{ MALE: "Male", FEMALE: "Female", NA: "N/A" }[v] ?? v}`,
     alumni: () => "Alumni",
     field: (v) => v,
     company: (v) => `Company: ${v}`,
