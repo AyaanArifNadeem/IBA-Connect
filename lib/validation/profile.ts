@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { Gender } from "@/lib/generated/prisma/enums";
 import { ALUMNI_FIELDS, DEPARTMENTS, MAX_SEMESTER, MIN_BATCH, MIN_SEMESTER, PROGRAMMES, maxBatch } from "@/lib/constants/academics";
 
 export const MAX_SKILLS = 15;
@@ -25,6 +26,8 @@ export const profileSchema = z.object({
     .refine((b) => b <= maxBatch(), "Batch cannot be in the future"),
   programme: z.enum(PROGRAMMES, { error: "Choose your programme" }),
   department: z.enum(DEPARTMENTS, { error: "Choose your department" }),
+  /** Optional self-declared value; old profiles are left unset. */
+  gender: z.enum(Gender).nullable().optional(),
   /** Required for current students; ignored for alumni */
   semester: z.coerce
     .number()

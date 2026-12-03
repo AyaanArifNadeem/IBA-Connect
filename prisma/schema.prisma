@@ -25,6 +25,12 @@ enum UserStatus {
   DEACTIVATED
 }
 
+enum Gender {
+  MALE
+  FEMALE
+  NA
+}
+
 enum VerificationMethod {
   MICROSOFT
   EMAIL
@@ -49,6 +55,8 @@ model User {
   batch             Int?
   programme         String?
   department        String?
+  /// Optional, self-declared profile field; null for profiles that have not supplied it.
+  gender            Gender?
   semester          Int?
   /// Maximum 500 characters (SRS 6.3)
   bio               String?            @db.VarChar(500)

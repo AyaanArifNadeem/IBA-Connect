@@ -1,0 +1,41 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage{ibaconnect}
+\docinfo{Sprint 2 Backlog Item: Gender Search}{1.0}{3 Dec 2026}
+
+\begin{document}
+\makedoctitle
+
+\textbf{Sprint 2 item:} Add optional self-declared gender data to member profiles and make voluntarily shared values available as a combinable directory filter. This is a new search requirement (FR2.4) and does not decide the separate replacement for dropped practice quizzes.
+
+\section*{Story and acceptance criteria}
+\textbf{US2.7:} As a verified user, I want to filter directory results by a member's voluntarily shared gender, so that I can find people who match my search.
+\begin{itemize}
+  \item Gender is optional; members can leave it unset or choose a value during setup or later editing.
+  \item Members can change or clear their gender value later.
+  \item Gender filters combine with free text and every existing directory filter.
+  \item Available profile and filter values are Male, Female and N/A. Only members who chose the selected value appear; unset values do not match.
+  \item Gender is never inferred from names, images, email or other profile data.
+\end{itemize}
+
+\section*{Implementation tasks}
+\begin{itemize}
+  \item Add a nullable gender enum and migration; leave every existing row null.
+  \item Add optional self-service profile input, editable persistence, and public profile display rules.
+  \item Add the validated directory query parameter, filter control, URL chip, and combined filtering.
+  \item Update SRS, user stories, product backlog, OpenAPI, ERD and test documentation.
+  \item Automate positive, negative, migration-compatibility and profile-edit cases; run and record results after implementation.
+\end{itemize}
+
+\section*{Planning}
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\textbf{Estimate} & To be confirmed by Sprint 2 planning\\
+\textbf{Owner} & To be assigned\\
+\textbf{Status} & In progress\\
+\textbf{Product decision} & The Product Owner specified Male, Female and N/A as the profile and filter options.\\
+\textbf{Data migration} & Add nullable column; no backfill, inference or forced profile edit. Members opt in later through profile editing.\\
+\end{tabularx}
+
+\section*{Test cases}
+TC-094, TC-095 and TC-096 in \texttt{docs/testing/test-cases.json}. Actual output and result remain blank until a real test run is recorded.
+
+\end{document}

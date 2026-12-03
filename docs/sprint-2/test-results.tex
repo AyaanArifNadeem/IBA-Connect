@@ -1,0 +1,27 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage{ibaconnect}
+\docinfo{Sprint 2 Test Results: Gender Search}{1.0}{3 Dec 2026}
+
+\begin{document}
+\makedoctitle
+
+This is the execution record for the gender-profile and directory-filter work (FR1.11, FR2.4, US2.7). Results for individual test cases are recorded in \texttt{docs/testing/test-cases.json}; TC-094--TC-096 remain blank until their database integration tests run.
+
+\section*{Completed checks}
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\textbf{Date} & \textbf{Result} & \textbf{Execution}\\
+\midrule
+3 Dec 2026 & Pass & \texttt{npm test}: all 246 unit tests passed, including the gender form choices, directory filter and chip, and public profile display.\\
+3 Dec 2026 & Pass & \texttt{npm run typecheck} and \texttt{npm run lint}.\\
+3 Dec 2026 & Pass & \texttt{npx prisma validate}; schema accepted.\\
+3 Dec 2026 & Pass & \texttt{node scripts/erd.mjs --check}; generated ERD matches the Prisma schema.\\
+\bottomrule
+\end{tabularx}
+
+\section*{Pending execution}
+TC-094, TC-095 and TC-096 have automated integration coverage in \texttt{tests/integration/filters.test.ts} and \texttt{tests/integration/profile-routes.test.ts}. They could not be run because \texttt{TEST\_DATABASE\_URL} is not configured in this environment. Run \texttt{npm run test:integration} against a migrated throwaway PostgreSQL database before marking those cases as passed.
+
+\textbf{Deployment:} no deployment or production database migration was performed or verified. These results apply to the local working tree based on commit \texttt{97d1317}.
+
+\end{document}

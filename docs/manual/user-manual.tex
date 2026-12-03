@@ -1,7 +1,7 @@
 \documentclass[10pt,a4paper]{article}
 \usepackage{ibaconnect}
 \usepackage{float}
-\docinfo{User Manual (Sprint 1)}{1.0}{19 Nov 2026}
+\docinfo{User Manual (Sprint 1--2)}{1.1}{3 Dec 2026}
 
 \graphicspath{{figures/}}
 % \screen{file}{width}{caption}
@@ -12,7 +12,7 @@
 \makedoctitle
 
 \section*{About this manual}
-IBA Connect is a private network for IBA students and alumni. It helps you find the right person for a course, a project or career advice, ask them to connect, chat once they accept, and post what you need on the Need Board. This manual explains every Sprint 1 feature step by step. The screenshots are from the real application, taken with demo accounts that hold fictional data.
+IBA Connect is a private network for IBA students and alumni. It helps you find the right person for a course, a project or career advice, ask them to connect, chat once they accept, and post what you need on the Need Board. This manual explains the released features and the Sprint 2 gender directory filter. The screenshots are from the real application, taken with demo accounts that hold fictional data.
 
 \textbf{What you need:} a recent version of Chrome, Edge, Firefox or Safari on a computer or phone. Students and staff use their IBA email (\texttt{@khi.iba.edu.pk}); alumni use a personal email and a code from the IBA Connect team, or an email the team has added to the alumni list.
 
@@ -75,12 +75,14 @@ The first time you sign in you are asked to set up your profile. Members only ap
 \item Write a short bio (up to 500 characters) about what you study, work on or can help with.
 \item Add at least one skill (up to 15). Start typing to pick from suggestions or add your own.
 \item Choose the courses you have taken from the course list.
+\item Optionally select your gender. This is self-declared; you can change or clear it later. Leaving it unset is fine; you can choose a value later.
 \item Click \ui{Finish setup}. Your dashboard opens.
 \end{enumerate}
 \screen{profile-setup}{0.75}{Profile setup}
 
 \subsection{View and edit your profile (US1.6)}
 Open the account menu and choose \ui{My profile} to see your profile as other members see it. Click \ui{Edit profile} to change any field, then \ui{Save changes}. Changes show at once on your profile and in directory search.
+Male, Female and N/A choices appear on your profile and can be searched. Once saved, the value is locked. Existing profiles stay unset until their member chooses a value.
 \screen{profile}{0.8}{Your profile}
 \screen{profile-edit}{0.8}{Edit profile}
 
@@ -118,7 +120,7 @@ Type in the search box at the top of the directory and press Enter. The search l
 \screen{directory-search}{0.9}{Searching for a skill}
 
 \subsection{Filters (US2.3--US2.5)}
-Use the filter panel (on a phone, tap \ui{Filter}) to narrow the list. Filters are listed in priority order: course, skill, available to advise, batch, department and programme. Alumni filters (field and company) show only alumni. Filters can be combined; each active filter appears as a chip you can remove, and \ui{Clear all} removes them all.
+Use the filter panel (on a phone, tap \ui{Filter}) to narrow the list. Filters are listed in priority order: course, skill, available to advise, batch, department and programme, then gender. Alumni filters (field and company) show only alumni. Filters can be combined; each active filter appears as a chip you can remove, and \ui{Clear all} removes them all. Gender results include only members who selected that value; unset profiles are not included.
 \begin{itemize}
 \item \textbf{Find an adviser for a course:} choose the course and tick \ui{Available to advise}.
 \item \textbf{Find alumni in a field:} choose the field, for example Banking \& Finance, or type a company.
@@ -127,7 +129,7 @@ Use the filter panel (on a phone, tap \ui{Filter}) to narrow the list. Filters a
 \screen{directory-alumni}{0.9}{Alumni in Banking \& Finance}
 
 \subsection{Member profiles (US2.6)}
-Click a card to open the member's profile: name, batch, programme, department, semester, bio, skills, courses and advising badge. Their email is shown only after they accept your connection request.
+Click a card to open the member's profile: name, batch, programme, department, semester, any shared gender, bio, skills, courses and advising badge. Their email is shown only after they accept your connection request.
 \screen{member-profile}{0.85}{A member's profile}
 
 %-------------------------------------------------------------------------------------------

@@ -18,6 +18,7 @@ export function ProfileView({ profile, actions }: { profile: MemberProfile; acti
     profile.department,
     profile.batch ? `Batch ${profile.batch}` : null,
     profile.semester ? `Semester ${profile.semester}` : null,
+    profile.gender ? { MALE: "Male", FEMALE: "Female", NA: "N/A" }[profile.gender] ?? null : null,
   ].filter(Boolean);
   const adviseCourses = profile.courses.filter((c) => c.canAdvise).map((c) => c.code);
 
