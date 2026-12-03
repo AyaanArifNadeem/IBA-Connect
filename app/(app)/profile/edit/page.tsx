@@ -36,6 +36,7 @@ export default async function EditProfilePage() {
               batch: profile.batch ? String(profile.batch) : "",
               programme: profile.programme ?? "",
               department: profile.department ?? "",
+              gender: profile.gender ?? "",
               semester: profile.semester ? String(profile.semester) : "",
               bio: profile.bio,
               skills: profile.skills,

@@ -48,6 +48,7 @@ export async function getMemberProfile(viewerId: string, memberId: string) {
     batch: member.batch,
     programme: member.programme,
     department: member.department,
+    gender: member.gender,
     semester: isAlumnus ? null : member.semester,
     bio: member.bio ?? "",
     field: isAlumnus ? member.field : null,

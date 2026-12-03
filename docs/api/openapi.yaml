@@ -265,7 +265,7 @@ paths:
     put:
       tags: [Profile]
       summary: Create or update your profile (FR1.4, US1.5, US1.6, US1.7)
-      description: The first save completes profile setup. Semester is required for students; field and company for alumni.
+      description: The first save completes profile setup. Semester is required for students; field and company for alumni. Gender is optional and can be changed or cleared later.
       requestBody:
         required: true
         content:
@@ -278,6 +278,7 @@ paths:
                 batch: { type: integer, minimum: 1960 }
                 programme: { type: string, description: One of the programme list }
                 department: { type: string, description: One of the department list }
+                gender: { $ref: "#/components/schemas/NullableGender", description: Optional and self-declared; can be changed or cleared later }
                 semester: { type: [integer, "null"], minimum: 1, maximum: 12 }
                 bio: { type: string, minLength: 1, maxLength: 500 }
                 skills: { type: array, items: { type: string, maxLength: 40 }, minItems: 1, maxItems: 15 }
@@ -358,7 +359,7 @@ paths:
   /members:
     get:
       tags: [Directory]
-      summary: Member directory with search and filters (FR2.1, FR2.2, FR2.3)
+      summary: Member directory with search and filters (FR2.1–FR2.4)
       description: Every filter must match. No contact details are ever returned here.
       parameters:
         - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
@@ -369,6 +370,7 @@ paths:
         - { name: batch, in: query, schema: { type: integer } }
         - { name: department, in: query, schema: { type: string } }
         - { name: programme, in: query, schema: { type: string } }
+        - { name: gender, in: query, schema: { type: string, enum: [MALE, FEMALE, NA] }, description: Matches only members who selected that value; unset profiles never match }
         - { name: alumni, in: query, schema: { type: string, enum: ["1"] } }
         - { name: field, in: query, schema: { type: string }, description: Alumni field (implies alumni) }
         - { name: company, in: query, schema: { type: string }, description: Alumni company, partial match (implies alumni) }
@@ -825,6 +827,16 @@ components:
           schema: { type: object, properties: { data: { type: object, properties: { avatarUrl: { type: [string, "null"] } } } } }
 
   schemas:
+    Gender:
+      type: string
+      enum: [MALE, FEMALE, NA]
+      description: Self-declared profile value; optional and never inferred.
+    NullableGender:
+      type: [string, "null"]
+      enum: [MALE, FEMALE, NA, null]
+    PublicGender:
+      type: [string, "null"]
+      enum: [MALE, FEMALE, NA, null]
     Error:
       type: object
       required: [error]
@@ -865,6 +877,7 @@ components:
         batch: { type: [integer, "null"] }
         programme: { type: [string, "null"] }
         department: { type: [string, "null"] }
+        gender: { $ref: "#/components/schemas/NullableGender" }
         semester: { type: [integer, "null"] }
         bio: { type: string }
         availableToAdvise: { type: boolean }
@@ -903,6 +916,7 @@ components:
         batch: { type: [integer, "null"] }
         programme: { type: [string, "null"] }
         department: { type: [string, "null"] }
+        gender: { $ref: "#/components/schemas/PublicGender" }
         semester: { type: [integer, "null"] }
         bio: { type: string }
         field: { type: [string, "null"] }
