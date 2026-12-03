@@ -26,6 +26,7 @@ tags:
   - name: Messages
   - name: Blocks
   - name: Need Board
+  - name: Groups
   - name: Admin
   - name: System
 
@@ -563,6 +564,30 @@ paths:
         "204": { description: Unblocked }
 
   # ------------------------------------------------------------ Need Board
+  /groups:
+    post:
+      tags: [Groups]
+      summary: Create a study or project group (FR5.1, US5.1)
+      description: Any verified member may create a group without a prior connection or shared course. The creator becomes its group admin.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, type]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 100 }
+                type: { type: string, enum: [STUDY, PROJECT], description: Label only; it does not change group behaviour }
+                description: { type: [string, "null"], maxLength: 500 }
+      responses:
+        "201":
+          description: Created; the response role is ADMIN for the creator
+          content: { application/json: { schema: { type: object, properties: { data: { type: object, required: [id, name, type, role], properties: { id: { type: string, format: uuid }, name: { type: string }, type: { type: string, enum: [STUDY, PROJECT] }, description: { type: [string, "null"] }, createdAt: { type: string, format: date-time }, role: { type: string, const: ADMIN } } } } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+
   /posts:
     get:
       tags: [Need Board]

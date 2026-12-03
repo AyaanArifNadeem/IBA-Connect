@@ -1552,6 +1552,42 @@
       "actual": "",
       "result": "",
       "automated": "tests/integration/profile-routes.test.ts"
+    },
+    {
+      "id": "TC-097",
+      "req": "FR5.1",
+      "feature": "Study and project groups",
+      "scenario": "A verified member creates a study or project group and becomes its admin",
+      "type": "Positive",
+      "pre": "Signed in with a completed profile; no prior connection or shared course",
+      "steps": [
+        "Submit a group name and type label",
+        "Confirm the new group is returned",
+        "Confirm the creator is the group admin"
+      ],
+      "data": "name=Database Study Circle; type=STUDY",
+      "expected": "Group is created with the selected label, and its creator has the ADMIN role",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/groups.test.ts"
+    },
+    {
+      "id": "TC-098",
+      "req": "FR5.1",
+      "feature": "Study and project groups",
+      "scenario": "Invalid group fields and unauthenticated group creation are refused",
+      "type": "Negative",
+      "pre": "Signed-in member for validation cases; signed-out client for authentication case",
+      "steps": [
+        "Submit a blank group name",
+        "Submit an unsupported type label",
+        "Submit a valid group while signed out"
+      ],
+      "data": "name=blank; type=COURSE; no session",
+      "expected": "Invalid fields return validation errors; signed-out creation returns 401",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/groups.test.ts"
     }
   ]
 }
