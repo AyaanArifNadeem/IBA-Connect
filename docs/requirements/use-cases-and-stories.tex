@@ -1,7 +1,7 @@
 \documentclass[10pt,a4paper]{article}
 \usepackage{ibaconnect}
 \usepackage{float}
-\docinfo{System Diagrams and User Stories}{1.1}{18 Nov 2026}
+\docinfo{System Diagrams and User Stories}{1.2}{3 Dec 2026}
 \newcommand{\vone}[1]{\textcolor{accent}{\small[v1.1: #1]}}
 \begin{document}
 \makedoctitle
@@ -12,6 +12,7 @@
 \begin{revisions}
 1.0 & Oct 2026 & Team NameNotFound & Submitted document (Word).\\
 1.1 & 18 Nov 2026 & Ahmed Abdul Rahim & Rebuilt in LaTeX with the same diagrams, use cases and stories (IDs unchanged). Email service Resend $\rightarrow$ Brevo; Epic E7 (practice quizzes) removed from scope at sprint planning, kept for traceability. Changes are marked \vone{\ldots}.\\
+1.2 & 3 Dec 2026 & Team NameNotFound & Add US2.7 acceptance criteria for optional, self-declared gender filtering; existing profiles remain unset unless members opt in.\\
 \end{revisions}
 
 \section{Introduction}
@@ -30,7 +31,7 @@ This document accompanies the IBA Connect SRS. It provides the system diagrams t
 \subsection{Contents}
 \textbf{Section 2, System Diagrams:} context, use case, architecture, entity relationship, sequence and state diagrams.\par
 \textbf{Section 3, Use Case Summary:} every use case in the diagrams, with its actor and linked stories and requirements.\par
-\textbf{Section 4, User Stories:} 40 stories in eight epics, each with acceptance criteria and priority.\par
+\textbf{Section 4, User Stories:} 41 stories in eight epics, each with acceptance criteria and priority.\par
 \section{System Diagrams}
 The diagrams below follow the scope in the SRS: identity and profiles, directory and search, connections and chat, the need board, groups and resources, quizzes, and moderation. Quiz content is created manually by members, and AI-generated quizzes are outside this version.
 
@@ -106,9 +107,9 @@ UC1 & Sign in with Microsoft & Student; Microsoft Entra ID & US1.1 & FR1.1\\
 UC2 & Verify IBA domain (server-side) & System; Microsoft Entra ID & US1.1 & FR1.1\\
 UC3 & Sign up with email and password, verify & Student, Alumnus & US1.2, US1.3 & FR1.2\\
 UC4 & Verify alumni status & Alumnus; University Administration & US1.4 & FR1.3\\
-UC5 & Create / edit profile & Verified User & US1.5, US1.6, US1.7 & FR1.4\\
+UC5 & Create / edit profile & Verified User & US1.5, US1.6, US1.7, US2.7 & FR1.4, FR1.11\\
 UC6 & Set available to advise & Senior & US1.8 & FR1.5\\
-UC7 & Search and filter directory & Verified User & US2.2, US2.3, US2.4, US2.5 & FR2.2, FR2.3\\
+UC7 & Search and filter directory & Verified User & US2.2 to US2.5, US2.7 & FR2.2 to FR2.4\\
 UC8 & View member profile & Verified User & US2.1, US2.6 & FR2.1\\
 UC9 & Send connection request & Verified User & US3.1, US3.2 & FR3.1\\
 UC10 & Accept / decline request & Verified User & US3.3, US3.4 & FR3.2, FR3.3\\
@@ -159,9 +160,10 @@ US1.8\newline{\color{mid}FR1.5} & As a senior, I want to mark myself as availabl
 
 US2.1\newline{\color{mid}FR2.1} & As a verified user, I want to browse a paginated directory of members, so that I can discover people on campus. & \begin{minipage}[t]{\linewidth}\begin{itemize}[leftmargin=9pt,topsep=0pt,itemsep=1pt]\item Given I am signed in, then I see a paginated list of verified members.\item Each result links to that member's profile.\item No email or other contact detail is shown in the directory, and the directory cannot be viewed without a verified sign-in.\end{itemize}\vspace{2pt}\end{minipage} & High\\\midrule
 US2.2\newline{\color{mid}FR2.2} & As a verified user, I want to search by free text across name, skill and course, so that I can quickly find someone for my need. & \begin{minipage}[t]{\linewidth}\begin{itemize}[leftmargin=9pt,topsep=0pt,itemsep=1pt]\item Given I enter a keyword, then results include members whose name, skill or course matches.\item Search returns within 2 seconds at the 95th percentile.\end{itemize}\vspace{2pt}\end{minipage} & High\\\midrule
-US2.3\newline{\color{mid}FR2.3} & As a verified user, I want to filter members by course, skill, availability to advise, batch, and department or programme, so that I can narrow results to the right people. & \begin{minipage}[t]{\linewidth}\begin{itemize}[leftmargin=9pt,topsep=0pt,itemsep=1pt]\item Given I select several filters, then results match all of them.\item Filters are offered in the priority order: course, skill, availability to advise, batch, department/programme.\item Given I clear the filters, then the full directory is shown again.\end{itemize}\vspace{2pt}\end{minipage} & High\\\midrule
+US2.3\newline{\color{mid}FR2.3} & As a verified user, I want to filter members by course, skill, availability to advise, batch, department or programme, and gender, so that I can narrow results to the right people. & \begin{minipage}[t]{\linewidth}\begin{itemize}[leftmargin=9pt,topsep=0pt,itemsep=1pt]\item Given I select several filters, then results match all of them.\item Filters are offered in the priority order: course, skill, availability to advise, batch, department/programme, gender.\item Given I clear the filters, then the full directory is shown again.\end{itemize}\vspace{2pt}\end{minipage} & High\\\midrule
 US2.4\newline{\color{mid}FR2.3} & As a student registering for a course, I want to filter by course and availability to advise, so that I can find seniors who can guide me in that course. & \begin{minipage}[t]{\linewidth}\begin{itemize}[leftmargin=9pt,topsep=0pt,itemsep=1pt]\item Given I filter by a course and by availability to advise, then only members who listed that course and are available to advise are shown.\item Each such result shows the ''available to advise'' badge.\end{itemize}\vspace{2pt}\end{minipage} & High\\\midrule
 US2.5\newline{\color{mid}FR2.3} & As a student, I want to filter alumni by field and company, so that I can find alumni working in a field I want to enter. & \begin{minipage}[t]{\linewidth}\begin{itemize}[leftmargin=9pt,topsep=0pt,itemsep=1pt]\item Given I view alumni results, then field and company filters are available.\item Given I apply them, then only matching alumni are shown.\end{itemize}\vspace{2pt}\end{minipage} & Medium\\\midrule
+US2.7\newline{\color{mid}FR1.11, FR2.4} & As a verified user, I want to filter directory results by a member's voluntarily shared gender, so that I can find people who match my search. & \begin{minipage}[t]{\linewidth}\begin{itemize}[leftmargin=9pt,topsep=0pt,itemsep=1pt]\item Gender is optional on profile setup and may be changed or cleared later.\item The available values are Male, Female, and N/A.\item Gender filters combine with free text and every other directory filter.\item Only members who chose the selected value appear; unset values do not match.\item Gender is never inferred from names, images, email, or other profile data.\end{itemize}\vspace{2pt}\end{minipage} & High\\\midrule
 US2.6\newline{\color{mid}FR2.1} & As a verified user, I want to open a member's profile, so that I can decide whether to connect with them. & \begin{minipage}[t]{\linewidth}\begin{itemize}[leftmargin=9pt,topsep=0pt,itemsep=1pt]\item Given I open a profile, then I see name, batch, programme, department, bio, skills, courses, and the advise badge where applicable.\item Given we are not connected, then their email is not shown.\end{itemize}\vspace{2pt}\end{minipage} & High\\\midrule
 \end{longtable}}
 \subsection*{Epic E3: Connections and Messaging}
