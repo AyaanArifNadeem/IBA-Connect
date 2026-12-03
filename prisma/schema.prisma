@@ -31,6 +31,16 @@ enum Gender {
   NA
 }
 
+enum GroupType {
+  STUDY
+  PROJECT
+}
+
+enum GroupMemberRole {
+  ADMIN
+  MEMBER
+}
+
 enum VerificationMethod {
   MICROSOFT
   EMAIL
@@ -50,20 +60,20 @@ model User {
   verificationMethod VerificationMethod
 
   // Profile (FR1.4). Required fields are nullable until profile setup is finished.
-  name              String
-  avatarPath        String?
-  batch             Int?
-  programme         String?
-  department        String?
+  name               String
+  avatarPath         String?
+  batch              Int?
+  programme          String?
+  department         String?
   /// Optional, self-declared profile field; null for profiles that have not supplied it.
-  gender            Gender?
-  semester          Int?
+  gender             Gender?
+  semester           Int?
   /// Maximum 500 characters (SRS 6.3)
-  bio               String?            @db.VarChar(500)
-  availableToAdvise Boolean            @default(false)
+  bio                String?   @db.VarChar(500)
+  availableToAdvise  Boolean   @default(false)
   /// Alumni only (US1.7)
-  field             String?
-  company           String?
+  field              String?
+  company            String?
   profileCompletedAt DateTime?
 
   lastActiveAt DateTime  @default(now())
@@ -85,6 +95,7 @@ model User {
   blockedBy           Block[]        @relation("Blocked")
   adminActions        AdminAction[]
   rateLimitHits       RateLimitHit[]
+  groupMemberships    GroupMember[]
 
   @@index([status, profileCompletedAt])
   @@index([batch])
@@ -174,6 +185,36 @@ model UserSkill {
 
   @@id([userId, skillId])
   @@index([skillId])
+}
+
+// ---------------------------------------------------- Study and project groups (F5)
+
+/// A private study or project group. Discovery and invite lifecycle are implemented separately.
+model Group {
+  id          String    @id @default(uuid()) @db.Uuid
+  name        String    @db.VarChar(100)
+  type        GroupType
+  description String?   @db.VarChar(500)
+  createdAt   DateTime  @default(now())
+  deletedAt   DateTime?
+
+  members GroupMember[]
+
+  @@index([deletedAt, createdAt])
+}
+
+/// Membership join model carries the creator/admin role and future member lifecycle data.
+model GroupMember {
+  groupId  String          @db.Uuid
+  userId   String          @db.Uuid
+  role     GroupMemberRole @default(MEMBER)
+  joinedAt DateTime        @default(now())
+
+  group Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([groupId, userId])
+  @@index([userId, joinedAt])
 }
 
 // ------------------------------------------------------- Connections and chat (F3)
