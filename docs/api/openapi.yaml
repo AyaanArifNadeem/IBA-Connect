@@ -565,6 +565,16 @@ paths:
 
   # ------------------------------------------------------------ Need Board
   /groups:
+    get:
+      tags: [Groups]
+      summary: The groups you belong to (FR5.1, US5.1)
+      description: Lists only your own groups. A group is never listed for someone who is not in it, and groups never appear in the directory or in any search (US5.4).
+      responses:
+        "200":
+          description: Your groups, newest membership first
+          content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string }, type: { type: string, enum: [STUDY, PROJECT] }, description: { type: [string, "null"] }, createdAt: { type: string, format: date-time }, role: { type: string, enum: [ADMIN, MEMBER] }, memberCount: { type: integer } } } } } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
     post:
       tags: [Groups]
       summary: Create a study or project group (FR5.1, US5.1)
@@ -587,6 +597,19 @@ paths:
         "400": { $ref: "#/components/responses/Error" }
         "401": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
+
+  /groups/{id}:
+    get:
+      tags: [Groups]
+      summary: A group and its members; members only (FR5.3, US5.4)
+      description: Answers 404 to anyone who is not a member, and for a group that does not exist or is deleted, so the answer never shows that a private group exists.
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200":
+          description: The group, your role and its members (admin first)
+          content: { application/json: { schema: { type: object, properties: { data: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string }, type: { type: string, enum: [STUDY, PROJECT] }, description: { type: [string, "null"] }, createdAt: { type: string, format: date-time }, role: { type: string, enum: [ADMIN, MEMBER] }, members: { type: array, items: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string }, batch: { type: [integer, "null"] }, department: { type: [string, "null"] }, role: { type: string, enum: [ADMIN, MEMBER] }, joinedAt: { type: string, format: date-time } } } } } } } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
 
   /posts:
     get:

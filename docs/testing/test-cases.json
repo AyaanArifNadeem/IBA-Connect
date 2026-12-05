@@ -1588,6 +1588,91 @@
       "actual": "",
       "result": "",
       "automated": "tests/integration/groups.test.ts"
+    },
+    {
+      "id": "TC-099",
+      "req": "FR5.1",
+      "feature": "Study and project groups",
+      "scenario": "My groups lists only the groups I am in (US5.1)",
+      "type": "Positive",
+      "pre": "Signed in; I am in one group; another member has a different group",
+      "steps": [
+        "Open My groups",
+        "Read the list"
+      ],
+      "data": "Two groups, one with me in it",
+      "expected": "Only my group is listed, with my role and its member count",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-access.test.ts"
+    },
+    {
+      "id": "TC-100",
+      "req": "FR5.1",
+      "feature": "Study and project groups",
+      "scenario": "The create-group form refuses a missing name or type (US5.1)",
+      "type": "Negative",
+      "pre": "Signed in with a completed profile",
+      "steps": [
+        "Open Create a group",
+        "Leave the name empty and choose no type",
+        "Select Create group"
+      ],
+      "data": "name=empty; type=none",
+      "expected": "The form says what is missing and nothing is saved",
+      "actual": "",
+      "result": "",
+      "automated": "tests/unit/group-form.test.tsx"
+    },
+    {
+      "id": "TC-101",
+      "req": "FR5.3",
+      "feature": "Study and project groups",
+      "scenario": "A member opens a group and sees its members (US5.4)",
+      "type": "Positive",
+      "pre": "Signed in as a member of the group",
+      "steps": [
+        "Open the group page"
+      ],
+      "data": "Group with one admin and one member",
+      "expected": "The group and its members are shown, admin first, with no email addresses",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-access.test.ts"
+    },
+    {
+      "id": "TC-102",
+      "req": "FR5.3",
+      "feature": "Study and project groups",
+      "scenario": "A non-member is refused the group (US5.4)",
+      "type": "Negative",
+      "pre": "Signed in as someone who is not in the group; and a signed-out client",
+      "steps": [
+        "Request the group by its ID as a non-member",
+        "Request an ID that does not exist",
+        "Request the group while signed out"
+      ],
+      "data": "Group ID of a private group",
+      "expected": "Non-member gets 404, the same answer as for a missing group; signed-out gets 401",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-access.test.ts"
+    },
+    {
+      "id": "TC-103",
+      "req": "FR5.3",
+      "feature": "Study and project groups",
+      "scenario": "Groups never appear in the directory or search (US5.4)",
+      "type": "Negative",
+      "pre": "Signed in; a private group exists",
+      "steps": [
+        "Search the directory for the group's name"
+      ],
+      "data": "q=Secret Study Circle",
+      "expected": "No result is returned and the group name is not in the response",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-access.test.ts"
     }
   ]
 }
