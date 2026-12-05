@@ -96,6 +96,7 @@ model User {
   adminActions        AdminAction[]
   rateLimitHits       RateLimitHit[]
   groupMemberships    GroupMember[]
+  groupFiles          GroupFile[]
 
   @@index([status, profileCompletedAt])
   @@index([batch])
@@ -204,6 +205,7 @@ model Group {
   inviteExpiresAt DateTime?
 
   members GroupMember[]
+  files   GroupFile[]
 
   @@index([deletedAt, createdAt])
 }
@@ -220,6 +222,28 @@ model GroupMember {
 
   @@id([groupId, userId])
   @@index([userId, joinedAt])
+}
+
+/// A file shared inside a group (FR6.1). The bytes live in the private "group-files" bucket;
+/// readyAt stays empty until the server has checked the uploaded file's real type and size.
+model GroupFile {
+  id          String    @id @default(uuid()) @db.Uuid
+  groupId     String    @db.Uuid
+  uploaderId  String    @db.Uuid
+  name        String    @db.VarChar(150)
+  mimeType    String    @db.VarChar(100)
+  sizeBytes   Int
+  storagePath String    @unique
+  createdAt   DateTime  @default(now())
+  readyAt     DateTime?
+  /// Soft delete (FR6.3): the row stays, the file is no longer listed or downloadable.
+  deletedAt   DateTime?
+
+  group    Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  uploader User  @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
+
+  @@index([groupId, deletedAt, createdAt])
+  @@index([uploaderId])
 }
 
 // ------------------------------------------------------- Connections and chat (F3)
