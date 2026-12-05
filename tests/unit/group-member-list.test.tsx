@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { DeleteGroupButton } from "@/components/groups/delete-group-button";
 import { LeaveButton } from "@/components/groups/leave-button";
 import { MemberList, type GroupMemberView } from "@/components/groups/member-list";
 
@@ -61,5 +62,31 @@ describe("LeaveButton (FR5.4)", () => {
     await user.click(screen.getByRole("button", { name: "Leave group" }));
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("hand over and delete (FR5.5)", () => {
+  it("asks first, then makes the member the admin", async () => {
+    const user = userEvent.setup();
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
+    render(<MemberList groupId="g1" members={members} isAdmin viewerId="a1" />);
+    await user.click(screen.getByRole("button", { name: "Make Sara Khan the admin" }));
+    expect(fetchMock).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Make admin" }));
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+    expect(fetchMock).toHaveBeenCalledWith("/api/v1/groups/g1/transfer", expect.objectContaining({ method: "POST" }));
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ userId: "m1" });
+  });
+
+  it("deletes the group after confirming and goes to My groups", async () => {
+    const user = userEvent.setup();
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
+    render(<DeleteGroupButton groupId="g1" groupName="Study Circle" />);
+    await user.click(screen.getByRole("button", { name: "Delete group" }));
+    expect(fetchMock).not.toHaveBeenCalled();
+    const buttons = screen.getAllByRole("button", { name: "Delete group" });
+    await user.click(buttons[buttons.length - 1]);
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/groups"));
+    expect(fetchMock).toHaveBeenCalledWith("/api/v1/groups/g1", expect.objectContaining({ method: "DELETE" }));
   });
 });

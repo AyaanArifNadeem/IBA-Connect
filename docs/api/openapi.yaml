@@ -610,6 +610,16 @@ paths:
           content: { application/json: { schema: { type: object, properties: { data: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string }, type: { type: string, enum: [STUDY, PROJECT] }, description: { type: [string, "null"] }, createdAt: { type: string, format: date-time }, role: { type: string, enum: [ADMIN, MEMBER] }, members: { type: array, items: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string }, batch: { type: [integer, "null"] }, department: { type: [string, "null"] }, role: { type: string, enum: [ADMIN, MEMBER] }, joinedAt: { type: string, format: date-time } } } }, invite: { type: object, description: Admin only, properties: { active: { type: boolean }, expiresAt: { type: [string, "null"], format: date-time } } } } } } } } }
         "401": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [Groups]
+      summary: Delete the group (soft delete, FR5.5)
+      description: Group admin only. The group disappears for everyone and its invite link stops working. The rows are kept with a deletedAt time.
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "204": { description: Deleted }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
 
   /groups/join:
     post:
@@ -714,6 +724,25 @@ paths:
       responses:
         "204": { description: You left the group }
         "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+
+  /groups/{id}/transfer:
+    post:
+      tags: [Groups]
+      summary: Hand the admin role to another member (FR5.5)
+      description: Group admin only. In one step the chosen member becomes admin and you become a normal member, so the group always has one admin. Choosing yourself gives 400; a person outside the group gives 404.
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [userId], properties: { userId: { type: string, format: uuid } } }
+      responses:
+        "204": { description: Role handed over }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
         "409": { $ref: "#/components/responses/Error" }
 
