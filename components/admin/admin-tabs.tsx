@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 
 export const ADMIN_TABS = [
   { href: "/admin/reports", label: "Reports" },
+  { href: "/admin/suspended", label: "Suspended members" },
   { href: "/admin/alumni", label: "Alumni codes & list" },
   { href: "/admin/courses", label: "Courses" },
   { href: "/admin/audit", label: "Audit log" },

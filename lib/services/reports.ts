@@ -300,3 +300,33 @@ export async function listAuditLog(page: number) {
     })),
   };
 }
+
+// ------------------------------------------------------------ reinstating a suspended member (FR8.2, US8.2)
+
+/** Suspended members, for the admin panel. */
+export async function listSuspendedMembers() {
+  const rows = await db.user.findMany({
+    where: { status: UserStatus.SUSPENDED, deletedAt: null },
+    orderBy: { name: "asc" },
+    take: 200,
+    select: { id: true, name: true, batch: true, department: true, role: true },
+  });
+  return rows.map((u) => ({ id: u.id, name: u.name, batch: u.batch, department: u.department }));
+}
+
+/**
+ * An admin lets a suspended member back in. The member can sign in again at once. The change and
+ * the audit record are saved together (FR8.4).
+ */
+export async function reinstateMember(adminId: string, userId: string) {
+  const member = await db.user.findUnique({ where: { id: userId }, select: { id: true, status: true, deletedAt: true } });
+  if (!member || member.deletedAt) throw notFound("This member could not be found.");
+  if (member.status !== UserStatus.SUSPENDED) throw conflict("This member is not suspended.");
+
+  await db.$transaction(async (tx) => {
+    // The status check is repeated in the update, so two admins cannot both "reinstate" the same member
+    const changed = await tx.user.updateMany({ where: { id: userId, status: UserStatus.SUSPENDED }, data: { status: UserStatus.ACTIVE } });
+    if (changed.count === 0) throw conflict("This member is not suspended.");
+    await recordAdminAction(adminId, "member.reinstate", { type: "user", id: userId }, undefined, tx);
+  });
+}
