@@ -24,9 +24,14 @@ export function JoinButton({ token }: { token: string }) {
 
   return (
     <div className="space-y-2">
-      <Button type="button" onClick={join} disabled={busy}>
-        {busy ? "Joining…" : "Join group"}
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" onClick={join} disabled={busy}>
+          {busy ? "Joining…" : "Join group"}
+        </Button>
+        <Button type="button" variant="outline" onClick={() => router.push("/groups")} disabled={busy}>
+          No thanks
+        </Button>
+      </div>
       {error ? (
         <p role="alert" className="text-sm text-destructive">
           {error}

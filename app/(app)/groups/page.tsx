@@ -1,6 +1,7 @@
 import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { JoinByLink } from "@/components/groups/join-by-link";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -23,6 +24,8 @@ export default async function GroupsPage() {
           <Plus aria-hidden /> Create a group
         </Link>
       </div>
+
+      <JoinByLink />
 
       {groups.length ? (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -49,7 +52,7 @@ export default async function GroupsPage() {
         </ul>
       ) : (
         <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
-          You are not in any group yet. Create one, or open an invite link from a friend.{" "}
+          You are not in any group yet. Create one, or paste an invite link above.{" "}
           <Link href="/groups/new" className="font-medium text-primary underline">
             Create a group
           </Link>
