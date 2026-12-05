@@ -6,6 +6,11 @@ const publicSchema = z.object({
   appUrl: z.url(),
 });
 
+/** The site's public address, used to build links to share (no other settings needed). */
+export function appUrl(): string {
+  return (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/+$/, "");
+}
+
 /** Public settings, validated on first use so a missing variable fails with a clear message. */
 export function publicEnv() {
   const parsed = publicSchema.safeParse({
