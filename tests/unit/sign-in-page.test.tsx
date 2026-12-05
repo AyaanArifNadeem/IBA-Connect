@@ -83,7 +83,17 @@ describe("Sign-in page", () => {
 });
 
 describe("Microsoft sign-in button (US1.1)", () => {
-  it("starts Azure sign-in with a callback back to the app", async () => {
+  it("opens the info page when Microsoft sign-in is off", async () => {
+    vi.stubEnv("NEXT_PUBLIC_MICROSOFT_SIGNIN_ENABLED", "false");
+    const user = userEvent.setup();
+    render(<SignIn />);
+    await user.click(screen.getByRole("button", { name: "Sign in with Microsoft (IBA)" }));
+    expect(push).toHaveBeenCalledWith("/sign-in/microsoft");
+    expect(signInWithOAuth).not.toHaveBeenCalled();
+  });
+
+  it("starts Azure sign-in with a callback back to the app when it is on", async () => {
+    vi.stubEnv("NEXT_PUBLIC_MICROSOFT_SIGNIN_ENABLED", "true");
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.test");
     signInWithOAuth.mockResolvedValue({ error: null });
     const user = userEvent.setup();
@@ -96,6 +106,7 @@ describe("Microsoft sign-in button (US1.1)", () => {
   });
 
   it("explains when Microsoft sign-in is not configured", async () => {
+    vi.stubEnv("NEXT_PUBLIC_MICROSOFT_SIGNIN_ENABLED", "true");
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
     const user = userEvent.setup();
     render(<SignIn />);
