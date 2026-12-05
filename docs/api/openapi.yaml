@@ -26,6 +26,7 @@ tags:
   - name: Messages
   - name: Blocks
   - name: Need Board
+  - name: Groups
   - name: Admin
   - name: System
 
@@ -563,6 +564,188 @@ paths:
         "204": { description: Unblocked }
 
   # ------------------------------------------------------------ Need Board
+  /groups:
+    get:
+      tags: [Groups]
+      summary: The groups you belong to (FR5.1, US5.1)
+      description: Lists only your own groups. A group is never listed for someone who is not in it, and groups never appear in the directory or in any search (US5.4).
+      responses:
+        "200":
+          description: Your groups, newest membership first
+          content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string }, type: { type: string, enum: [STUDY, PROJECT] }, description: { type: [string, "null"] }, createdAt: { type: string, format: date-time }, role: { type: string, enum: [ADMIN, MEMBER] }, memberCount: { type: integer } } } } } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+    post:
+      tags: [Groups]
+      summary: Create a study or project group (FR5.1, US5.1)
+      description: Any verified member may create a group without a prior connection or shared course. The creator becomes its group admin.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, type]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 100 }
+                type: { type: string, enum: [STUDY, PROJECT], description: Label only; it does not change group behaviour }
+                description: { type: [string, "null"], maxLength: 500 }
+      responses:
+        "201":
+          description: Created; the response role is ADMIN for the creator
+          content: { application/json: { schema: { type: object, properties: { data: { type: object, required: [id, name, type, role], properties: { id: { type: string, format: uuid }, name: { type: string }, type: { type: string, enum: [STUDY, PROJECT] }, description: { type: [string, "null"] }, createdAt: { type: string, format: date-time }, role: { type: string, const: ADMIN } } } } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+
+  /groups/{id}:
+    get:
+      tags: [Groups]
+      summary: A group and its members; members only (FR5.3, US5.4)
+      description: Answers 404 to anyone who is not a member, and for a group that does not exist or is deleted, so the answer never shows that a private group exists.
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200":
+          description: The group, your role and its members (admin first)
+          content: { application/json: { schema: { type: object, properties: { data: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string }, type: { type: string, enum: [STUDY, PROJECT] }, description: { type: [string, "null"] }, createdAt: { type: string, format: date-time }, role: { type: string, enum: [ADMIN, MEMBER] }, members: { type: array, items: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string }, batch: { type: [integer, "null"] }, department: { type: [string, "null"] }, role: { type: string, enum: [ADMIN, MEMBER] }, joinedAt: { type: string, format: date-time } } } }, invite: { type: object, description: Admin only, properties: { active: { type: boolean }, expiresAt: { type: [string, "null"], format: date-time } } } } } } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [Groups]
+      summary: Delete the group (soft delete, FR5.5)
+      description: Group admin only. The group disappears for everyone and its invite link stops working. The rows are kept with a deletedAt time.
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "204": { description: Deleted }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /groups/join:
+    post:
+      tags: [Groups]
+      summary: Join a group with an invite link (FR5.2, US5.3)
+      description: For signed-in, verified members. An unknown, expired, replaced, turned-off or deleted-group link is refused with 404. Joining twice is harmless (joined is false the second time).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [token], properties: { token: { type: string, description: The secret at the end of the invite link } } }
+      responses:
+        "200":
+          description: Joined (or already in the group)
+          content: { application/json: { schema: { type: object, properties: { data: { type: object, properties: { groupId: { type: string, format: uuid }, joined: { type: boolean } } } } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /groups/{id}/invite:
+    post:
+      tags: [Groups]
+      summary: Make an invite link, or a new one that replaces the old (FR5.2, FR5.4, US5.2)
+      description: Group admin only. The link works for 14 days. Only a hash of its secret is stored, so the link is returned once, here. Making a new link stops the old link at once.
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "201":
+          description: The new link
+          content: { application/json: { schema: { type: object, properties: { data: { type: object, properties: { url: { type: string }, expiresAt: { type: string, format: date-time } } } } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [Groups]
+      summary: Turn the invite link off (FR5.4)
+      description: Group admin only. Safe to call when there is no link.
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "204": { description: The link no longer works }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /groups/{id}/members:
+    post:
+      tags: [Groups]
+      summary: Add a verified member to the group (FR5.2, US5.2)
+      description: Group admin only. The member must be active with a finished profile, and neither side may have blocked the other (otherwise 404).
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [userId], properties: { userId: { type: string, format: uuid } } }
+      responses:
+        "201": { description: Added }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+
+  /groups/{id}/candidates:
+    get:
+      tags: [Groups]
+      summary: Find members to add by name (US5.2)
+      description: Group admin only. Up to 8 members. People already in the group, blocked people and hidden profiles are left out.
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { name: q, in: query, required: true, schema: { type: string, minLength: 2, maxLength: 100 } }
+      responses:
+        "200":
+          description: Matching members
+          content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string }, batch: { type: [integer, "null"] }, department: { type: [string, "null"] } } } } } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /groups/{id}/members/{userId}:
+    delete:
+      tags: [Groups]
+      summary: Remove a member from the group (FR5.4)
+      description: Group admin only. The admin cannot remove themselves (400); they hand over the role or delete the group. A person who is not in the group gets 404.
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { name: userId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "204": { description: Removed; the person loses access at once }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /groups/{id}/leave:
+    post:
+      tags: [Groups]
+      summary: Leave a group (FR5.4)
+      description: Any member except the admin. The admin gets 409 and must hand the admin role to another member, or delete the group, first (FR5.5).
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "204": { description: You left the group }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+
+  /groups/{id}/transfer:
+    post:
+      tags: [Groups]
+      summary: Hand the admin role to another member (FR5.5)
+      description: Group admin only. In one step the chosen member becomes admin and you become a normal member, so the group always has one admin. Choosing yourself gives 400; a person outside the group gives 404.
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [userId], properties: { userId: { type: string, format: uuid } } }
+      responses:
+        "204": { description: Role handed over }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+
   /posts:
     get:
       tags: [Need Board]

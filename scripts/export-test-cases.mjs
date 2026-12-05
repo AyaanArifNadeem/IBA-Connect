@@ -22,6 +22,7 @@ const SCOPE = [
   "FR2.1", "FR2.2", "FR2.3",
   ...Array.from({ length: 8 }, (_, i) => `FR3.${i + 1}`),
   ...Array.from({ length: 5 }, (_, i) => `FR4.${i + 1}`),
+  ...Array.from({ length: 5 }, (_, i) => `FR5.${i + 1}`),
 ];
 
 const { cases } = JSON.parse(readFileSync(source, "utf8"));
