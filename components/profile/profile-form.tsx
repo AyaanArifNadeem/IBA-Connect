@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { requestJson } from "@/lib/client/api";
+import { Gender } from "@/lib/generated/prisma/enums";
 import { ALUMNI_FIELDS, DEPARTMENTS, MAX_SEMESTER, PROGRAMMES, maxBatch } from "@/lib/constants/academics";
 import { BIO_MAX } from "@/lib/validation/profile";
 import { CoursePicker, type CourseOption } from "./course-picker";
@@ -19,6 +20,7 @@ export type ProfileFormValues = {
   batch: string;
   programme: string;
   department: string;
+  gender: string;
   semester: string;
   bio: string;
   skills: string[];
@@ -82,6 +84,7 @@ export function ProfileForm({ initial, courses, isAlumnus, submitLabel, redirect
       semester: isAlumnus || !values.semester ? null : Number(values.semester),
       field: isAlumnus ? values.field : null,
       company: isAlumnus ? values.company.trim() : null,
+      gender: values.gender || null,
     });
     setSaving(false);
 
@@ -121,6 +124,17 @@ export function ProfileForm({ initial, courses, isAlumnus, submitLabel, redirect
         <Label htmlFor="name">Full name</Label>
         <Input id="name" autoComplete="name" value={values.name} onChange={(e) => update("name", e.target.value)} {...a11y("name")} />
         {error("name")}
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor="gender">Gender (optional)</Label>
+        <NativeSelect id="gender" value={values.gender} onChange={(e) => update("gender", e.target.value)} {...a11y("gender")}>
+          <option value="">Choose…</option>
+          <option value={Gender.MALE}>Male</option>
+          <option value={Gender.FEMALE}>Female</option>
+          <option value={Gender.NA}>N/A</option>
+        </NativeSelect>
+        <p className="text-xs text-muted-foreground">This is optional. Your selection appears on your profile and can be filtered in the directory.</p>
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">

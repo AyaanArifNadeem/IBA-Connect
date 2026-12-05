@@ -1,6 +1,6 @@
 import { mkdirSync, rmSync } from "node:fs";
 import { request } from "@playwright/test";
-import { AUTH_DIR, BASE_URL, PASSWORD, TEMP, cleanLeftovers, emailOf, freshIp, pool, q, removeAccount, statePath, supabaseAdmin, tempId, type Login } from "./helpers";
+import { AUTH_DIR, BASE_URL, PASSWORD, TEMP, cleanLeftovers, emailOf, freshIp, q, removeAccount, statePath, supabaseAdmin, tempId, type Login } from "./helpers";
 
 /** Accounts that get a finished profile; "unverified" has no confirmed email. */
 const PROFILED: (keyof typeof TEMP)[] = ["tester", "peer", "third", "leaver", "deleter", "suspended", "changer"];
@@ -45,5 +45,5 @@ export default async function globalSetup() {
     await ctx.storageState({ path: statePath(who) });
     await ctx.dispose();
   }
-  await pool.end();
+  // The pool stays open: the teardown uses it to remove the accounts and ends it
 }

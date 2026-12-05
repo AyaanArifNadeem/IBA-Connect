@@ -15,6 +15,8 @@ One-time configuration of the team's Supabase project. Secrets go in `.env.local
 
 **Storage → New bucket**: name `avatars`, **Public: off**, file size limit 2 MB, allowed types `image/png, image/jpeg, image/webp`. The app uploads with the service-role key and shows photos through signed links that last an hour, so no storage policies are needed.
 
+Make a second bucket for group files (F6): name `group-files`, **Public: off**, file size limit 25 MB, allowed types `application/pdf`, the DOCX and PPTX types (`application/vnd.openxmlformats-officedocument.wordprocessingml.document` and `application/vnd.openxmlformats-officedocument.presentationml.presentation`) and `image/png, image/jpeg, image/webp, image/gif`. Members upload straight to this bucket with a one-time token from the server, and download through links that last 60 seconds. `npm run supabase:setup -- --buckets-only` makes both buckets and nothing else.
+
 ## 3. Authentication settings
 
 **Authentication → URL Configuration**
@@ -68,7 +70,7 @@ Only accounts whose **verified** email is on `IBA_EMAIL_DOMAIN` get in; everyone
 
 ## 6. Scripts
 
-- `npm run supabase:setup` creates the private `avatars` bucket and sets the Auth site URL, redirect URLs and minimum password length (needs `SUPABASE_ACCESS_TOKEN`). Email templates can only be set by script once custom SMTP (Brevo) is configured; run it again after that.
+- `npm run supabase:setup` creates the private `avatars` and `group-files` buckets and sets the Auth site URL, redirect URLs and minimum password length (needs `SUPABASE_ACCESS_TOKEN`). Email templates can only be set by script once custom SMTP (Brevo) is configured; run it again after that.
 - `npm run db:seed` loads courses, skills, 60 fictional members and demo activity (connections, chats, requests, Need Board posts).
 - `npm run db:demo` creates five confirmed demo logins (admin, adviser, student, alumnus, and a new account without a profile) with `DEMO_ACCOUNT_PASSWORD`. The password is never stored in the repository.
 - `npm run test:e2e:real` (with `E2E_BASE_URL` pointing at a running app) runs the automated test cases against this project. It creates throwaway `e2e.*` accounts, deletes them at the end, and resets the new demo account. Run `npm run db:seed && npm run db:demo` afterwards to restore the demo data.

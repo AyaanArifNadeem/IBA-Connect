@@ -5,6 +5,7 @@ import { BoardFilters } from "@/components/board/board-filters";
 import { BoardTabs } from "@/components/board/board-tabs";
 import { PostCard } from "@/components/board/post-card";
 import { RespondButton } from "@/components/board/respond-button";
+import { ReportButton } from "@/components/reports/report-button";
 import { Pager } from "@/components/directory/pager";
 import { buttonVariants } from "@/components/ui/button";
 import { paramsToObject } from "@/lib/api/validation";
@@ -69,7 +70,10 @@ export default async function BoardPage({ searchParams }: PageProps<"/board">) {
                       Manage
                     </Link>
                   ) : (
-                    <RespondButton post={{ id: p.id, type: p.type, title: p.title, authorName: p.author.name }} responded={p.respondedByMe} />
+                    <>
+                      <RespondButton post={{ id: p.id, type: p.type, title: p.title, authorName: p.author.name }} responded={p.respondedByMe} />
+                      <ReportButton targetType="POST" targetId={p.id} what="this post" variant="ghost" />
+                    </>
                   )
                 }
               />

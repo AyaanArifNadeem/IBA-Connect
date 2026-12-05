@@ -10,6 +10,8 @@ export const PROTECTED_PREFIXES = [
   "/requests",
   "/messages",
   "/board",
+  "/groups",
+  "/warnings",
   "/settings",
   "/profile",
   "/admin",
