@@ -2821,6 +2821,57 @@
       "actual": "Automated run, 5 Dec 2026, branch feature/US5.5-group-chat (on develop f21b8a3), local PostgreSQL 18: all tests passed in tests/unit/groups-page.test.tsx (2 tests).",
       "result": "Pass",
       "automated": "tests/unit/groups-page.test.tsx"
+    },
+    {
+      "id": "TC-169",
+      "req": "FR4.3",
+      "feature": "Need Board",
+      "scenario": "A post by a member you are already connected to offers a Message button, and a response is refused with a clear message (US4.3)",
+      "type": "Negative",
+      "pre": "Signed in; the author is an accepted connection; another post is by a stranger",
+      "steps": [
+        "Open the Need Board",
+        "Look at the post by the connection and the post by the stranger",
+        "Try to respond to the connection's post through the API"
+      ],
+      "data": "Two posts",
+      "expected": "The connection's post carries the chat to open and the board shows Message instead of Respond; the stranger's post still shows Respond; a response is refused with 409 and nothing is saved",
+      "actual": "Automated run, 5 Dec 2026, branch fix/bug-sweep, local PostgreSQL 18: all tests passed in tests/integration/post-responses.test.ts (8 tests). The walkthrough also opened the chat from the Message button at desktop and phone size.",
+      "result": "Pass",
+      "automated": "tests/integration/post-responses.test.ts"
+    },
+    {
+      "id": "TC-170",
+      "req": "FR1.2",
+      "feature": "Register",
+      "scenario": "The agreement checkbox is tied to its words (US1.2)",
+      "type": "Positive",
+      "pre": "The Register page is open",
+      "steps": [
+        "Find the checkbox by its name",
+        "Click the words next to it"
+      ],
+      "data": "I agree to the community rules",
+      "expected": "The checkbox has a name and clicking the words ticks it",
+      "actual": "Automated run, 5 Dec 2026, branch fix/bug-sweep: all tests passed in tests/unit/register-page.test.tsx (1 test).",
+      "result": "Pass",
+      "automated": "tests/unit/register-page.test.tsx"
+    },
+    {
+      "id": "TC-171",
+      "req": "NFR13",
+      "feature": "Walkthroughs",
+      "scenario": "Every user story can be used through visible buttons and links, at desktop size and at phone size, with no browser errors and no sideways scrolling",
+      "type": "Positive",
+      "pre": "A throwaway local database and throwaway sign-in accounts",
+      "steps": [
+        "Run the walkthrough suite"
+      ],
+      "data": "24 walkthrough tests at 2 sizes",
+      "expected": "Every walkthrough reaches its end; no unexpected console error, page error, failed request or HTTP error; no page is wider than the screen",
+      "actual": "Local run, 5 Dec 2026, branch fix/bug-sweep: 48 runs, 47 passed at the first try and 1 passed on retry (flaky; see defect D7 in the Sprint 2 test results).",
+      "result": "Pass",
+      "automated": "tests/walkthrough"
     }
   ]
 }
