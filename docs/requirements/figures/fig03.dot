@@ -1,7 +1,7 @@
 // Use cases: groups, resources, alumni features and moderation (figure 3 of the stories document).
 // Source of fig03.png. Render with Graphviz (for example @hpcc-js/wasm-graphviz, as scripts/erd.mjs does) and save as a PNG. Black on white.
 digraph usecases3 {
-  graph [rankdir=LR, fontname="Helvetica", fontsize=22, nodesep=0.28, ranksep=1.6, pad=0.3, splines=true, bgcolor="white"];
+  graph [rankdir=LR, fontname="Helvetica", fontsize=22, nodesep=0.28, ranksep=1.6, pad=0.3, splines=true, ordering=out, bgcolor="white"];
   node  [fontname="Helvetica", fontsize=15, color="black", fontcolor="black"];
   edge  [fontname="Helvetica", fontsize=12, color="black", fontcolor="black", arrowhead=none];
 
@@ -33,6 +33,7 @@ digraph usecases3 {
 
     upload   [label="Upload resource"];
     download [label="View / download\nresource"];
+    chatgrp  [label="Chat in group"];
     delres   [label="Delete resource\n(soft delete)"];
     invite   [label="Invite / add members"];
 
@@ -41,10 +42,10 @@ digraph usecases3 {
   }
 
   // Moderator / Admin
-  admin -> review [constraint=false];
-  admin -> suspend;
-  admin -> hide;
   admin -> warn;
+  admin -> hide;
+  admin -> suspend;
+  admin -> review;
   admin -> codes;
   // "Review report queue" sits one column to the right; its «extend» arrows point back to the three actions
   suspend -> review [dir=back, arrowtail=vee, style=dashed, label="«extend»"];
@@ -68,6 +69,7 @@ digraph usecases3 {
   gadmin -> member   [arrowhead=empty];
   member -> upload;
   member -> download;
+  member -> chatgrp;
   member -> delres;
   gadmin -> delres;
   gadmin -> invite;
