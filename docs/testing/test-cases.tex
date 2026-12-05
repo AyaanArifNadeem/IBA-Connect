@@ -1,7 +1,7 @@
 \documentclass[9pt,a4paper]{extarticle}
 \usepackage{ibaconnect}
 \geometry{landscape,margin=12mm}
-\docinfo{Test Cases (All Sprints)}{1.1}{3 Dec 2026}
+\docinfo{Test Cases (All Sprints)}{1.1}{21 Nov 2026}
 
 \IfFileExists{generated/test-cases.tex}{\input{generated/test-cases.tex}}{%
   \PackageError{testcases}{Run npm run docs:build (it exports test-cases.json first)}{}}
@@ -13,7 +13,7 @@ Test cases for the delivered Sprint 1 requirements (F1--F4), the key non-functio
 
 \textbf{Source:} \texttt{docs/testing/test-cases.json} (edit there; this table and the spreadsheet are generated). \textbf{Actual Output} and \textbf{Pass / Fail} are filled in only from real test runs; see the Test Results document.
 
-\textbf{Totals:} \tctotal{} cases (\tcpositive{} positive, \tcnegative{} negative).
+\textbf{Totals:} \tcalltotal{} cases (\tcallpositive{} positive, \tcallnegative{} negative).
 
 {\scriptsize
 \setlength{\tabcolsep}{3pt}
