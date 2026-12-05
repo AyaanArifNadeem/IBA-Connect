@@ -6,7 +6,7 @@ Living documents for the course, written in LaTeX and kept in the repository so 
 |---|---|
 | `backlog/` | Product backlog: every FR with priority, user stories, sprint and points |
 | `sprint-1/` | Sprint backlog, planning minutes, daily scrum log, burndown (`burndown-data.csv`), sprint review, retrospective |
-| `sprint-2/` | Gender-search backlog, test plan, and test-results addenda |
+| `sprint-2/` | Sprint 2 backlog and test results; gender-search backlog and test plan |
 | `testing/` | Test plan, test cases (course template columns) and results |
 | `srs/` | Software Requirements Specification (versioned) |
 | `requirements/` | Use cases and user stories |
