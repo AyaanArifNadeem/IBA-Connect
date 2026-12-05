@@ -1688,7 +1688,7 @@
         "Join again with the same link"
       ],
       "data": "A link from the group page",
-      "expected": "The member joins as MEMBER; joining twice adds no second row; only a hash of the secret is stored",
+      "expected": "The member joins as MEMBER; joining twice adds no second row; the link is stored on the group",
       "actual": "",
       "result": "",
       "automated": "tests/integration/group-invites.test.ts"
@@ -2186,6 +2186,376 @@
       "actual": "",
       "result": "",
       "automated": "tests/unit/group-admin-panels.test.tsx"
+    },
+    {
+      "id": "TC-133",
+      "req": "FR5.2",
+      "feature": "Study and project groups",
+      "scenario": "The admin can see and copy the invite link any time; members never see it (US5.2)",
+      "type": "Positive",
+      "pre": "Signed in as group admin; a link was made",
+      "steps": [
+        "Open the group's Members & settings tab",
+        "Read the link in the Invite link box",
+        "Regenerate the link",
+        "Revoke the link",
+        "Open the group as a plain member"
+      ],
+      "data": "Group ID",
+      "expected": "The admin sees the same link each time; Regenerate shows a new link; Revoke shows none; the member's answer has no invite and no secret",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-invites.test.ts"
+    },
+    {
+      "id": "TC-134",
+      "req": "FR8.1",
+      "feature": "Reporting and admin",
+      "scenario": "A member reports a profile, message, post, group file and group, each with a reason (US8.1)",
+      "type": "Positive",
+      "pre": "Signed in; each item is visible to the member",
+      "steps": [
+        "Report each of the five kinds of item with a reason"
+      ],
+      "data": "Five targets; reason 'This is harmful'",
+      "expected": "Five open reports are saved with the reason, the member responsible and a copy of the item as it was",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/reports.test.ts"
+    },
+    {
+      "id": "TC-135",
+      "req": "FR8.1",
+      "feature": "Reporting and admin",
+      "scenario": "A report with no reason, a bad type, your own content or a repeat is refused (US8.1)",
+      "type": "Negative",
+      "pre": "Signed in",
+      "steps": [
+        "Send a blank reason, no reason, a 501-character reason, an unknown type and a bad ID",
+        "Report your own post, file and profile",
+        "Report the same post twice"
+      ],
+      "data": "Bad values",
+      "expected": "Bad input gets 400; your own content gets 400 or 404; the repeat gets 409; only one report exists",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/reports.test.ts"
+    },
+    {
+      "id": "TC-136",
+      "req": "FR8.1",
+      "feature": "Reporting and admin",
+      "scenario": "Items the reporter cannot see cannot be reported (US8.1)",
+      "type": "Negative",
+      "pre": "Signed in as someone outside the group and the conversation; and signed out",
+      "steps": [
+        "Report a message from someone else's chat",
+        "Report a file and a group you are not in",
+        "Report a closed post",
+        "Report while signed out"
+      ],
+      "data": "Item IDs",
+      "expected": "Each gets 404 (signed out gets 401); no report is saved",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/reports.test.ts"
+    },
+    {
+      "id": "TC-137",
+      "req": "FR8.2",
+      "feature": "Reporting and admin",
+      "scenario": "An admin sees open reports with target, reporter, member and reason, oldest first (US8.2)",
+      "type": "Positive",
+      "pre": "Signed in as admin; open and handled reports exist",
+      "steps": [
+        "Open the Reports tab",
+        "Open the Handled list"
+      ],
+      "data": "Three reports, one handled",
+      "expected": "Open reports are listed oldest first with target type, reporter, member, reason and the item text; Handled shows the other one; profiles cannot be hidden",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/admin-reports.test.ts"
+    },
+    {
+      "id": "TC-138",
+      "req": "FR8.2",
+      "feature": "Reporting and admin",
+      "scenario": "Only admins can use the queue, the actions and the audit log (US8.2)",
+      "type": "Negative",
+      "pre": "Signed in as a student; and signed out",
+      "steps": [
+        "Open the queue",
+        "Try an action",
+        "Open the audit log"
+      ],
+      "data": "Report ID",
+      "expected": "Students get 403 and signed-out visitors get 401; the report and the audit log are untouched",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/admin-reports.test.ts"
+    },
+    {
+      "id": "TC-139",
+      "req": "FR8.2",
+      "feature": "Reporting and admin",
+      "scenario": "Hiding a reported message replaces it with a removed notice (US8.3)",
+      "type": "Positive",
+      "pre": "Signed in as admin; an open report on a message",
+      "steps": [
+        "Choose Hide / remove",
+        "Open the chat as a member"
+      ],
+      "data": "Message report",
+      "expected": "Chat and the conversation list show 'This message was removed by an administrator.'; the report is marked as acted on",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/admin-reports.test.ts"
+    },
+    {
+      "id": "TC-140",
+      "req": "FR8.2",
+      "feature": "Reporting and admin",
+      "scenario": "Hiding a reported post removes it from the board (US8.3)",
+      "type": "Positive",
+      "pre": "Signed in as admin; an open report on a post",
+      "steps": [
+        "Choose Hide / remove",
+        "Open the Need Board"
+      ],
+      "data": "Post report",
+      "expected": "The post is no longer listed on the board or in the author's posts",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/admin-reports.test.ts"
+    },
+    {
+      "id": "TC-141",
+      "req": "FR8.2",
+      "feature": "Reporting and admin",
+      "scenario": "Hiding a reported file or group removes it for every member (US8.3)",
+      "type": "Positive",
+      "pre": "Signed in as admin; open reports on a file and a group",
+      "steps": [
+        "Hide the file",
+        "Hide the group",
+        "Open the group's files and My groups as a member"
+      ],
+      "data": "File and group reports",
+      "expected": "The file is no longer listed; the group answers 404 and is gone from My groups",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/admin-reports.test.ts"
+    },
+    {
+      "id": "TC-142",
+      "req": "FR8.2",
+      "feature": "Reporting and admin",
+      "scenario": "A profile cannot be hidden, and bad actions or missing reports are refused (US8.3)",
+      "type": "Negative",
+      "pre": "Signed in as admin",
+      "steps": [
+        "Hide a profile report",
+        "Send an unknown action",
+        "Warn with no message",
+        "Act on an unknown report",
+        "Dismiss a report and then suspend on it"
+      ],
+      "data": "Report IDs and actions",
+      "expected": "Hide on a profile gets 400; unknown action 400; blank warning 400; unknown report 404; a dismissed report gets 409; the member stays active",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/admin-reports.test.ts"
+    },
+    {
+      "id": "TC-143",
+      "req": "FR8.3",
+      "feature": "Reporting and admin",
+      "scenario": "A warned member sees the warning at their next sign-in until they confirm (US8.3)",
+      "type": "Positive",
+      "pre": "Signed in as admin; an open report on a message",
+      "steps": [
+        "Warn the member with a message",
+        "Sign in as the member",
+        "Confirm the warning",
+        "Sign in again"
+      ],
+      "data": "Warning 'Please keep chats respectful.'",
+      "expected": "The first sign-in goes to the warnings page; after confirming, the next sign-in goes to the dashboard",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/admin-reports.test.ts"
+    },
+    {
+      "id": "TC-144",
+      "req": "FR8.3",
+      "feature": "Reporting and admin",
+      "scenario": "A suspended member is refused everywhere and cannot sign in (US8.3)",
+      "type": "Positive",
+      "pre": "Signed in as admin; an open report on a profile",
+      "steps": [
+        "Suspend the member",
+        "Use the app as the member",
+        "Sign in as the member"
+      ],
+      "data": "Profile report",
+      "expected": "The member's requests get 403 suspended and sign-in is refused with 403 suspended",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/admin-reports.test.ts"
+    },
+    {
+      "id": "TC-145",
+      "req": "FR8.3",
+      "feature": "Reporting and admin",
+      "scenario": "Admins and yourself cannot be suspended, and nobody is warned when there is no member (US8.3)",
+      "type": "Negative",
+      "pre": "Signed in as admin; reports about another admin, about the admin, and about a group with no admin",
+      "steps": [
+        "Suspend the other admin",
+        "Suspend yourself",
+        "Warn and suspend on the group with no member"
+      ],
+      "data": "Three reports",
+      "expected": "Another admin gets 403; yourself gets 400; the group report gets 400; no warning and no audit record are created",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/admin-reports.test.ts"
+    },
+    {
+      "id": "TC-146",
+      "req": "FR8.4",
+      "feature": "Reporting and admin",
+      "scenario": "Every admin action is recorded with who, what, when and which item",
+      "type": "Positive",
+      "pre": "Signed in as admin; three open reports",
+      "steps": [
+        "Warn, hide and dismiss one report each",
+        "Open the audit log"
+      ],
+      "data": "Three actions",
+      "expected": "The log lists three entries, newest first, with the admin's name, the action, the time, the report and the item details",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/admin-reports.test.ts"
+    },
+    {
+      "id": "TC-147",
+      "req": "FR8.4",
+      "feature": "Reporting and admin",
+      "scenario": "A refused action leaves no change and no audit record",
+      "type": "Negative",
+      "pre": "Signed in as admin; an open report on a profile",
+      "steps": [
+        "Try to hide the profile",
+        "Try a warning that is too short"
+      ],
+      "data": "Profile report",
+      "expected": "Both are refused; the report stays open; there is no warning and no audit entry",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/admin-reports.test.ts"
+    },
+    {
+      "id": "TC-148",
+      "req": "FR8.4",
+      "feature": "Reporting and admin",
+      "scenario": "The audit log can be read but never changed through the API",
+      "type": "Negative",
+      "pre": "None",
+      "steps": [
+        "List the methods the audit log route offers"
+      ],
+      "data": "app/api/v1/admin/audit-log/route.ts",
+      "expected": "Only GET exists",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/admin-reports.test.ts"
+    },
+    {
+      "id": "TC-149",
+      "req": "FR8.5",
+      "feature": "Reporting and admin",
+      "scenario": "A profile update cannot give a member the admin role",
+      "type": "Negative",
+      "pre": "Signed in as a student",
+      "steps": [
+        "Send a profile update that includes role ADMIN"
+      ],
+      "data": "role=ADMIN in the body",
+      "expected": "The member's role stays STUDENT",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/admin-reports.test.ts"
+    },
+    {
+      "id": "TC-150",
+      "req": "FR8.5",
+      "feature": "Reporting and admin",
+      "scenario": "An admin made in the database can use the admin routes",
+      "type": "Positive",
+      "pre": "A member with the ADMIN role set in the database (as the seed does)",
+      "steps": [
+        "Open the report queue"
+      ],
+      "data": "Admin member",
+      "expected": "The queue opens (200)",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/admin-reports.test.ts"
+    },
+    {
+      "id": "TC-151",
+      "req": "FR8.1",
+      "feature": "Reporting and admin",
+      "scenario": "The report dialog needs a reason and sends the report",
+      "type": "Positive",
+      "pre": "Signed in; a post, profile, message, file or group is on screen",
+      "steps": [
+        "Select Report",
+        "Leave the reason empty and send",
+        "Type a reason and send"
+      ],
+      "data": "Reason text",
+      "expected": "The empty reason shows 'Give a reason' and nothing is sent; with a reason the report is sent and a confirmation is shown",
+      "actual": "",
+      "result": "",
+      "automated": "tests/unit/report-ui.test.tsx"
+    },
+    {
+      "id": "TC-152",
+      "req": "FR8.2",
+      "feature": "Reporting and admin",
+      "scenario": "The admin reports panel asks before it acts, and a warning needs text",
+      "type": "Positive",
+      "pre": "Signed in as admin; an open report is on screen",
+      "steps": [
+        "Select Warn and send an empty warning",
+        "Write the warning and send",
+        "Select Suspend and confirm"
+      ],
+      "data": "Warning text",
+      "expected": "An empty warning is refused on screen; each action is sent only after confirming; suspend is disabled for admins and already-suspended members",
+      "actual": "",
+      "result": "",
+      "automated": "tests/unit/report-ui.test.tsx"
+    },
+    {
+      "id": "TC-153",
+      "req": "FR8.3",
+      "feature": "Reporting and admin",
+      "scenario": "The warnings page lists the warning and continues to the dashboard after confirming",
+      "type": "Positive",
+      "pre": "A member with an unread warning",
+      "steps": [
+        "Open the warnings page",
+        "Select I understand"
+      ],
+      "data": "Warning text",
+      "expected": "The warning text is shown; after confirming the member goes to the dashboard",
+      "actual": "",
+      "result": "",
+      "automated": "tests/unit/report-ui.test.tsx"
     }
   ]
 }

@@ -49,7 +49,10 @@ export async function getConversation(memberId: string, connectionId: string) {
   };
 }
 
-export type ChatMessage = { id: string; body: string; sentAt: string; mine: boolean; readAt: string | null };
+/** What chat shows in place of a message an administrator hid (FR8.2). */
+export const HIDDEN_MESSAGE_TEXT = "This message was removed by an administrator.";
+
+export type ChatMessage = { id: string; body: string; sentAt: string; mine: boolean; readAt: string | null; hidden?: boolean };
 
 /** The conversation as returned by getConversation(): proof that the member may read it. */
 export type Conversation = Awaited<ReturnType<typeof getConversation>>;
@@ -76,10 +79,11 @@ async function queryMessages(memberId: string, connectionId: string, after?: Dat
     : (await db.message.findMany({ where: { connectionId }, orderBy: [{ sentAt: "desc" }, { id: "desc" }], take: 200 })).reverse();
   return rows.map((m) => ({
     id: m.id,
-    body: m.body,
+    body: m.hiddenAt ? HIDDEN_MESSAGE_TEXT : m.body,
     sentAt: m.sentAt.toISOString(),
     mine: m.senderId === memberId,
     readAt: m.readAt?.toISOString() ?? null,
+    hidden: m.hiddenAt !== null,
   }));
 }
 
@@ -144,7 +148,7 @@ export async function listConversations(memberId: string) {
         id: c.id,
         name: other.deletedAt ? "Deleted member" : other.name,
         avatarPath: other.deletedAt ? null : other.avatarPath,
-        lastMessage: last ? { preview: last.body.slice(0, 80), sentAt: last.sentAt.toISOString(), mine: last.senderId === memberId } : null,
+        lastMessage: last ? { preview: (last.hiddenAt ? HIDDEN_MESSAGE_TEXT : last.body).slice(0, 80), sentAt: last.sentAt.toISOString(), mine: last.senderId === memberId } : null,
         unread: unread.get(c.id) ?? 0,
         activity: (last?.sentAt ?? c.respondedAt ?? c.createdAt).getTime(),
       };
