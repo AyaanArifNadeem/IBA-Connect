@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-05
+
+Hotfix: a broken link on My groups, and a much faster site.
+
+### Fixed
+- On My groups, the group card link covered the whole page, so "Create a group" opened a group instead. The link now stays inside its card.
+
+### Changed
+- The server functions now run in Tokyo, next to the database, so pages no longer cross the Pacific on every database call.
+- Main pages show a loading placeholder at once when you click, while the page loads.
+
 ## [0.2.0] - 2026-12-05
 
 Sprint 2 release: groups, files, reporting and admin tools (F5, F6, F8), the gender filter, and speed fixes.
@@ -92,6 +103,7 @@ Sprint 1 release: features F1 to F4 of the SRS (FR1.1 to FR4.5, US1.1 to US4.5).
 ### Fixed
 - Account menu crash, sideways scrolling of the directory on phones, the empty search message, and a server error on invalid alumni emails (found by the real-backend test run).
 
-[Unreleased]: https://github.com/AyaanArifNadeem/IBA-Connect/compare/v0.2.0...develop
+[Unreleased]: https://github.com/AyaanArifNadeem/IBA-Connect/compare/v0.2.1...develop
+[0.2.1]: https://github.com/AyaanArifNadeem/IBA-Connect/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/AyaanArifNadeem/IBA-Connect/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/AyaanArifNadeem/IBA-Connect/releases/tag/v0.1.0
