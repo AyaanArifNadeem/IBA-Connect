@@ -909,6 +909,31 @@ paths:
         "401": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
 
+  /admin/suspended-members:
+    get:
+      tags: [Admin]
+      summary: Members who are suspended now (US8.2)
+      description: Admin only. Up to 200 members, by name.
+      responses:
+        "200":
+          description: Suspended members
+          content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string }, batch: { type: [integer, "null"] }, department: { type: [string, "null"] } } } } } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+
+  /admin/members/{id}/reinstate:
+    post:
+      tags: [Admin]
+      summary: Reinstate a suspended member (FR8.2, US8.2, FR8.4)
+      description: Admin only. The member can sign in again at once. A member who is not suspended gives 409; an unknown or deleted member gives 404. The change and the audit record (member.reinstate) are saved together.
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "204": { description: Reinstated and recorded in the audit log }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+
   /posts:
     get:
       tags: [Need Board]

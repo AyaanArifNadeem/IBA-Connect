@@ -31,7 +31,7 @@ const dateText = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { da
 const STATUS_TEXT = { OPEN: "Open", ACTIONED: "Action taken", DISMISSED: "Dismissed" } as const;
 const CONFIRM_TEXT = {
   HIDE: { title: "Hide or remove this item?", body: "Members will no longer see it. The report is kept with your decision.", button: "Hide or remove" },
-  SUSPEND: { title: "Suspend this member?", body: "They are signed out and cannot sign in until the team reinstates them in the database.", button: "Suspend" },
+  SUSPEND: { title: "Suspend this member?", body: "They are signed out and cannot sign in. You can reinstate them later under Suspended members.", button: "Suspend" },
   DISMISS: { title: "Dismiss this report?", body: "No action is taken. The report moves to Handled.", button: "Dismiss" },
   WARN: { title: "Warn this member", body: "They will see your message at their next sign-in.", button: "Send warning" },
 } as const;
