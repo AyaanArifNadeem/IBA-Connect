@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ConnectButton, type RelationshipView } from "@/components/members/connect-button";
 import { BlockMenu } from "@/components/members/block-menu";
+import { ReportButton } from "@/components/reports/report-button";
 import { ProfileView } from "@/components/members/profile-view";
 import { isBlockedByMe } from "@/lib/services/blocks";
 import { ApiError } from "@/lib/api/errors";
@@ -42,6 +43,7 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
           profile.isSelf ? null : (
             <>
               <ConnectButton memberId={profile.id} memberName={profile.name} initial={toView(await relationship(viewer.id, profile.id))} />
+              <ReportButton targetType="PROFILE" targetId={profile.id} what={`${profile.name}'s profile`} />
               <BlockMenu memberId={profile.id} memberName={profile.name} blockedByMe={await isBlockedByMe(viewer.id, profile.id)} />
             </>
           )
