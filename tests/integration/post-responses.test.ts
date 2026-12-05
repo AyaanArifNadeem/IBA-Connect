@@ -1,4 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { listOpenPosts } from "@/lib/services/posts";
 import { ConsoleSender, setEmailSender } from "@/lib/email";
 import { ConnectionStatus, PostStatus } from "@/lib/generated/prisma/enums";
 import { makeUser, resetDatabase, testDb } from "./helpers";
@@ -91,5 +92,36 @@ describe("respond to a post (FR4.3, US4.3)", () => {
     const p = await post(sara.id);
     expect((await respond(p.id, "")).status).toBe(400);
     expect((await respond(p.id, "a".repeat(301))).status).toBe(400);
+  });
+});
+
+describe("a post by a member you are already connected to", () => {
+  const query = { page: 1 } as Parameters<typeof listOpenPosts>[1];
+
+  it("TC-169: the board gives the chat to use instead of Respond, and a response is refused with a clear message", async () => {
+    const p = await post(sara.id);
+    const stranger = await makeUser({ name: "Bilal Ahmed" });
+    const strangerPost = await post(stranger.id);
+
+    // Not connected yet: no chat, Respond is offered
+    let board = (await listOpenPosts(meId, query)).posts;
+    expect(board.find((x) => x.id === p.id)?.chatId).toBeNull();
+
+    const chat = await testDb.connection.create({
+      data: { requesterId: meId, recipientId: sara.id, contextNote: "Hi", status: ConnectionStatus.ACCEPTED, respondedAt: new Date() },
+    });
+    board = (await listOpenPosts(meId, query)).posts;
+    expect(board.find((x) => x.id === p.id)?.chatId).toBe(chat.id);
+    expect(board.find((x) => x.id === strangerPost.id)?.chatId).toBeNull(); // only the connected author
+
+    const refused = await respond(p.id);
+    expect(refused.status).toBe(409);
+    expect((await refused.json()).error.message).toBe("You are already connected to this member. Reply in your chat with them.");
+    expect(await testDb.postResponse.count()).toBe(0);
+    expect(await testDb.connection.count()).toBe(1);
+
+    // A pending request or a declined one is not a chat
+    await testDb.connection.update({ where: { id: chat.id }, data: { status: ConnectionStatus.PENDING } });
+    expect((await listOpenPosts(meId, query)).posts.find((x) => x.id === p.id)?.chatId).toBeNull();
   });
 });
