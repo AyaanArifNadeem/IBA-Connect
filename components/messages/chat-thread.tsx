@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { getJson, postJson } from "@/lib/client/api";
 import { initialsOf } from "@/lib/navigation";
 import type { ChatMessage } from "@/lib/services/messages";
+import { ReportButton } from "@/components/reports/report-button";
 import { cn } from "@/lib/utils";
 
 export const MESSAGE_MAX = 2000;
@@ -123,7 +124,7 @@ export function ChatThread({ connectionId, other, note, requestedByMe, initialMe
         </p>
         {messages.length === 0 ? <p className="py-6 text-center text-sm text-muted-foreground">No messages yet. Say hello!</p> : null}
         {messages.map((m) => (
-          <div key={m.id} className={cn("flex", m.mine ? "justify-end" : "justify-start")}>
+          <div key={m.id} className={cn("group flex items-center gap-1", m.mine ? "justify-end" : "justify-start")}>
             <div
               className={cn(
                 "max-w-[80%] rounded-2xl px-3 py-2 text-sm whitespace-pre-wrap break-words",
@@ -136,6 +137,9 @@ export function ChatThread({ connectionId, other, note, requestedByMe, initialMe
                 <time dateTime={m.sentAt}>{clock(m.sentAt)}</time>
               </span>
             </div>
+            {!m.mine && !m.hidden ? (
+              <ReportButton targetType="MESSAGE" targetId={m.id} what="this message" variant="ghost" label="Report" className="opacity-60 hover:opacity-100 focus-visible:opacity-100" />
+            ) : null}
           </div>
         ))}
         <div ref={bottom} />

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { Role } from "@/lib/generated/prisma/enums";
+import { Gender, Role } from "@/lib/generated/prisma/enums";
 import { makeUser, resetDatabase, testDb } from "./helpers";
 
 const auth = { getUser: vi.fn() };
@@ -28,11 +28,11 @@ beforeAll(async () => {
   // Advises on CSE341
   await makeUser({ name: "Ali Adviser", batch: 2022, availableToAdvise: true, skills: { create: [{ skillId: py.id }] }, courses: { create: [{ courseId: cse341.id, canAdvise: true }] } });
   // Took CSE341 but advises only on ECO101
-  await makeUser({ name: "Sara Other", batch: 2023, availableToAdvise: true, skills: { create: [{ skillId: sql.id }] }, courses: { create: [{ courseId: cse341.id }, { courseId: eco101.id, canAdvise: true }] } });
+  await makeUser({ name: "Sara Other", batch: 2023, availableToAdvise: true, gender: Gender.NA, skills: { create: [{ skillId: sql.id }] }, courses: { create: [{ courseId: cse341.id }, { courseId: eco101.id, canAdvise: true }] } });
   // Took CSE341, not advising
   await makeUser({ name: "Hamza Student", batch: 2023, department: "Economics", programme: "BS Economics", courses: { create: [{ courseId: cse341.id }] } });
-  await makeUser({ name: "Ayesha Alumna", role: Role.ALUMNUS, batch: 2015, field: "Banking & Finance", company: "Contoso Bank" });
-  await makeUser({ name: "Omar Alumnus", role: Role.ALUMNUS, batch: 2012, field: "Consulting", company: "Fabrikam Consulting" });
+  await makeUser({ name: "Ayesha Alumna", role: Role.ALUMNUS, batch: 2015, field: "Banking & Finance", company: "Contoso Bank", gender: Gender.FEMALE });
+  await makeUser({ name: "Omar Alumnus", role: Role.ALUMNUS, batch: 2012, field: "Consulting", company: "Fabrikam Consulting", gender: Gender.MALE });
 });
 afterAll(() => testDb.$disconnect());
 
@@ -67,6 +67,17 @@ describe("directory filters (FR2.3)", () => {
     expect(await names("alumni=1")).toEqual(["Ayesha Alumna", "Omar Alumnus"]);
     expect(await names("field=Banking%20%26%20Finance")).toEqual(["Ayesha Alumna"]);
     expect(await names("company=fabrikam")).toEqual(["Omar Alumnus"]);
+  });
+
+  it("TC-094: filters by a voluntarily selected gender and combines with free text", async () => {
+    expect(await names("gender=FEMALE")).toEqual(["Ayesha Alumna"]);
+    expect(await names("q=ayesha&gender=FEMALE")).toEqual(["Ayesha Alumna"]);
+  });
+
+  it("TC-095: unset profiles do not match; N/A is filterable", async () => {
+    expect(await names("gender=NA")).toEqual(["Sara Other"]);
+    expect(await names("gender=MALE")).toEqual(["Omar Alumnus"]);
+    expect((await get("gender=UNKNOWN")).status).toBe(400);
   });
 
   it("TC-089: rejects invalid filter values", async () => {

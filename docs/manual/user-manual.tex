@@ -1,7 +1,7 @@
 \documentclass[10pt,a4paper]{article}
 \usepackage{ibaconnect}
 \usepackage{float}
-\docinfo{User Manual (Sprint 1)}{1.0}{19 Nov 2026}
+\docinfo{User Manual (Sprint 1--2)}{1.2}{5 Dec 2026}
 
 \graphicspath{{figures/}}
 % \screen{file}{width}{caption}
@@ -12,11 +12,11 @@
 \makedoctitle
 
 \section*{About this manual}
-IBA Connect is a private network for IBA students and alumni. It helps you find the right person for a course, a project or career advice, ask them to connect, chat once they accept, and post what you need on the Need Board. This manual explains every Sprint 1 feature step by step. The screenshots are from the real application, taken with demo accounts that hold fictional data.
+IBA Connect is a private network for IBA students and alumni. It helps you find the right person for a course, a project or career advice, ask them to connect, chat once they accept, and post what you need on the Need Board. This manual explains the released features and the Sprint 2 features: the gender directory filter, groups, files, reporting and the admin tools. The Sprint 2 sections have no screenshots yet. The screenshots are from the real application, taken with demo accounts that hold fictional data.
 
 \textbf{What you need:} a recent version of Chrome, Edge, Firefox or Safari on a computer or phone. Students and staff use their IBA email (\texttt{@khi.iba.edu.pk}); alumni use a personal email and a code from the IBA Connect team, or an email the team has added to the alumni list.
 
-\textbf{Menus:} on a computer the main menu is at the top of the page (\ui{Dashboard}, \ui{Directory}, \ui{Need Board}, \ui{Messages}, \ui{Requests}); on a phone it is a bar at the bottom of the screen. Your profile, settings and sign-out are in the \ui{account menu} (your initials or photo, top right). Numbers on \ui{Messages} and \ui{Requests} show unread messages and requests waiting for your answer.
+\textbf{Menus:} on a computer the main menu is at the top of the page (\ui{Dashboard}, \ui{Directory}, \ui{Need Board}, \ui{Groups}, \ui{Messages}, \ui{Requests}); on a phone it is a bar at the bottom of the screen. Your profile, settings and sign-out are in the \ui{account menu} (your initials or photo, top right). Numbers on \ui{Messages} and \ui{Requests} show unread messages and requests waiting for your answer.
 
 \tableofcontents
 \newpage
@@ -40,7 +40,7 @@ You cannot use the platform until your email is verified. If the email does not 
 \screen{verify-email}{0.6}{Check your email}
 
 \subsection{Sign in with Microsoft (US1.1)}
-If your IBA Microsoft account is enabled for IBA Connect, click \ui{Sign in with Microsoft (IBA)} on the sign-in page and sign in as you do for other IBA services. Only accounts on the IBA domain are accepted; any other Microsoft account is refused and no IBA Connect account is created. The first time, you are taken to profile setup.
+Microsoft sign-in is not available yet. IBA does not let student accounts register new apps with Microsoft, so IBA IT has to approve IBA Connect first. If you click \ui{Sign in with Microsoft (IBA)}, you see a page that explains this, with a \ui{Back to sign in} button. Until then, sign in with your IBA email and password. When IBA IT approves the app and the team switches it on, the button will start the Microsoft sign-in. Only accounts on the IBA domain will be accepted.
 
 \subsection{Sign in}
 Click \ui{Sign in}, enter your email and password and click \ui{Sign in}. After too many wrong attempts you are asked to wait a few minutes before trying again.
@@ -75,12 +75,14 @@ The first time you sign in you are asked to set up your profile. Members only ap
 \item Write a short bio (up to 500 characters) about what you study, work on or can help with.
 \item Add at least one skill (up to 15). Start typing to pick from suggestions or add your own.
 \item Choose the courses you have taken from the course list.
+\item Optionally select your gender. This is self-declared; you can change or clear it later. Leaving it unset is fine; you can choose a value later.
 \item Click \ui{Finish setup}. Your dashboard opens.
 \end{enumerate}
 \screen{profile-setup}{0.75}{Profile setup}
 
 \subsection{View and edit your profile (US1.6)}
 Open the account menu and choose \ui{My profile} to see your profile as other members see it. Click \ui{Edit profile} to change any field, then \ui{Save changes}. Changes show at once on your profile and in directory search.
+Male, Female and N/A choices appear on your profile and can be searched. Once saved, the value is locked. Existing profiles stay unset until their member chooses a value.
 \screen{profile}{0.8}{Your profile}
 \screen{profile-edit}{0.8}{Edit profile}
 
@@ -118,7 +120,7 @@ Type in the search box at the top of the directory and press Enter. The search l
 \screen{directory-search}{0.9}{Searching for a skill}
 
 \subsection{Filters (US2.3--US2.5)}
-Use the filter panel (on a phone, tap \ui{Filter}) to narrow the list. Filters are listed in priority order: course, skill, available to advise, batch, department and programme. Alumni filters (field and company) show only alumni. Filters can be combined; each active filter appears as a chip you can remove, and \ui{Clear all} removes them all.
+Use the filter panel (on a phone, tap \ui{Filter}) to narrow the list. Filters are listed in priority order: course, skill, available to advise, batch, department and programme, then gender. Alumni filters (field and company) show only alumni. Filters can be combined; each active filter appears as a chip you can remove, and \ui{Clear all} removes them all. Gender results include only members who selected that value; unset profiles are not included.
 \begin{itemize}
 \item \textbf{Find an adviser for a course:} choose the course and tick \ui{Available to advise}.
 \item \textbf{Find alumni in a field:} choose the field, for example Banking \& Finance, or type a company.
@@ -127,7 +129,7 @@ Use the filter panel (on a phone, tap \ui{Filter}) to narrow the list. Filters a
 \screen{directory-alumni}{0.9}{Alumni in Banking \& Finance}
 
 \subsection{Member profiles (US2.6)}
-Click a card to open the member's profile: name, batch, programme, department, semester, bio, skills, courses and advising badge. Their email is shown only after they accept your connection request.
+Click a card to open the member's profile: name, batch, programme, department, semester, any shared gender, bio, skills, courses and advising badge. Their email is shown only after they accept your connection request.
 \screen{member-profile}{0.85}{A member's profile}
 
 %-------------------------------------------------------------------------------------------
@@ -158,6 +160,15 @@ When a request is accepted, both members can see each other's email on the profi
 On a member's profile open the \ui{More actions} menu (\ldots) and choose \ui{Block}. A blocked member cannot send you requests or messages, and you cannot contact them. Unblock them under \ui{Settings} $\rightarrow$ \ui{Blocked members}.
 
 %-------------------------------------------------------------------------------------------
+\section{Reporting and warnings}
+
+\subsection{Report something (FR8.1)}
+You can report a profile, a message, a Need Board post, a group file or a group. Click \ui{Report} on a member's profile, next to a message in a chat, on a post on the Need Board, next to a file, or on a group's \ui{Members \& settings} tab. Write the reason and click \ui{Send report}. A reason is needed. Only the IBA Connect team sees your report. The person is not told that you reported them. You cannot report your own content, and you cannot report the same thing twice while the first report is open.
+
+\subsection{Warnings (FR8.3)}
+If the team warns you, you see the warning right after your next sign-in. Read it and click \ui{I understand} to continue. If a member is suspended, they cannot sign in.
+
+%-------------------------------------------------------------------------------------------
 \section{Need Board}
 
 \subsection{Browse the board (US4.2)}
@@ -180,6 +191,34 @@ Open a post and click \ui{Respond}, write a short reply and send it. This sends 
 Open \ui{Need Board} $\rightarrow$ \ui{My posts} to see your posts with their state (open, closed or expired) and the number of responses. Open a post to see who responded. While a post is open you can \ui{Edit} its title, details and tag, or \ui{Close} it early when you have found someone. After 14 days a post expires by itself. Closed and expired posts leave the board, but you can still see their responses.
 \screen{my-posts}{0.85}{My posts}
 \screen{my-post-detail}{0.85}{A post with its responses}
+
+%-------------------------------------------------------------------------------------------
+\section{Groups and files}
+A group is a private place for a study circle or a project team. Nobody can find a group in the directory or in search. Only the people in the group can see it and its files.
+
+\subsection{Create a group (US5.1)}
+Open \ui{Groups} in the main menu. You see \ui{My groups}, with only the groups you are in. Click \ui{Create a group}, type a name, choose \ui{Study group} or \ui{Project group}, and add a short description if you like. The type is only a label. Both types work the same way. Click \ui{Create group}. You become the group admin.
+
+\subsection{Join a group (US5.3)}
+The group admin sends you an invite link. Open the link while you are signed in and click \ui{Join group}. Or open \ui{Groups}, paste the link in the \ui{Paste an invite link} box and click \ui{Join}. If the link has expired, was replaced or was turned off, you are told it is not valid. Ask the group admin for a new link. If you do not want to join, click \ui{No thanks}.
+
+\subsection{Files (US6.1 to US6.4)}
+Open a group. The \ui{Files} tab shows the files in the group, with the size, who uploaded each one and the date.
+\begin{itemize}
+\item \textbf{Upload:} click \ui{Upload a file} and choose a PDF, DOCX, PPTX or image file (PNG, JPG, WebP or GIF). A file can be 25 MB at most. IBA Connect checks what is really inside the file, so a program or an archive with a new name is refused. Files with macros are refused too.
+\item \textbf{Download:} click \ui{Download}. The link works for one minute.
+\item \textbf{Delete:} the person who uploaded a file, and the group admin, can click \ui{Delete}. You are asked to confirm. The file is hidden from everyone.
+\end{itemize}
+
+\subsection{Members and settings (US5.2, FR5.4, FR5.5)}
+Open the \ui{Members \& settings} tab. The member list is on the left. The boxes on the right depend on your role.
+\begin{itemize}
+\item \textbf{Add a member by name (group admin):} type at least two letters, click \ui{Search} and click \ui{Add} next to the person.
+\item \textbf{Invite link (group admin):} click \ui{Make an invite link}. The link is shown in the box. You can see it and copy it any time. It works for 14 days. \ui{Regenerate} makes a new link and the old link stops working at once. \ui{Revoke} turns the link off.
+\item \textbf{Remove a member (group admin):} click \ui{Remove} next to the person and confirm.
+\item \textbf{Admin (group admin):} choose a member under \ui{Transfer admin to\ldots} and click \ui{Transfer}. They become the admin and you become a normal member. A group always has one admin.
+\item \textbf{Leave or delete:} a member clicks \ui{Leave group} and confirms. The group admin cannot leave. Hand over the admin role first, or click \ui{Delete group} and confirm. A deleted group disappears for everyone.
+\end{itemize}
 
 %-------------------------------------------------------------------------------------------
 \section{Settings and your account}
@@ -218,6 +257,24 @@ Every change is recorded in the audit log.
 Open \ui{Course list} to add a course (code, title, department), edit one, or retire one. A retired course is no longer offered in pickers but stays on the profiles that already list it. Course codes must be unique.
 \screen{admin-courses}{0.85}{Course list}
 
+\subsection{Reports (FR8.2)}
+Open \ui{Reports}. \ui{Open} shows the reports waiting for you, oldest first. \ui{Handled} shows the others. Each report shows what was reported, who it is about, who reported it, the reason, and a copy of the item as it was when it was reported. Choose one action. Each one asks you to confirm.
+\begin{itemize}
+\item \textbf{Hide / remove:} a message is replaced by a notice that an administrator removed it. A post leaves the Need Board. A file or a group is removed for everyone. A profile cannot be hidden. Warn or suspend the member instead.
+\item \textbf{Warn:} write the warning. The member sees it at their next sign-in.
+\item \textbf{Suspend:} the member is signed out and cannot sign in. You cannot suspend an administrator or yourself. You can reinstate the member later (see Suspended members).
+\item \textbf{Dismiss:} no action is taken. The report moves to \ui{Handled}.
+\end{itemize}
+
+\subsection{Suspended members and reinstating (FR8.2)}
+Open \ui{Suspended members} to see who is suspended now. Click \ui{Reinstate} next to a member and confirm. The member can sign in and use IBA Connect again straight away. Their earlier warnings and reports stay on record. The action is saved in the audit log.
+
+\subsection{Audit log (FR8.4)}
+Open \ui{Audit log} to see every admin action, newest first: who did it, what was done, when, and which item. The log cannot be changed.
+
+\subsection{Admin accounts (FR8.5)}
+Nobody can make themselves an administrator. The IBA Connect team sets the admin role in the database or when the app is seeded.
+
 %-------------------------------------------------------------------------------------------
 \section{Using IBA Connect on a phone}
 Every page works at phone width. The main menu moves to a bar at the bottom of the screen, and the directory filters open from the \ui{Filter} button.
@@ -230,7 +287,7 @@ Every page works at phone width. The main menu moves to a bar at the bottom of t
 \begin{itemize}
 \item Your email is only shown to members who accepted your request, and to you.
 \item Only verified IBA students, staff and alumni can see the directory.
-\item For help with alumni codes or a suspended account, contact the IBA Connect team.
+\item Groups and their files are private. Only the members of a group can see them.\item For help with alumni codes or a suspended account, contact the IBA Connect team.
 \end{itemize}
 
 \end{document}

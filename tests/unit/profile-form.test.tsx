@@ -22,7 +22,7 @@ const courses = [
   { id: "11111111-1111-4111-8111-111111111111", code: "CSE341", title: "Database Systems", department: "Computer Science" },
   { id: "22222222-2222-4222-8222-222222222222", code: "ECO101", title: "Microeconomics", department: "Economics" },
 ];
-const empty: ProfileFormValues = { name: "Sara Raza", batch: "", programme: "", department: "", semester: "", bio: "", skills: [], courseIds: [], field: "", company: "" };
+const empty: ProfileFormValues = { name: "Sara Raza", batch: "", programme: "", department: "", gender: "", semester: "", bio: "", skills: [], courseIds: [], field: "", company: "" };
 
 function renderForm(initial = empty, isAlumnus = false) {
   render(<ProfileForm initial={initial} courses={courses} isAlumnus={isAlumnus} submitLabel="Finish setup" redirectTo="/dashboard" />);
@@ -56,6 +56,13 @@ describe("ProfileForm (US1.5)", () => {
     renderForm();
     expect(screen.queryByLabelText("Field")).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Company or organisation")).not.toBeInTheDocument();
+  });
+
+  it("offers only Male, Female, and N/A as optional gender values", () => {
+    renderForm();
+    const gender = screen.getByLabelText("Gender (optional)");
+    expect(gender).toHaveValue("");
+    expect(within(gender).getAllByRole("option").map((option) => option.textContent)).toEqual(["Choose…", "Male", "Female", "N/A"]);
   });
 
   it("adds skills with Enter, ignores duplicates and removes them", async () => {

@@ -4,6 +4,46 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-05
+
+Sprint 2 release: groups, files, reporting and admin tools (F5, F6, F8), the gender filter, and speed fixes.
+
+### Added
+- **Groups (F5)**
+  - Create a study or project group, and see your groups on My groups (US5.1).
+  - Groups are private. They never show in the directory or in search, and only members can open them (US5.4).
+  - The group admin makes an invite link, can see and copy it any time, make a new one, or turn it off. A new link stops the old one at once. The admin can also add a member by name (US5.2).
+  - Join with an invite link, or paste the link on My groups (US5.3).
+  - The admin removes members and hands the admin role to another member. Members can leave. The admin can delete the group (FR5.4, FR5.5).
+- **Files (F6)**
+  - A Files tab in each group: upload PDF, DOCX, PPTX and image files up to 25 MB (US6.1).
+  - IBA Connect checks what is really inside a file, so a program or an archive with a new name is refused (US6.2).
+  - Download with a link that works for one minute (US6.3).
+  - The uploader or the group admin can delete a file (US6.4).
+- **Reporting and admin tools (F8)**
+  - Report a profile, a message, a Need Board post, a group file or a group, with a reason (US8.1).
+  - The admin Reports tab: hide or remove the item, warn the member, suspend the member, or dismiss the report (US8.2, US8.3).
+  - A warned member sees the warning at their next sign-in. A suspended member cannot sign in.
+  - A Suspended members tab with a Reinstate button (US8.2).
+  - An audit log of every admin action (FR8.4).
+- **Directory**
+  - Members can choose a gender on their profile (optional) and the directory can be filtered by it (US2.7).
+- **Sign-in**
+  - The Microsoft sign-in button opens a page that explains why it is not available yet. It can be switched on with `NEXT_PUBLIC_MICROSOFT_SIGNIN_ENABLED` once IBA IT approves the app (US1.1).
+
+### Changed
+- F7 is now the alumni features that were already built. Practice quizzes were dropped.
+- Faster chat polling, a safer rate limiter, cached course and skill lists, and better database pool settings.
+- A Groups entry in the main menu.
+
+### Fixed
+- `/api/v1/health` now shows the right version on Vercel.
+
+### Database
+- Eight new migrations, from `20261125000000_rate_limit_function` to `20261206010000_create_reports_and_warnings`.
+- A new private storage bucket, `group-files`. Run `npm run supabase:setup -- --buckets-only` to create it.
+- Set `CRON_SECRET` in production so the email retry job can run.
+
 ## [0.1.0] - 2026-11-21
 
 Sprint 1 release: features F1 to F4 of the SRS (FR1.1 to FR4.5, US1.1 to US4.5).
@@ -52,5 +92,6 @@ Sprint 1 release: features F1 to F4 of the SRS (FR1.1 to FR4.5, US1.1 to US4.5).
 ### Fixed
 - Account menu crash, sideways scrolling of the directory on phones, the empty search message, and a server error on invalid alumni emails (found by the real-backend test run).
 
-[Unreleased]: https://github.com/AyaanArifNadeem/IBA-Connect/compare/v0.1.0...develop
+[Unreleased]: https://github.com/AyaanArifNadeem/IBA-Connect/compare/v0.2.0...develop
+[0.2.0]: https://github.com/AyaanArifNadeem/IBA-Connect/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/AyaanArifNadeem/IBA-Connect/releases/tag/v0.1.0

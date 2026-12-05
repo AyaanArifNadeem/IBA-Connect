@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { Role } from "@/lib/generated/prisma/enums";
+import { Gender, Role } from "@/lib/generated/prisma/enums";
 import { makeUser, resetDatabase, testDb } from "./helpers";
 
 // Signed-in identity comes from a fake Supabase client; everything else is real.
@@ -43,12 +43,21 @@ afterAll(() => testDb.$disconnect());
 
 describe("PUT /api/v1/profile (FR1.4, US1.5)", () => {
   it("TC-019: saves a complete profile and finishes setup", async () => {
-    const res = await put(valid());
+    const res = await put({ ...valid(), gender: Gender.NA });
     expect(res.status).toBe(200);
     const body = (await res.json()).data;
-    expect(body).toMatchObject({ name: "Sara Raza", batch: 2023, semester: 5, profileCompleted: true, skills: ["Python", "SQL"] });
+    expect(body).toMatchObject({ name: "Sara Raza", batch: 2023, semester: 5, profileCompleted: true, skills: ["Python", "SQL"], gender: Gender.NA });
     expect(body.courses).toEqual([{ id: cse341, code: "CSE341", title: "Database Systems", canAdvise: false }]);
     expect((await testDb.user.findUniqueOrThrow({ where: { id: memberId } })).profileCompletedAt).not.toBeNull();
+  });
+
+  it("TC-096: leaves gender unset until selected and allows later edits", async () => {
+    expect((await testDb.user.findUniqueOrThrow({ where: { id: memberId } })).gender).toBeNull();
+    expect((await put(valid()).then((r) => r.json())).data.gender).toBeNull();
+    expect((await put({ ...valid(), gender: Gender.FEMALE })).status).toBe(200);
+    expect((await put({ ...valid(), gender: Gender.MALE }).then((r) => r.json())).data.gender).toBe(Gender.MALE);
+    expect((await put({ ...valid(), gender: null }).then((r) => r.json())).data.gender).toBeNull();
+    expect((await testDb.user.findUniqueOrThrow({ where: { id: memberId } })).gender).toBeNull();
   });
 
   it("TC-020: refuses to finish without a skill", async () => {

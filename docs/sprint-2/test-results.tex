@@ -1,0 +1,96 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage{ibaconnect}
+\docinfo{Sprint 2 Test Results}{1.1}{5 Dec 2026}
+
+\IfFileExists{../testing/generated/test-cases.tex}{\input{../testing/generated/test-cases.tex}}{%
+  \PackageError{testresults}{Run npm run docs:build (it exports test-cases.json first)}{}}
+
+\begin{document}
+\makedoctitle
+
+This is the record of the Sprint 2 test runs. Every entry comes from a real run. Results for each test case are in \texttt{docs/testing/test-cases.json}. A case is marked Pass only when its automated test passed. Cases that were not run are marked Not run with the reason. This document includes the earlier gender-search record by Ahsan Haris (3 Dec 2026), kept as written in the last section.
+
+\section*{Summary (Sprint 2 test cases, TC-094 to TC-157)}
+\begin{tabular}{@{}l r@{}}
+\toprule
+Test cases & \tctwototal\\
+Passed & \tctwopassed\\
+Failed & \tctwofailed\\
+Not run & \tctwonotrun\\
+\bottomrule
+\end{tabular}
+
+\section*{Runs on 5 Dec 2026}
+The first four runs use commit \texttt{89e3286} (\texttt{develop}, with PRs \#50 to \#56 merged). The other runs say which commit they used. Tester: Ahmed Abdul Rahim.
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\textbf{Result} & \textbf{Run} & \textbf{What was run}\\
+\midrule
+Pass & Unit & \texttt{npm test}: 308 unit tests in 48 files, all passed.\\
+Pass & Integration & \texttt{npm run test:integration}: 296 integration tests in 40 files, all passed. They ran on a local PostgreSQL 18 database made for the test, with every project migration applied. File storage is replaced by a fake in these tests.\\
+Pass & Type check and lint & \texttt{npm run typecheck} and \texttt{npm run lint}.\\
+Pass & Reinstate (later run) & Branch \texttt{feature/US8-reinstate}, on \texttt{develop} at \texttt{998bd51} (PR \#57 merged): \texttt{npm test}, 313 unit tests in 49 files, all passed; \texttt{npm run test:integration}, 299 integration tests in 41 files, all passed; type check and lint passed. This run covers TC-154 to TC-157.\\
+Fail (1 of 69) & Real backend & Local production build of \texttt{develop} (commit \texttt{97d93f7}) run against the production Supabase project (database, sign-in and storage): \texttt{npm run test:e2e:real}. 69 tests: 67 passed, 1 failed, 1 skipped. The app ran with the email key switched off, so no email was sent. The failed test is TC-032/TC-069 (dashboard counts); see Defects. The skipped test is TC-004.\\
+Pass & Real backend, Sprint 2 & 8 new tests in \texttt{tests/e2e-real/sprint2.spec.ts}, all passed: create a group and keep it out of the directory (TC-099, 101, 102, 103); invite link join, regenerate, revoke, admin only (TC-104, 106, 107, 108, 109, 133); a real PDF uploaded to the private bucket, checked, listed and downloaded through a signed link, with the public address refused and outsiders refused (TC-122, 125); a program renamed .pdf refused and removed from storage (TC-123, 124); delete rules (TC-127, 129); reports on a profile, a file and a group seen in the admin queue (TC-134, 135, 137); warn, hide and dismiss, with the warning shown at the next sign-in (TC-141, 142, 143); suspend, sign-in refused, reinstate and the audit log (TC-144, 154, 155, 156).\\
+Pass & Production database & \texttt{prisma migrate deploy} applied the 8 pending migrations (\texttt{20261125000000} to \texttt{20261206010000}) to the production Supabase project. \texttt{prisma migrate status} before: 8 not applied. After: ``Database schema is up to date''. After the real-backend runs, the database held no test accounts, groups, files, reports or warnings, and the \texttt{group-files} bucket was empty.\\
+Pass & Documents & \texttt{npm run docs:build}: all 18 documents compiled. For every PDF, the ``Page X of N'' total in the footer equals the real page count.\\
+Pass & CI & GitHub Actions on pull requests \#53, \#54, \#55 and \#56: lint, type check and unit tests; migrations, seed and integration tests on PostgreSQL 17; build and end-to-end tests; and the LaTeX build. All four jobs passed on each pull request.\\
+\bottomrule
+\end{tabularx}
+
+\section*{Not run}
+\begin{itemize}
+  \item \textbf{TC-001 and TC-002 (Microsoft sign-in).} Not run. IBA IT has to approve the app first (see the Sprint 1 results).
+  \item \textbf{TC-004 (register with email).} Skipped on purpose: it sends a real email.
+  \item \textbf{Real-backend coverage is partial.} The 8 Sprint 2 real-backend tests (below) do not cover reporting a message or a post, hiding a post or a message, group delete, admin transfer, or removing and leaving members. Those cases are covered by the integration tests only.
+  \item \textbf{Suspending another admin.} The real-backend run has only one admin account, so only suspending yourself (400) was run. Suspending another admin (403) is covered by the integration tests.
+  \item \textbf{Manual checks in a browser} for the Sprint 2 screens. The unit tests render the screens, but nobody has used them by hand yet.
+\end{itemize}
+
+\section*{Results by test case}
+{\small
+\begin{longtable}{@{}p{12mm} p{12mm} >{\raggedright\arraybackslash}p{62mm} >{\raggedright\arraybackslash}p{58mm} p{12mm}@{}}
+\toprule
+\textbf{TC} & \textbf{Req.} & \textbf{Scenario} & \textbf{Actual Output} & \textbf{Result}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\tcrowstwo
+\end{longtable}
+}
+
+\section*{Defects found}
+\begin{tabularx}{\linewidth}{@{}l l X l@{}}
+\toprule
+\textbf{\#} & \textbf{Test case} & \textbf{Summary} & \textbf{Status}\\
+\midrule
+D1 & TC-032, TC-069 & Fails on the real backend. The test expects the demo student to have 1 unread message and 1 open post. The demo post expired on 1 Dec 2026 (14 days) and there is no unread message, so the dashboard shows 0 and 0. The application is correct; the demo data is old. & Open: reseed the demo data\\
+D2 & Test suite & The real-backend teardown stopped with ``Cannot use a pool after calling end'' because the setup closed the database connection. The throwaway accounts were not removed. They were removed by hand (0 left), and the setup no longer closes the connection. & Fixed\\
+D3 & Sprint 2 real-backend tests & The cleanup of audit entries compared times in the wrong time zone, so 18 audit entries from test runs on 5 Dec 2026 stay in the production audit log (actions \texttt{report.warn}, \texttt{report.hide}, \texttt{report.dismiss}, \texttt{report.suspend} and \texttt{member.reinstate}, between 04:44 and 05:00 UTC). The test code is fixed. The entries are still there, because audit entries are not deleted without the team's decision. & Open: team decides\\
+\bottomrule
+\end{tabularx}
+
+Sprint 1 also leaves its own admin audit entries (alumni codes, alumni list and courses) in the production audit log on every real-backend run.
+
+\section*{Earlier record: gender search (3 Dec 2026, Ahsan Haris)}
+This is the execution record for the gender-profile and directory-filter work (FR1.11, FR2.4, US2.7), kept as it was written. Results for individual test cases are recorded in \texttt{docs/testing/test-cases.json}; TC-094--TC-096 remained blank until their database integration tests ran. They were run on 5 Dec 2026 and passed (see above).
+
+\subsection*{Completed checks}
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\textbf{Date} & \textbf{Result} & \textbf{Execution}\\
+\midrule
+3 Dec 2026 & Pass & \texttt{npm test}: all 246 unit tests passed, including the gender form choices, directory filter and chip, and public profile display.\\
+3 Dec 2026 & Pass & \texttt{npm run typecheck} and \texttt{npm run lint}.\\
+3 Dec 2026 & Pass & \texttt{npx prisma validate}; schema accepted.\\
+3 Dec 2026 & Pass & \texttt{node scripts/erd.mjs --check}; generated ERD matches the Prisma schema.\\
+\bottomrule
+\end{tabularx}
+
+\subsection*{Pending execution (as recorded on 3 Dec 2026)}
+TC-094, TC-095 and TC-096 have automated integration coverage in \texttt{tests/integration/filters.test.ts} and \texttt{tests/integration/profile-routes.test.ts}. They could not be run because \texttt{TEST\_DATABASE\_URL} is not configured in this environment. Run \texttt{npm run test:integration} against a migrated throwaway PostgreSQL database before marking those cases as passed.
+
+\textbf{Deployment:} no deployment or production database migration was performed or verified. These results apply to the local working tree based on commit \texttt{97d1317}.
+
+\end{document}

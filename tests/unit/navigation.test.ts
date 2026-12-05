@@ -43,6 +43,7 @@ describe("MAIN_NAV", () => {
       "/dashboard",
       "/directory",
       "/board",
+      "/groups",
       "/messages",
       "/requests",
     ]);

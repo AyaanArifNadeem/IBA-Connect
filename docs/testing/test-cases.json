@@ -1,5 +1,5 @@
 {
-  "$comment": "Sprint 1 test cases, written from the acceptance criteria. Course template columns. Fill 'actual' and 'result' only from real test runs. 'automated' names the test file that covers the case, once it exists.",
+  "$comment": "Test cases across sprints, written from acceptance criteria. Course template columns. Fill actual and result only from real test runs. automated names the test file that covers the case.",
   "cases": [
     {
       "id": "TC-001",
@@ -15,8 +15,8 @@
       ],
       "data": "student.test@khi.iba.edu.pk",
       "expected": "Signed in, account created, redirected to profile setup",
-      "actual": "",
-      "result": ""
+      "actual": "Not run: Microsoft sign-in needs IBA IT to approve the app for the IBA domain (app registration is blocked for student accounts; tried 21 Nov 2026). Email sign-in with IBA email verification covers this need.",
+      "result": "Not run"
     },
     {
       "id": "TC-002",
@@ -32,8 +32,8 @@
       ],
       "data": "someone@outlook.com",
       "expected": "Access refused with a clear message; no member record is created",
-      "actual": "",
-      "result": ""
+      "actual": "Not run: Microsoft sign-in needs IBA IT to approve the app for the IBA domain (app registration is blocked for student accounts; tried 21 Nov 2026). Email sign-in with IBA email verification covers this need.",
+      "result": "Not run"
     },
     {
       "id": "TC-003",
@@ -1494,6 +1494,1140 @@
       "expected": "Refused; post stays open",
       "actual": "Another member closing it: 403; post still OPEN.",
       "result": "Pass"
+    },
+    {
+      "id": "TC-094",
+      "req": "FR2.4",
+      "feature": "Gender directory filter",
+      "scenario": "A member who selects a gender appears when that value is filtered (US2.7)",
+      "type": "Positive",
+      "pre": "Signed in; profiles exist with Male, Female, N/A and unset values",
+      "steps": [
+        "Open profile edit and select Female",
+        "Save the profile",
+        "Open directory filters and select Female",
+        "Apply the filter"
+      ],
+      "data": "gender=FEMALE",
+      "expected": "The voluntarily selected profile is returned; Male, N/A and unset profiles are excluded, and the filter combines with search",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/filters.test.ts (11 tests); tests/integration/profile-routes.test.ts (16 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/filters.test.ts; tests/integration/profile-routes.test.ts"
+    },
+    {
+      "id": "TC-095",
+      "req": "FR2.4",
+      "feature": "Gender directory filter",
+      "scenario": "Unset profiles do not match; N/A is a selectable and filterable value",
+      "type": "Negative",
+      "pre": "Signed in; profiles include unset and prefer-not-to-say values",
+      "steps": [
+        "Open the directory",
+        "Filter by N/A",
+        "Apply the filter",
+        "Try submitting an unsupported gender value"
+      ],
+      "data": "gender=NA; gender=UNKNOWN",
+      "expected": "Only members who selected N/A appear; unset profiles do not appear; unsupported values are rejected",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/filters.test.ts (11 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/filters.test.ts"
+    },
+    {
+      "id": "TC-096",
+      "req": "FR1.11",
+      "feature": "Optional gender profile",
+      "scenario": "Existing profiles stay unset until selected; saved gender can be edited or cleared",
+      "type": "Positive",
+      "pre": "A profile created before gender collection exists",
+      "steps": [
+        "Open profile edit",
+        "Confirm Gender is unset",
+        "Select Female and save",
+        "Change the saved value to Male",
+        "Clear the value to null through the API"
+      ],
+      "data": "gender=null, FEMALE, MALE, null",
+      "expected": "The earlier profile starts unset; Female can be changed to Male and then cleared",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/profile-routes.test.ts (16 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/profile-routes.test.ts"
+    },
+    {
+      "id": "TC-097",
+      "req": "FR5.1",
+      "feature": "Study and project groups",
+      "scenario": "A verified member creates a study or project group and becomes its admin",
+      "type": "Positive",
+      "pre": "Signed in with a completed profile; no prior connection or shared course",
+      "steps": [
+        "Submit a group name and type label",
+        "Confirm the new group is returned",
+        "Confirm the creator is the group admin"
+      ],
+      "data": "name=Database Study Circle; type=STUDY",
+      "expected": "Group is created with the selected label, and its creator has the ADMIN role",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/groups.test.ts (4 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/groups.test.ts"
+    },
+    {
+      "id": "TC-098",
+      "req": "FR5.1",
+      "feature": "Study and project groups",
+      "scenario": "Invalid group fields and unauthenticated group creation are refused",
+      "type": "Negative",
+      "pre": "Signed-in member for validation cases; signed-out client for authentication case",
+      "steps": [
+        "Submit a blank group name",
+        "Submit an unsupported type label",
+        "Submit a valid group while signed out"
+      ],
+      "data": "name=blank; type=COURSE; no session",
+      "expected": "Invalid fields return validation errors; signed-out creation returns 401",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/groups.test.ts (4 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/groups.test.ts"
+    },
+    {
+      "id": "TC-099",
+      "req": "FR5.1",
+      "feature": "Study and project groups",
+      "scenario": "My groups lists only the groups I am in (US5.1)",
+      "type": "Positive",
+      "pre": "Signed in; I am in one group; another member has a different group",
+      "steps": [
+        "Open My groups",
+        "Read the list"
+      ],
+      "data": "Two groups, one with me in it",
+      "expected": "Only my group is listed, with my role and its member count",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-access.test.ts (6 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/group-access.test.ts"
+    },
+    {
+      "id": "TC-100",
+      "req": "FR5.1",
+      "feature": "Study and project groups",
+      "scenario": "The create-group form refuses a missing name or type (US5.1)",
+      "type": "Negative",
+      "pre": "Signed in with a completed profile",
+      "steps": [
+        "Open Create a group",
+        "Leave the name empty and choose no type",
+        "Select Create group"
+      ],
+      "data": "name=empty; type=none",
+      "expected": "The form says what is missing and nothing is saved",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/unit/group-form.test.tsx (4 tests).",
+      "result": "Pass",
+      "automated": "tests/unit/group-form.test.tsx"
+    },
+    {
+      "id": "TC-101",
+      "req": "FR5.3",
+      "feature": "Study and project groups",
+      "scenario": "A member opens a group and sees its members (US5.4)",
+      "type": "Positive",
+      "pre": "Signed in as a member of the group",
+      "steps": [
+        "Open the group page"
+      ],
+      "data": "Group with one admin and one member",
+      "expected": "The group and its members are shown, admin first, with no email addresses",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-access.test.ts (6 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/group-access.test.ts"
+    },
+    {
+      "id": "TC-102",
+      "req": "FR5.3",
+      "feature": "Study and project groups",
+      "scenario": "A non-member is refused the group (US5.4)",
+      "type": "Negative",
+      "pre": "Signed in as someone who is not in the group; and a signed-out client",
+      "steps": [
+        "Request the group by its ID as a non-member",
+        "Request an ID that does not exist",
+        "Request the group while signed out"
+      ],
+      "data": "Group ID of a private group",
+      "expected": "Non-member gets 404, the same answer as for a missing group; signed-out gets 401",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-access.test.ts (6 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/group-access.test.ts"
+    },
+    {
+      "id": "TC-103",
+      "req": "FR5.3",
+      "feature": "Study and project groups",
+      "scenario": "Groups never appear in the directory or search (US5.4)",
+      "type": "Negative",
+      "pre": "Signed in; a private group exists",
+      "steps": [
+        "Search the directory for the group's name"
+      ],
+      "data": "q=Secret Study Circle",
+      "expected": "No result is returned and the group name is not in the response",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-access.test.ts (6 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/group-access.test.ts"
+    },
+    {
+      "id": "TC-104",
+      "req": "FR5.2",
+      "feature": "Study and project groups",
+      "scenario": "The admin makes an invite link and a signed-in member joins with it (US5.2, US5.3)",
+      "type": "Positive",
+      "pre": "Signed in as group admin; a second verified member exists",
+      "steps": [
+        "Make an invite link",
+        "Open the link as the second member",
+        "Join the group",
+        "Join again with the same link"
+      ],
+      "data": "A link from the group page",
+      "expected": "The member joins as MEMBER; joining twice adds no second row; the link is stored on the group",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-invites.test.ts (13 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/group-invites.test.ts"
+    },
+    {
+      "id": "TC-105",
+      "req": "FR5.2",
+      "feature": "Study and project groups",
+      "scenario": "A made-up invite link is refused (US5.3)",
+      "type": "Negative",
+      "pre": "Signed in as a verified member",
+      "steps": [
+        "Try to join with a link that was never made"
+      ],
+      "data": "token=random text",
+      "expected": "Refused with 404 and a clear message; nobody joins",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-invites.test.ts (13 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/group-invites.test.ts"
+    },
+    {
+      "id": "TC-106",
+      "req": "FR5.4",
+      "feature": "Study and project groups",
+      "scenario": "Making a new link stops the old one (US5.2)",
+      "type": "Negative",
+      "pre": "The admin made a link; a second member has the old link",
+      "steps": [
+        "Make a new link",
+        "Join with the old link",
+        "Join with the new link"
+      ],
+      "data": "Old link and new link",
+      "expected": "The old link is refused; the new link works",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-invites.test.ts (13 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/group-invites.test.ts"
+    },
+    {
+      "id": "TC-107",
+      "req": "FR5.4",
+      "feature": "Study and project groups",
+      "scenario": "A turned-off link is refused (US5.2)",
+      "type": "Negative",
+      "pre": "The admin made a link",
+      "steps": [
+        "Turn off the link",
+        "Join with it"
+      ],
+      "data": "Link that was turned off",
+      "expected": "The link is refused and the group has no stored link",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-invites.test.ts (13 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/group-invites.test.ts"
+    },
+    {
+      "id": "TC-108",
+      "req": "FR5.2",
+      "feature": "Study and project groups",
+      "scenario": "Only a signed-in, verified, active member can join with a link (US5.3)",
+      "type": "Negative",
+      "pre": "A valid invite link",
+      "steps": [
+        "Join while signed out",
+        "Join with an unverified email",
+        "Join as a suspended member"
+      ],
+      "data": "Valid link",
+      "expected": "Signed out gets 401; unverified and suspended get 403; nobody joins",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-invites.test.ts (13 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/group-invites.test.ts"
+    },
+    {
+      "id": "TC-109",
+      "req": "FR5.2",
+      "feature": "Study and project groups",
+      "scenario": "Only the group admin can make or turn off a link (US5.2)",
+      "type": "Negative",
+      "pre": "Signed in as a plain member, then as a non-member",
+      "steps": [
+        "Make a link as a plain member",
+        "Turn off the link as a plain member",
+        "Make a link as a non-member"
+      ],
+      "data": "Group ID",
+      "expected": "Plain member gets 403; non-member gets 404; no link is stored",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-invites.test.ts (13 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/group-invites.test.ts"
+    },
+    {
+      "id": "TC-110",
+      "req": "FR5.2",
+      "feature": "Study and project groups",
+      "scenario": "The admin finds a member by name and adds them directly (US5.2)",
+      "type": "Positive",
+      "pre": "Signed in as group admin; another verified member exists",
+      "steps": [
+        "Search by name",
+        "Select Add"
+      ],
+      "data": "q=Joiner",
+      "expected": "The member is offered, then added as MEMBER; people already in the group are not offered",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-invites.test.ts (13 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/group-invites.test.ts"
+    },
+    {
+      "id": "TC-111",
+      "req": "FR5.2",
+      "feature": "Study and project groups",
+      "scenario": "The admin cannot add a person who is already in the group, hidden, suspended or blocked (US5.2)",
+      "type": "Negative",
+      "pre": "Signed in as group admin",
+      "steps": [
+        "Add an existing member",
+        "Add an unknown ID",
+        "Add a suspended member",
+        "Add a member with no finished profile"
+      ],
+      "data": "userId values",
+      "expected": "Existing member gets 409; the others get 404; bad IDs get 400; nobody is added",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-invites.test.ts (13 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/group-invites.test.ts"
+    },
+    {
+      "id": "TC-112",
+      "req": "FR5.4",
+      "feature": "Study and project groups",
+      "scenario": "The admin removes a member, who then loses access",
+      "type": "Positive",
+      "pre": "Signed in as group admin; the group has two other members",
+      "steps": [
+        "Remove one member",
+        "Open the group as the removed member",
+        "Open the group as the other member"
+      ],
+      "data": "Group with three people",
+      "expected": "Removed member gets 404; the other member still sees the group",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-members.test.ts (6 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/group-members.test.ts"
+    },
+    {
+      "id": "TC-113",
+      "req": "FR5.4",
+      "feature": "Study and project groups",
+      "scenario": "Only the admin can remove, and not themselves or someone outside the group",
+      "type": "Negative",
+      "pre": "Signed in as a plain member, an outsider, then the admin",
+      "steps": [
+        "Remove a member as a plain member",
+        "Remove a member as an outsider",
+        "As admin, remove yourself",
+        "As admin, remove a person who is not in the group"
+      ],
+      "data": "userId values",
+      "expected": "Plain member gets 403; outsider gets 404; admin removing self gets 400; non-member gets 404; nobody is removed",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-members.test.ts (6 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/group-members.test.ts"
+    },
+    {
+      "id": "TC-114",
+      "req": "FR5.4",
+      "feature": "Study and project groups",
+      "scenario": "A member leaves a group and loses access",
+      "type": "Positive",
+      "pre": "Signed in as a plain member",
+      "steps": [
+        "Leave the group",
+        "Open the group",
+        "Leave again"
+      ],
+      "data": "Group ID",
+      "expected": "Leaving succeeds; the group then answers 404; leaving again is refused",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-members.test.ts (6 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/group-members.test.ts"
+    },
+    {
+      "id": "TC-115",
+      "req": "FR5.5",
+      "feature": "Study and project groups",
+      "scenario": "The admin cannot leave, so the group always has an admin",
+      "type": "Negative",
+      "pre": "Signed in as the only admin of a group with other members",
+      "steps": [
+        "Select Leave group"
+      ],
+      "data": "Group ID",
+      "expected": "Refused with 409 and a message to hand over the role or delete the group; the admin stays",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-members.test.ts (6 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/group-members.test.ts"
+    },
+    {
+      "id": "TC-116",
+      "req": "FR5.5",
+      "feature": "Study and project groups",
+      "scenario": "The admin deletes a group; it is soft deleted and disappears for everyone",
+      "type": "Positive",
+      "pre": "Signed in as group admin; the group has a working invite link",
+      "steps": [
+        "Delete the group",
+        "Open the group as the admin and as a member",
+        "Open My groups",
+        "Join with the old invite link"
+      ],
+      "data": "Group ID",
+      "expected": "The group has a deleted time and no link; members get 404 and an empty list; the old link is refused",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-lifecycle.test.ts (5 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/group-lifecycle.test.ts"
+    },
+    {
+      "id": "TC-117",
+      "req": "FR5.5",
+      "feature": "Study and project groups",
+      "scenario": "A plain member or an outsider cannot delete the group",
+      "type": "Negative",
+      "pre": "Signed in as a plain member, then as an outsider",
+      "steps": [
+        "Delete the group as a plain member",
+        "Delete the group as an outsider"
+      ],
+      "data": "Group ID",
+      "expected": "Plain member gets 403; outsider gets 404; the group stays",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-lifecycle.test.ts (5 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/group-lifecycle.test.ts"
+    },
+    {
+      "id": "TC-118",
+      "req": "FR5.5",
+      "feature": "Study and project groups",
+      "scenario": "The admin hands the admin role to another member",
+      "type": "Positive",
+      "pre": "Signed in as group admin; the group has another member",
+      "steps": [
+        "Hand the role to the other member",
+        "Make an invite link as the old admin",
+        "Make an invite link as the new admin"
+      ],
+      "data": "userId of the other member",
+      "expected": "The other member is admin and the old admin is a member; there is exactly one admin; only the new admin can manage the group",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-lifecycle.test.ts (5 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/group-lifecycle.test.ts"
+    },
+    {
+      "id": "TC-119",
+      "req": "FR5.5",
+      "feature": "Study and project groups",
+      "scenario": "A hand-over to yourself, to an outsider or by a non-admin is refused",
+      "type": "Negative",
+      "pre": "Signed in as admin, then as a plain member and an outsider",
+      "steps": [
+        "Hand the role to yourself",
+        "Hand the role to a person outside the group",
+        "Send an invalid ID",
+        "Try the hand-over as a plain member and as an outsider"
+      ],
+      "data": "userId values",
+      "expected": "Self gets 400; outsider target gets 404; bad ID gets 400; plain member gets 403; outsider caller gets 404; the admin is unchanged",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-lifecycle.test.ts (5 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/group-lifecycle.test.ts"
+    },
+    {
+      "id": "TC-120",
+      "req": "FR6.1",
+      "feature": "Group resource sharing",
+      "scenario": "PDF, DOCX, PPTX and image files are recognised by their content (US6.1)",
+      "type": "Positive",
+      "pre": "None",
+      "steps": [
+        "Check files that have the real PDF, DOCX, PPTX, PNG, JPG, WebP and GIF content"
+      ],
+      "data": "One real file of each type",
+      "expected": "Each file is recognised as its own type",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/unit/file-check.test.ts (5 tests).",
+      "result": "Pass",
+      "automated": "tests/unit/file-check.test.ts"
+    },
+    {
+      "id": "TC-121",
+      "req": "FR6.1",
+      "feature": "Group resource sharing",
+      "scenario": "Programs, plain archives, macro documents and unknown files are refused by content (US6.2)",
+      "type": "Negative",
+      "pre": "None",
+      "steps": [
+        "Check a program, a plain archive, a Word file with macros, an Excel file, an SVG and an empty file"
+      ],
+      "data": "MZ program; ZIP of text files; DOCX with vbaProject.bin",
+      "expected": "None of them is accepted",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/unit/file-check.test.ts (5 tests).",
+      "result": "Pass",
+      "automated": "tests/unit/file-check.test.ts"
+    },
+    {
+      "id": "TC-122",
+      "req": "FR6.1",
+      "feature": "Group resource sharing",
+      "scenario": "A member uploads a PDF, a DOCX and an image, and they are listed with uploader and date (US6.1)",
+      "type": "Positive",
+      "pre": "Signed in as a member of the group",
+      "steps": [
+        "Start the upload",
+        "Send the file to storage",
+        "Check the file",
+        "Open the file list"
+      ],
+      "data": "notes.pdf, slides.docx, diagram.PNG",
+      "expected": "All three files are listed with name, uploader, date and size; the uploader can delete them",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-files.test.ts (13 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/group-files.test.ts"
+    },
+    {
+      "id": "TC-123",
+      "req": "FR6.1",
+      "feature": "Group resource sharing",
+      "scenario": "A file with a wrong type, an empty file and a file over 25 MB are refused before upload (US6.2)",
+      "type": "Negative",
+      "pre": "Signed in as a member of the group",
+      "steps": [
+        "Start an upload for setup.exe, archive.zip, script.js and a name with no extension",
+        "Start an upload of 25 MB plus 1 byte",
+        "Start an upload of 0 bytes"
+      ],
+      "data": "Names and sizes",
+      "expected": "Each is refused with a clear message and nothing is saved",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-files.test.ts (13 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/group-files.test.ts"
+    },
+    {
+      "id": "TC-124",
+      "req": "FR6.1",
+      "feature": "Group resource sharing",
+      "scenario": "A renamed program, archive or macro document is refused and removed after upload (US6.2)",
+      "type": "Negative",
+      "pre": "Signed in as a member of the group",
+      "steps": [
+        "Upload a program named homework.pdf",
+        "Upload a plain ZIP named report.docx",
+        "Upload a PDF named wrong.docx",
+        "Upload a DOCX that has macros"
+      ],
+      "data": "Real bytes that do not match the name",
+      "expected": "Each is refused with 400, the stored file is removed and nothing is listed",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-files.test.ts (13 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/group-files.test.ts"
+    },
+    {
+      "id": "TC-125",
+      "req": "FR6.2",
+      "feature": "Group resource sharing",
+      "scenario": "A member downloads a file through a short-lived signed link (US6.3)",
+      "type": "Positive",
+      "pre": "Signed in as a member of the group; a file was uploaded by someone else",
+      "steps": [
+        "Request the download link",
+        "Open the link"
+      ],
+      "data": "File ID",
+      "expected": "A signed link that works for 60 seconds is returned and saves the file under its own name",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-files.test.ts (13 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/group-files.test.ts"
+    },
+    {
+      "id": "TC-126",
+      "req": "FR6.2",
+      "feature": "Group resource sharing",
+      "scenario": "A non-member, a removed member and a signed-out visitor cannot list, download, upload or delete (US6.3, US5.4)",
+      "type": "Negative",
+      "pre": "A group with a file",
+      "steps": [
+        "As an outsider, list, download, start an upload, complete an upload and delete",
+        "Do the same signed out",
+        "Remove the member and try again as them"
+      ],
+      "data": "Group ID and file ID",
+      "expected": "Outsiders and removed members get 404; signed-out gets 401; the file is untouched",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-files.test.ts (13 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/group-files.test.ts"
+    },
+    {
+      "id": "TC-127",
+      "req": "FR6.3",
+      "feature": "Group resource sharing",
+      "scenario": "The uploader deletes their own file (US6.4)",
+      "type": "Positive",
+      "pre": "Signed in as the uploader",
+      "steps": [
+        "Delete the file",
+        "Open the file list",
+        "Request a download link"
+      ],
+      "data": "File ID",
+      "expected": "The file has a deleted time, is no longer listed, and cannot be downloaded",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-files.test.ts (13 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/group-files.test.ts"
+    },
+    {
+      "id": "TC-128",
+      "req": "FR6.3",
+      "feature": "Group resource sharing",
+      "scenario": "The group admin deletes another member's file (US6.4)",
+      "type": "Positive",
+      "pre": "Signed in as group admin; a member uploaded a file",
+      "steps": [
+        "Open the file list",
+        "Delete the file"
+      ],
+      "data": "File ID",
+      "expected": "The admin sees Delete for the file and the delete succeeds",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-files.test.ts (13 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/group-files.test.ts"
+    },
+    {
+      "id": "TC-129",
+      "req": "FR6.3",
+      "feature": "Group resource sharing",
+      "scenario": "Another member cannot delete a file they did not upload (US6.4)",
+      "type": "Negative",
+      "pre": "Signed in as a member who is not the uploader or the admin",
+      "steps": [
+        "Open the file list",
+        "Try to delete the file"
+      ],
+      "data": "File ID",
+      "expected": "Delete is not offered; the request returns 403; the file stays",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-files.test.ts (13 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/group-files.test.ts"
+    },
+    {
+      "id": "TC-130",
+      "req": "FR6.1",
+      "feature": "Group resource sharing",
+      "scenario": "The Files tab stops an unsupported or empty file before any request (US6.2)",
+      "type": "Negative",
+      "pre": "Signed in as a member; the Files tab is open",
+      "steps": [
+        "Choose setup.exe",
+        "Choose an empty PDF"
+      ],
+      "data": "setup.exe; empty.pdf",
+      "expected": "A clear message is shown and nothing is sent to the server",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/unit/files-panel.test.tsx (5 tests).",
+      "result": "Pass",
+      "automated": "tests/unit/files-panel.test.tsx"
+    },
+    {
+      "id": "TC-131",
+      "req": "FR5.2",
+      "feature": "Study and project groups",
+      "scenario": "A member joins a group by pasting an invite link on My groups (US5.3)",
+      "type": "Positive",
+      "pre": "Signed in; a valid invite link",
+      "steps": [
+        "Open My groups",
+        "Paste the link",
+        "Select Join"
+      ],
+      "data": "Full invite link",
+      "expected": "The member joins and the group opens",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/unit/group-admin-panels.test.tsx (11 tests).",
+      "result": "Pass",
+      "automated": "tests/unit/group-admin-panels.test.tsx"
+    },
+    {
+      "id": "TC-132",
+      "req": "FR5.2",
+      "feature": "Study and project groups",
+      "scenario": "Pasting text that is not an invite link, or a link that no longer works, is refused (US5.3)",
+      "type": "Negative",
+      "pre": "Signed in; My groups is open",
+      "steps": [
+        "Paste the word hello and select Join",
+        "Paste a replaced link and select Join"
+      ],
+      "data": "hello; an old link",
+      "expected": "The first shows 'Paste the whole invite link' and sends nothing; the second shows the server's refusal and nobody joins",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/unit/group-admin-panels.test.tsx (11 tests).",
+      "result": "Pass",
+      "automated": "tests/unit/group-admin-panels.test.tsx"
+    },
+    {
+      "id": "TC-133",
+      "req": "FR5.2",
+      "feature": "Study and project groups",
+      "scenario": "The admin can see and copy the invite link any time; members never see it (US5.2)",
+      "type": "Positive",
+      "pre": "Signed in as group admin; a link was made",
+      "steps": [
+        "Open the group's Members & settings tab",
+        "Read the link in the Invite link box",
+        "Regenerate the link",
+        "Revoke the link",
+        "Open the group as a plain member"
+      ],
+      "data": "Group ID",
+      "expected": "The admin sees the same link each time; Regenerate shows a new link; Revoke shows none; the member's answer has no invite and no secret",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-invites.test.ts (13 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/group-invites.test.ts"
+    },
+    {
+      "id": "TC-134",
+      "req": "FR8.1",
+      "feature": "Reporting and admin",
+      "scenario": "A member reports a profile, message, post, group file and group, each with a reason (US8.1)",
+      "type": "Positive",
+      "pre": "Signed in; each item is visible to the member",
+      "steps": [
+        "Report each of the five kinds of item with a reason"
+      ],
+      "data": "Five targets; reason 'This is harmful'",
+      "expected": "Five open reports are saved with the reason, the member responsible and a copy of the item as it was",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/reports.test.ts (4 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/reports.test.ts"
+    },
+    {
+      "id": "TC-135",
+      "req": "FR8.1",
+      "feature": "Reporting and admin",
+      "scenario": "A report with no reason, a bad type, your own content or a repeat is refused (US8.1)",
+      "type": "Negative",
+      "pre": "Signed in",
+      "steps": [
+        "Send a blank reason, no reason, a 501-character reason, an unknown type and a bad ID",
+        "Report your own post, file and profile",
+        "Report the same post twice"
+      ],
+      "data": "Bad values",
+      "expected": "Bad input gets 400; your own content gets 400 or 404; the repeat gets 409; only one report exists",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/reports.test.ts (4 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/reports.test.ts"
+    },
+    {
+      "id": "TC-136",
+      "req": "FR8.1",
+      "feature": "Reporting and admin",
+      "scenario": "Items the reporter cannot see cannot be reported (US8.1)",
+      "type": "Negative",
+      "pre": "Signed in as someone outside the group and the conversation; and signed out",
+      "steps": [
+        "Report a message from someone else's chat",
+        "Report a file and a group you are not in",
+        "Report a closed post",
+        "Report while signed out"
+      ],
+      "data": "Item IDs",
+      "expected": "Each gets 404 (signed out gets 401); no report is saved",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/reports.test.ts (4 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/reports.test.ts"
+    },
+    {
+      "id": "TC-137",
+      "req": "FR8.2",
+      "feature": "Reporting and admin",
+      "scenario": "An admin sees open reports with target, reporter, member and reason, oldest first (US8.2)",
+      "type": "Positive",
+      "pre": "Signed in as admin; open and handled reports exist",
+      "steps": [
+        "Open the Reports tab",
+        "Open the Handled list"
+      ],
+      "data": "Three reports, one handled",
+      "expected": "Open reports are listed oldest first with target type, reporter, member, reason and the item text; Handled shows the other one; profiles cannot be hidden",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/admin-reports.test.ts (13 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/admin-reports.test.ts"
+    },
+    {
+      "id": "TC-138",
+      "req": "FR8.2",
+      "feature": "Reporting and admin",
+      "scenario": "Only admins can use the queue, the actions and the audit log (US8.2)",
+      "type": "Negative",
+      "pre": "Signed in as a student; and signed out",
+      "steps": [
+        "Open the queue",
+        "Try an action",
+        "Open the audit log"
+      ],
+      "data": "Report ID",
+      "expected": "Students get 403 and signed-out visitors get 401; the report and the audit log are untouched",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/admin-reports.test.ts (13 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/admin-reports.test.ts"
+    },
+    {
+      "id": "TC-139",
+      "req": "FR8.2",
+      "feature": "Reporting and admin",
+      "scenario": "Hiding a reported message replaces it with a removed notice (US8.3)",
+      "type": "Positive",
+      "pre": "Signed in as admin; an open report on a message",
+      "steps": [
+        "Choose Hide / remove",
+        "Open the chat as a member"
+      ],
+      "data": "Message report",
+      "expected": "Chat and the conversation list show 'This message was removed by an administrator.'; the report is marked as acted on",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/admin-reports.test.ts (13 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/admin-reports.test.ts"
+    },
+    {
+      "id": "TC-140",
+      "req": "FR8.2",
+      "feature": "Reporting and admin",
+      "scenario": "Hiding a reported post removes it from the board (US8.3)",
+      "type": "Positive",
+      "pre": "Signed in as admin; an open report on a post",
+      "steps": [
+        "Choose Hide / remove",
+        "Open the Need Board"
+      ],
+      "data": "Post report",
+      "expected": "The post is no longer listed on the board or in the author's posts",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/admin-reports.test.ts (13 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/admin-reports.test.ts"
+    },
+    {
+      "id": "TC-141",
+      "req": "FR8.2",
+      "feature": "Reporting and admin",
+      "scenario": "Hiding a reported file or group removes it for every member (US8.3)",
+      "type": "Positive",
+      "pre": "Signed in as admin; open reports on a file and a group",
+      "steps": [
+        "Hide the file",
+        "Hide the group",
+        "Open the group's files and My groups as a member"
+      ],
+      "data": "File and group reports",
+      "expected": "The file is no longer listed; the group answers 404 and is gone from My groups",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/admin-reports.test.ts (13 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/admin-reports.test.ts"
+    },
+    {
+      "id": "TC-142",
+      "req": "FR8.2",
+      "feature": "Reporting and admin",
+      "scenario": "A profile cannot be hidden, and bad actions or missing reports are refused (US8.3)",
+      "type": "Negative",
+      "pre": "Signed in as admin",
+      "steps": [
+        "Hide a profile report",
+        "Send an unknown action",
+        "Warn with no message",
+        "Act on an unknown report",
+        "Dismiss a report and then suspend on it"
+      ],
+      "data": "Report IDs and actions",
+      "expected": "Hide on a profile gets 400; unknown action 400; blank warning 400; unknown report 404; a dismissed report gets 409; the member stays active",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/admin-reports.test.ts (13 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/admin-reports.test.ts"
+    },
+    {
+      "id": "TC-143",
+      "req": "FR8.3",
+      "feature": "Reporting and admin",
+      "scenario": "A warned member sees the warning at their next sign-in until they confirm (US8.3)",
+      "type": "Positive",
+      "pre": "Signed in as admin; an open report on a message",
+      "steps": [
+        "Warn the member with a message",
+        "Sign in as the member",
+        "Confirm the warning",
+        "Sign in again"
+      ],
+      "data": "Warning 'Please keep chats respectful.'",
+      "expected": "The first sign-in goes to the warnings page; after confirming, the next sign-in goes to the dashboard",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/admin-reports.test.ts (13 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/admin-reports.test.ts"
+    },
+    {
+      "id": "TC-144",
+      "req": "FR8.3",
+      "feature": "Reporting and admin",
+      "scenario": "A suspended member is refused everywhere and cannot sign in (US8.3)",
+      "type": "Positive",
+      "pre": "Signed in as admin; an open report on a profile",
+      "steps": [
+        "Suspend the member",
+        "Use the app as the member",
+        "Sign in as the member"
+      ],
+      "data": "Profile report",
+      "expected": "The member's requests get 403 suspended and sign-in is refused with 403 suspended",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/admin-reports.test.ts (13 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/admin-reports.test.ts"
+    },
+    {
+      "id": "TC-145",
+      "req": "FR8.3",
+      "feature": "Reporting and admin",
+      "scenario": "Admins and yourself cannot be suspended, and nobody is warned when there is no member (US8.3)",
+      "type": "Negative",
+      "pre": "Signed in as admin; reports about another admin, about the admin, and about a group with no admin",
+      "steps": [
+        "Suspend the other admin",
+        "Suspend yourself",
+        "Warn and suspend on the group with no member"
+      ],
+      "data": "Three reports",
+      "expected": "Another admin gets 403; yourself gets 400; the group report gets 400; no warning and no audit record are created",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/admin-reports.test.ts (13 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/admin-reports.test.ts"
+    },
+    {
+      "id": "TC-146",
+      "req": "FR8.4",
+      "feature": "Reporting and admin",
+      "scenario": "Every admin action is recorded with who, what, when and which item",
+      "type": "Positive",
+      "pre": "Signed in as admin; three open reports",
+      "steps": [
+        "Warn, hide and dismiss one report each",
+        "Open the audit log"
+      ],
+      "data": "Three actions",
+      "expected": "The log lists three entries, newest first, with the admin's name, the action, the time, the report and the item details",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/admin-reports.test.ts (13 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/admin-reports.test.ts"
+    },
+    {
+      "id": "TC-147",
+      "req": "FR8.4",
+      "feature": "Reporting and admin",
+      "scenario": "A refused action leaves no change and no audit record",
+      "type": "Negative",
+      "pre": "Signed in as admin; an open report on a profile",
+      "steps": [
+        "Try to hide the profile",
+        "Try a warning that is too short"
+      ],
+      "data": "Profile report",
+      "expected": "Both are refused; the report stays open; there is no warning and no audit entry",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/admin-reports.test.ts (13 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/admin-reports.test.ts"
+    },
+    {
+      "id": "TC-148",
+      "req": "FR8.4",
+      "feature": "Reporting and admin",
+      "scenario": "The audit log can be read but never changed through the API",
+      "type": "Negative",
+      "pre": "None",
+      "steps": [
+        "List the methods the audit log route offers"
+      ],
+      "data": "app/api/v1/admin/audit-log/route.ts",
+      "expected": "Only GET exists",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/admin-reports.test.ts (13 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/admin-reports.test.ts"
+    },
+    {
+      "id": "TC-149",
+      "req": "FR8.5",
+      "feature": "Reporting and admin",
+      "scenario": "A profile update cannot give a member the admin role",
+      "type": "Negative",
+      "pre": "Signed in as a student",
+      "steps": [
+        "Send a profile update that includes role ADMIN"
+      ],
+      "data": "role=ADMIN in the body",
+      "expected": "The member's role stays STUDENT",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/admin-reports.test.ts (13 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/admin-reports.test.ts"
+    },
+    {
+      "id": "TC-150",
+      "req": "FR8.5",
+      "feature": "Reporting and admin",
+      "scenario": "An admin made in the database can use the admin routes",
+      "type": "Positive",
+      "pre": "A member with the ADMIN role set in the database (as the seed does)",
+      "steps": [
+        "Open the report queue"
+      ],
+      "data": "Admin member",
+      "expected": "The queue opens (200)",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/admin-reports.test.ts (13 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/admin-reports.test.ts"
+    },
+    {
+      "id": "TC-151",
+      "req": "FR8.1",
+      "feature": "Reporting and admin",
+      "scenario": "The report dialog needs a reason and sends the report",
+      "type": "Positive",
+      "pre": "Signed in; a post, profile, message, file or group is on screen",
+      "steps": [
+        "Select Report",
+        "Leave the reason empty and send",
+        "Type a reason and send"
+      ],
+      "data": "Reason text",
+      "expected": "The empty reason shows 'Give a reason' and nothing is sent; with a reason the report is sent and a confirmation is shown",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/unit/report-ui.test.tsx (9 tests).",
+      "result": "Pass",
+      "automated": "tests/unit/report-ui.test.tsx"
+    },
+    {
+      "id": "TC-152",
+      "req": "FR8.2",
+      "feature": "Reporting and admin",
+      "scenario": "The admin reports panel asks before it acts, and a warning needs text",
+      "type": "Positive",
+      "pre": "Signed in as admin; an open report is on screen",
+      "steps": [
+        "Select Warn and send an empty warning",
+        "Write the warning and send",
+        "Select Suspend and confirm"
+      ],
+      "data": "Warning text",
+      "expected": "An empty warning is refused on screen; each action is sent only after confirming; suspend is disabled for admins and already-suspended members",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/unit/report-ui.test.tsx (9 tests).",
+      "result": "Pass",
+      "automated": "tests/unit/report-ui.test.tsx"
+    },
+    {
+      "id": "TC-153",
+      "req": "FR8.3",
+      "feature": "Reporting and admin",
+      "scenario": "The warnings page lists the warning and continues to the dashboard after confirming",
+      "type": "Positive",
+      "pre": "A member with an unread warning",
+      "steps": [
+        "Open the warnings page",
+        "Select I understand"
+      ],
+      "data": "Warning text",
+      "expected": "The warning text is shown; after confirming the member goes to the dashboard",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/unit/report-ui.test.tsx (9 tests).",
+      "result": "Pass",
+      "automated": "tests/unit/report-ui.test.tsx"
+    },
+    {
+      "id": "TC-154",
+      "req": "FR8.2",
+      "feature": "Reporting and admin",
+      "scenario": "The admin reinstates a suspended member, who can use the app again, and the action is audited (US8.2)",
+      "type": "Positive",
+      "pre": "Signed in as admin; a member is suspended",
+      "steps": [
+        "Open Suspended members",
+        "Select Reinstate and confirm",
+        "Use the app as the member",
+        "Open the audit log"
+      ],
+      "data": "Suspended member",
+      "expected": "The member is listed, then removed from the list; their requests work again; the audit log has a 'member.reinstate' entry with the admin and the member",
+      "actual": "Automated run, 5 Dec 2026, branch feature/US8-reinstate (on develop 998bd51), local PostgreSQL 18: all tests passed in tests/integration/admin-reinstate.test.ts (3 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/admin-reinstate.test.ts"
+    },
+    {
+      "id": "TC-155",
+      "req": "FR8.2",
+      "feature": "Reporting and admin",
+      "scenario": "Reinstating a member who is not suspended, an unknown or deleted member, or a bad ID is refused (US8.2)",
+      "type": "Negative",
+      "pre": "Signed in as admin",
+      "steps": [
+        "Reinstate an active member",
+        "Reinstate an unknown ID, a bad ID and a deleted member",
+        "Reinstate the same member twice"
+      ],
+      "data": "Member IDs",
+      "expected": "An active member gets 409; unknown, bad or deleted gets 404; the second reinstate gets 409; only one audit entry exists",
+      "actual": "Automated run, 5 Dec 2026, branch feature/US8-reinstate (on develop 998bd51), local PostgreSQL 18: all tests passed in tests/integration/admin-reinstate.test.ts (3 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/admin-reinstate.test.ts"
+    },
+    {
+      "id": "TC-156",
+      "req": "FR8.2",
+      "feature": "Reporting and admin",
+      "scenario": "Only an admin can reinstate or list suspended members (US8.2)",
+      "type": "Negative",
+      "pre": "Signed in as a student, as the suspended member, and signed out",
+      "steps": [
+        "Reinstate the suspended member",
+        "List suspended members"
+      ],
+      "data": "Member ID",
+      "expected": "Students and the suspended member get 403; signed out gets 401; the member stays suspended and nothing is recorded",
+      "actual": "Automated run, 5 Dec 2026, branch feature/US8-reinstate (on develop 998bd51), local PostgreSQL 18: all tests passed in tests/integration/admin-reinstate.test.ts (3 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/admin-reinstate.test.ts"
+    },
+    {
+      "id": "TC-157",
+      "req": "FR8.2",
+      "feature": "Reporting and admin",
+      "scenario": "The Suspended members page asks before it reinstates (US8.2)",
+      "type": "Positive",
+      "pre": "Signed in as admin; one member is suspended",
+      "steps": [
+        "Select Reinstate",
+        "Select Cancel",
+        "Select Reinstate and confirm"
+      ],
+      "data": "Suspended member",
+      "expected": "Nothing is sent until the admin confirms; Cancel sends nothing; confirming sends the request and refreshes the list",
+      "actual": "Automated run, 5 Dec 2026, branch feature/US8-reinstate (on develop 998bd51), local PostgreSQL 18: all tests passed in tests/unit/suspended-panel.test.tsx (3 tests).",
+      "result": "Pass",
+      "automated": "tests/unit/suspended-panel.test.tsx"
     }
   ]
 }

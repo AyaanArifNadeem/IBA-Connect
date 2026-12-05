@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { ConnectionStatus, Role, UserStatus } from "@/lib/generated/prisma/enums";
+import { ConnectionStatus, Gender, Role, UserStatus } from "@/lib/generated/prisma/enums";
 import { makeUser, resetDatabase, testDb } from "./helpers";
 
 const auth = { getUser: vi.fn() };
@@ -28,6 +28,7 @@ describe("GET /api/v1/members/{id} (US2.6)", () => {
       name: "Ali Khan",
       bio: "Ask me about databases",
       availableToAdvise: true,
+      gender: Gender.FEMALE,
       courses: { create: [{ courseId: course.id, canAdvise: true }] },
       skills: { create: [{ skillId: skill.id }] },
     });
@@ -36,6 +37,7 @@ describe("GET /api/v1/members/{id} (US2.6)", () => {
       batch: 2024,
       programme: "BS Computer Science",
       department: "Computer Science",
+      gender: Gender.FEMALE,
       semester: 5,
       bio: "Ask me about databases",
       skills: ["SQL"],

@@ -1,6 +1,6 @@
 \documentclass[10pt,a4paper]{article}
 \usepackage{ibaconnect}
-\docinfo{Test Results (Sprint 1)}{1.2}{19 Nov 2026}
+\docinfo{Test Results (Sprint 1)}{1.3}{21 Nov 2026}
 
 \IfFileExists{generated/test-cases.tex}{\input{generated/test-cases.tex}}{%
   \PackageError{testresults}{Run npm run docs:build (it exports test-cases.json first)}{}}
@@ -8,7 +8,7 @@
 \begin{document}
 \makedoctitle
 
-Results of executing the Sprint 1 test cases. Every \textbf{Actual Output} and \textbf{Pass / Fail} entry comes from a real run, either a manual execution recorded by the tester or an automated test whose name contains the test case ID. Cases not yet executed are left blank.
+Results of executing the Sprint 1 test cases. Every \textbf{Actual Output} and \textbf{Pass / Fail} entry comes from a real run, either a manual execution recorded by the tester or an automated test whose name contains the test case ID. Cases not yet executed are marked Not run with the reason.
 
 \section*{Summary}
 \begin{tabular}{@{}l r@{}}
@@ -32,7 +32,7 @@ Not yet run & \tcnotrun\\
 \bottomrule
 \end{tabularx}
 
-\textbf{Not yet run:} TC-001 and TC-002. Microsoft sign-in needs the Azure app registration.
+\textbf{Not yet run:} TC-001 and TC-002. Microsoft sign-in needs IBA IT to approve the app for the IBA domain; app registration is blocked for student accounts (tried 21 Nov 2026).
 
 \section*{Results by test case}
 {\small
