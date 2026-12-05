@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AddMemberPanel } from "@/components/groups/add-member-panel";
+import { InvitePanel } from "@/components/groups/invite-panel";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireGroupPage } from "@/lib/auth/groups";
 import { GROUP_TYPE_LABELS } from "@/lib/groups";
-import { listGroupMembers } from "@/lib/services/groups";
+import { inviteStatus, listGroupMembers } from "@/lib/services/groups";
 
 export const metadata: Metadata = { title: "Group · IBA Connect" };
 
@@ -12,7 +14,8 @@ export const metadata: Metadata = { title: "Group · IBA Connect" };
 export default async function GroupPage({ params }: PageProps<"/groups/[id]">) {
   const { id } = await params;
   const { group, role } = await requireGroupPage(id);
-  const members = await listGroupMembers(group.id);
+  const isAdmin = role === "ADMIN";
+  const [members, invite] = await Promise.all([listGroupMembers(group.id), isAdmin ? inviteStatus(group.id) : null]);
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
@@ -25,7 +28,7 @@ export default async function GroupPage({ params }: PageProps<"/groups/[id]">) {
           <CardTitle className="flex flex-wrap items-center gap-2 text-2xl">
             <h1>{group.name}</h1>
             <Badge variant="outline">{GROUP_TYPE_LABELS[group.type]}</Badge>
-            {role === "ADMIN" ? <Badge>Admin</Badge> : null}
+            {isAdmin ? <Badge>Admin</Badge> : null}
           </CardTitle>
         </CardHeader>
         {group.description ? <CardContent className="text-sm text-muted-foreground">{group.description}</CardContent> : null}
@@ -51,6 +54,13 @@ export default async function GroupPage({ params }: PageProps<"/groups/[id]">) {
           ))}
         </ul>
       </section>
+
+      {isAdmin && invite ? (
+        <section aria-label="Admin tools" className="grid gap-4 sm:grid-cols-2">
+          <InvitePanel groupId={group.id} initial={invite} />
+          <AddMemberPanel groupId={group.id} />
+        </section>
+      ) : null}
     </div>
   );
 }

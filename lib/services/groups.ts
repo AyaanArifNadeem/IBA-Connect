@@ -1,7 +1,10 @@
 import "server-only";
+import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
+import { conflict, notFound } from "@/lib/api/errors";
 import { db } from "@/lib/db";
 import { GroupMemberRole, GroupType } from "@/lib/generated/prisma/enums";
+import { searchWhere, visibleMembers } from "@/lib/services/directory";
 
 /** Create-group fields from FR5.1. Type is a label only; it does not change group behaviour. */
 export const createGroupSchema = z.object({
@@ -96,4 +99,96 @@ export async function listGroupMembers(groupId: string) {
       joinedAt: r.joinedAt.toISOString(),
     }))
     .sort((a, b) => (a.role === b.role ? a.joinedAt.localeCompare(b.joinedAt) : a.role === GroupMemberRole.ADMIN ? -1 : 1));
+}
+
+// ------------------------------------------------------------------ Invites (US5.2, US5.3)
+
+/** How long an invite link works. */
+export const INVITE_DAYS = 14;
+const DAY_MS = 24 * 60 * 60 * 1000;
+export const INVITE_NOT_VALID = "This invite link is not valid. It may have expired or been replaced.";
+
+const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
+
+export const joinSchema = z.object({ token: z.string().trim().min(20, "Invite link is not valid").max(100, "Invite link is not valid") });
+export const addMemberSchema = z.object({ userId: z.uuid({ error: "Choose a member" }) });
+export const candidateQuerySchema = z.object({ q: z.string().trim().min(2, "Type at least 2 letters").max(100) });
+
+/**
+ * Make a new invite link for the group. Only its hash is stored, so the link is shown once.
+ * Making a new link replaces the old one, which stops working at once (US5.2, FR5.4).
+ */
+export async function createInvite(groupId: string, now = new Date()) {
+  const token = randomBytes(32).toString("base64url");
+  const expiresAt = new Date(now.getTime() + INVITE_DAYS * DAY_MS);
+  await db.group.update({ where: { id: groupId }, data: { inviteTokenHash: hashToken(token), inviteExpiresAt: expiresAt } });
+  return { token, expiresAt: expiresAt.toISOString() };
+}
+
+/** Turn the invite link off (FR5.4). Safe to call when there is none. */
+export async function revokeInvite(groupId: string) {
+  await db.group.update({ where: { id: groupId }, data: { inviteTokenHash: null, inviteExpiresAt: null } });
+}
+
+/** Whether the group has a working link, for the admin's screen. The secret itself is not kept. */
+export async function inviteStatus(groupId: string, now = new Date()) {
+  const group = await db.group.findUniqueOrThrow({ where: { id: groupId }, select: { inviteTokenHash: true, inviteExpiresAt: true } });
+  const active = Boolean(group.inviteTokenHash && group.inviteExpiresAt && group.inviteExpiresAt > now);
+  return { active, expiresAt: active ? group.inviteExpiresAt!.toISOString() : null };
+}
+
+/** The group behind a valid link, or null for an unknown, expired, replaced or revoked link. */
+export async function findGroupByInvite(token: string, now = new Date()) {
+  const group = await db.group.findFirst({
+    where: { inviteTokenHash: hashToken(token), inviteExpiresAt: { gt: now }, deletedAt: null },
+    select: { id: true, name: true, type: true, description: true, _count: { select: { members: true } } },
+  });
+  return group ? { id: group.id, name: group.name, type: group.type, description: group.description, memberCount: group._count.members } : null;
+}
+
+/** Join a group with an invite link (US5.3). Joining twice is harmless. */
+export async function joinWithInvite(userId: string, token: string, now = new Date()) {
+  const group = await findGroupByInvite(token, now);
+  if (!group) throw notFound(INVITE_NOT_VALID);
+  const added = await db.groupMember.createMany({
+    data: [{ groupId: group.id, userId, role: GroupMemberRole.MEMBER }],
+    skipDuplicates: true,
+  });
+  return { groupId: group.id, joined: added.count === 1 };
+}
+
+/** Members the admin could add: visible, active, not in the group, and not blocked either way. */
+export async function searchAddableMembers(groupId: string, adminId: string, q: string) {
+  const blocks = await db.block.findMany({
+    where: { OR: [{ blockerId: adminId }, { blockedId: adminId }] },
+    select: { blockerId: true, blockedId: true },
+  });
+  const blockedIds = blocks.map((b) => (b.blockerId === adminId ? b.blockedId : b.blockerId));
+  const users = await db.user.findMany({
+    where: {
+      AND: [
+        visibleMembers(adminId),
+        searchWhere(q),
+        { id: { notIn: blockedIds }, groupMemberships: { none: { groupId } } },
+      ],
+    },
+    orderBy: { name: "asc" },
+    take: 8,
+    select: { id: true, name: true, batch: true, department: true },
+  });
+  return users;
+}
+
+/** The admin adds a verified member straight away (US5.2). */
+export async function addMemberDirectly(groupId: string, adminId: string, userId: string) {
+  const target = await db.user.findFirst({ where: { AND: [visibleMembers(adminId), { id: userId }] }, select: { id: true } });
+  const blocked = target
+    ? await db.block.findFirst({
+        where: { OR: [{ blockerId: adminId, blockedId: userId }, { blockerId: userId, blockedId: adminId }] },
+        select: { blockerId: true },
+      })
+    : null;
+  if (!target || blocked) throw notFound("This member could not be found.");
+  const added = await db.groupMember.createMany({ data: [{ groupId, userId, role: GroupMemberRole.MEMBER }], skipDuplicates: true });
+  if (added.count === 0) throw conflict("This member is already in the group.");
 }
