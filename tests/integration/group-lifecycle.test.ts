@@ -49,7 +49,7 @@ describe("deleting a group (FR5.5)", () => {
     expect((await del(groupId)).status).toBe(204);
     const saved = await testDb.group.findUniqueOrThrow({ where: { id: groupId } });
     expect(saved.deletedAt).not.toBeNull();
-    expect(saved.inviteTokenHash).toBeNull();
+    expect(saved.inviteToken).toBeNull();
     expect(await testDb.groupMember.count({ where: { groupId } })).toBe(2);
 
     for (const id of [adminId, memberId]) {
