@@ -1552,6 +1552,413 @@
       "actual": "",
       "result": "",
       "automated": "tests/integration/profile-routes.test.ts"
+    },
+    {
+      "id": "TC-097",
+      "req": "FR5.1",
+      "feature": "Study and project groups",
+      "scenario": "A verified member creates a study or project group and becomes its admin",
+      "type": "Positive",
+      "pre": "Signed in with a completed profile; no prior connection or shared course",
+      "steps": [
+        "Submit a group name and type label",
+        "Confirm the new group is returned",
+        "Confirm the creator is the group admin"
+      ],
+      "data": "name=Database Study Circle; type=STUDY",
+      "expected": "Group is created with the selected label, and its creator has the ADMIN role",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/groups.test.ts"
+    },
+    {
+      "id": "TC-098",
+      "req": "FR5.1",
+      "feature": "Study and project groups",
+      "scenario": "Invalid group fields and unauthenticated group creation are refused",
+      "type": "Negative",
+      "pre": "Signed-in member for validation cases; signed-out client for authentication case",
+      "steps": [
+        "Submit a blank group name",
+        "Submit an unsupported type label",
+        "Submit a valid group while signed out"
+      ],
+      "data": "name=blank; type=COURSE; no session",
+      "expected": "Invalid fields return validation errors; signed-out creation returns 401",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/groups.test.ts"
+    },
+    {
+      "id": "TC-099",
+      "req": "FR5.1",
+      "feature": "Study and project groups",
+      "scenario": "My groups lists only the groups I am in (US5.1)",
+      "type": "Positive",
+      "pre": "Signed in; I am in one group; another member has a different group",
+      "steps": [
+        "Open My groups",
+        "Read the list"
+      ],
+      "data": "Two groups, one with me in it",
+      "expected": "Only my group is listed, with my role and its member count",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-access.test.ts"
+    },
+    {
+      "id": "TC-100",
+      "req": "FR5.1",
+      "feature": "Study and project groups",
+      "scenario": "The create-group form refuses a missing name or type (US5.1)",
+      "type": "Negative",
+      "pre": "Signed in with a completed profile",
+      "steps": [
+        "Open Create a group",
+        "Leave the name empty and choose no type",
+        "Select Create group"
+      ],
+      "data": "name=empty; type=none",
+      "expected": "The form says what is missing and nothing is saved",
+      "actual": "",
+      "result": "",
+      "automated": "tests/unit/group-form.test.tsx"
+    },
+    {
+      "id": "TC-101",
+      "req": "FR5.3",
+      "feature": "Study and project groups",
+      "scenario": "A member opens a group and sees its members (US5.4)",
+      "type": "Positive",
+      "pre": "Signed in as a member of the group",
+      "steps": [
+        "Open the group page"
+      ],
+      "data": "Group with one admin and one member",
+      "expected": "The group and its members are shown, admin first, with no email addresses",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-access.test.ts"
+    },
+    {
+      "id": "TC-102",
+      "req": "FR5.3",
+      "feature": "Study and project groups",
+      "scenario": "A non-member is refused the group (US5.4)",
+      "type": "Negative",
+      "pre": "Signed in as someone who is not in the group; and a signed-out client",
+      "steps": [
+        "Request the group by its ID as a non-member",
+        "Request an ID that does not exist",
+        "Request the group while signed out"
+      ],
+      "data": "Group ID of a private group",
+      "expected": "Non-member gets 404, the same answer as for a missing group; signed-out gets 401",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-access.test.ts"
+    },
+    {
+      "id": "TC-103",
+      "req": "FR5.3",
+      "feature": "Study and project groups",
+      "scenario": "Groups never appear in the directory or search (US5.4)",
+      "type": "Negative",
+      "pre": "Signed in; a private group exists",
+      "steps": [
+        "Search the directory for the group's name"
+      ],
+      "data": "q=Secret Study Circle",
+      "expected": "No result is returned and the group name is not in the response",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-access.test.ts"
+    },
+    {
+      "id": "TC-104",
+      "req": "FR5.2",
+      "feature": "Study and project groups",
+      "scenario": "The admin makes an invite link and a signed-in member joins with it (US5.2, US5.3)",
+      "type": "Positive",
+      "pre": "Signed in as group admin; a second verified member exists",
+      "steps": [
+        "Make an invite link",
+        "Open the link as the second member",
+        "Join the group",
+        "Join again with the same link"
+      ],
+      "data": "A link from the group page",
+      "expected": "The member joins as MEMBER; joining twice adds no second row; only a hash of the secret is stored",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-invites.test.ts"
+    },
+    {
+      "id": "TC-105",
+      "req": "FR5.2",
+      "feature": "Study and project groups",
+      "scenario": "A made-up invite link is refused (US5.3)",
+      "type": "Negative",
+      "pre": "Signed in as a verified member",
+      "steps": [
+        "Try to join with a link that was never made"
+      ],
+      "data": "token=random text",
+      "expected": "Refused with 404 and a clear message; nobody joins",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-invites.test.ts"
+    },
+    {
+      "id": "TC-106",
+      "req": "FR5.4",
+      "feature": "Study and project groups",
+      "scenario": "Making a new link stops the old one (US5.2)",
+      "type": "Negative",
+      "pre": "The admin made a link; a second member has the old link",
+      "steps": [
+        "Make a new link",
+        "Join with the old link",
+        "Join with the new link"
+      ],
+      "data": "Old link and new link",
+      "expected": "The old link is refused; the new link works",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-invites.test.ts"
+    },
+    {
+      "id": "TC-107",
+      "req": "FR5.4",
+      "feature": "Study and project groups",
+      "scenario": "A turned-off link is refused (US5.2)",
+      "type": "Negative",
+      "pre": "The admin made a link",
+      "steps": [
+        "Turn off the link",
+        "Join with it"
+      ],
+      "data": "Link that was turned off",
+      "expected": "The link is refused and the group has no stored link",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-invites.test.ts"
+    },
+    {
+      "id": "TC-108",
+      "req": "FR5.2",
+      "feature": "Study and project groups",
+      "scenario": "Only a signed-in, verified, active member can join with a link (US5.3)",
+      "type": "Negative",
+      "pre": "A valid invite link",
+      "steps": [
+        "Join while signed out",
+        "Join with an unverified email",
+        "Join as a suspended member"
+      ],
+      "data": "Valid link",
+      "expected": "Signed out gets 401; unverified and suspended get 403; nobody joins",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-invites.test.ts"
+    },
+    {
+      "id": "TC-109",
+      "req": "FR5.2",
+      "feature": "Study and project groups",
+      "scenario": "Only the group admin can make or turn off a link (US5.2)",
+      "type": "Negative",
+      "pre": "Signed in as a plain member, then as a non-member",
+      "steps": [
+        "Make a link as a plain member",
+        "Turn off the link as a plain member",
+        "Make a link as a non-member"
+      ],
+      "data": "Group ID",
+      "expected": "Plain member gets 403; non-member gets 404; no link is stored",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-invites.test.ts"
+    },
+    {
+      "id": "TC-110",
+      "req": "FR5.2",
+      "feature": "Study and project groups",
+      "scenario": "The admin finds a member by name and adds them directly (US5.2)",
+      "type": "Positive",
+      "pre": "Signed in as group admin; another verified member exists",
+      "steps": [
+        "Search by name",
+        "Select Add"
+      ],
+      "data": "q=Joiner",
+      "expected": "The member is offered, then added as MEMBER; people already in the group are not offered",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-invites.test.ts"
+    },
+    {
+      "id": "TC-111",
+      "req": "FR5.2",
+      "feature": "Study and project groups",
+      "scenario": "The admin cannot add a person who is already in the group, hidden, suspended or blocked (US5.2)",
+      "type": "Negative",
+      "pre": "Signed in as group admin",
+      "steps": [
+        "Add an existing member",
+        "Add an unknown ID",
+        "Add a suspended member",
+        "Add a member with no finished profile"
+      ],
+      "data": "userId values",
+      "expected": "Existing member gets 409; the others get 404; bad IDs get 400; nobody is added",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-invites.test.ts"
+    },
+    {
+      "id": "TC-112",
+      "req": "FR5.4",
+      "feature": "Study and project groups",
+      "scenario": "The admin removes a member, who then loses access",
+      "type": "Positive",
+      "pre": "Signed in as group admin; the group has two other members",
+      "steps": [
+        "Remove one member",
+        "Open the group as the removed member",
+        "Open the group as the other member"
+      ],
+      "data": "Group with three people",
+      "expected": "Removed member gets 404; the other member still sees the group",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-members.test.ts"
+    },
+    {
+      "id": "TC-113",
+      "req": "FR5.4",
+      "feature": "Study and project groups",
+      "scenario": "Only the admin can remove, and not themselves or someone outside the group",
+      "type": "Negative",
+      "pre": "Signed in as a plain member, an outsider, then the admin",
+      "steps": [
+        "Remove a member as a plain member",
+        "Remove a member as an outsider",
+        "As admin, remove yourself",
+        "As admin, remove a person who is not in the group"
+      ],
+      "data": "userId values",
+      "expected": "Plain member gets 403; outsider gets 404; admin removing self gets 400; non-member gets 404; nobody is removed",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-members.test.ts"
+    },
+    {
+      "id": "TC-114",
+      "req": "FR5.4",
+      "feature": "Study and project groups",
+      "scenario": "A member leaves a group and loses access",
+      "type": "Positive",
+      "pre": "Signed in as a plain member",
+      "steps": [
+        "Leave the group",
+        "Open the group",
+        "Leave again"
+      ],
+      "data": "Group ID",
+      "expected": "Leaving succeeds; the group then answers 404; leaving again is refused",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-members.test.ts"
+    },
+    {
+      "id": "TC-115",
+      "req": "FR5.5",
+      "feature": "Study and project groups",
+      "scenario": "The admin cannot leave, so the group always has an admin",
+      "type": "Negative",
+      "pre": "Signed in as the only admin of a group with other members",
+      "steps": [
+        "Select Leave group"
+      ],
+      "data": "Group ID",
+      "expected": "Refused with 409 and a message to hand over the role or delete the group; the admin stays",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-members.test.ts"
+    },
+    {
+      "id": "TC-116",
+      "req": "FR5.5",
+      "feature": "Study and project groups",
+      "scenario": "The admin deletes a group; it is soft deleted and disappears for everyone",
+      "type": "Positive",
+      "pre": "Signed in as group admin; the group has a working invite link",
+      "steps": [
+        "Delete the group",
+        "Open the group as the admin and as a member",
+        "Open My groups",
+        "Join with the old invite link"
+      ],
+      "data": "Group ID",
+      "expected": "The group has a deleted time and no link; members get 404 and an empty list; the old link is refused",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-lifecycle.test.ts"
+    },
+    {
+      "id": "TC-117",
+      "req": "FR5.5",
+      "feature": "Study and project groups",
+      "scenario": "A plain member or an outsider cannot delete the group",
+      "type": "Negative",
+      "pre": "Signed in as a plain member, then as an outsider",
+      "steps": [
+        "Delete the group as a plain member",
+        "Delete the group as an outsider"
+      ],
+      "data": "Group ID",
+      "expected": "Plain member gets 403; outsider gets 404; the group stays",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-lifecycle.test.ts"
+    },
+    {
+      "id": "TC-118",
+      "req": "FR5.5",
+      "feature": "Study and project groups",
+      "scenario": "The admin hands the admin role to another member",
+      "type": "Positive",
+      "pre": "Signed in as group admin; the group has another member",
+      "steps": [
+        "Hand the role to the other member",
+        "Make an invite link as the old admin",
+        "Make an invite link as the new admin"
+      ],
+      "data": "userId of the other member",
+      "expected": "The other member is admin and the old admin is a member; there is exactly one admin; only the new admin can manage the group",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-lifecycle.test.ts"
+    },
+    {
+      "id": "TC-119",
+      "req": "FR5.5",
+      "feature": "Study and project groups",
+      "scenario": "A hand-over to yourself, to an outsider or by a non-admin is refused",
+      "type": "Negative",
+      "pre": "Signed in as admin, then as a plain member and an outsider",
+      "steps": [
+        "Hand the role to yourself",
+        "Hand the role to a person outside the group",
+        "Send an invalid ID",
+        "Try the hand-over as a plain member and as an outsider"
+      ],
+      "data": "userId values",
+      "expected": "Self gets 400; outsider target gets 404; bad ID gets 400; plain member gets 403; outsider caller gets 404; the admin is unchanged",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-lifecycle.test.ts"
     }
   ]
 }
