@@ -15,8 +15,8 @@
       ],
       "data": "student.test@khi.iba.edu.pk",
       "expected": "Signed in, account created, redirected to profile setup",
-      "actual": "",
-      "result": ""
+      "actual": "Not run: Microsoft sign-in needs IBA IT to approve the app for the IBA domain (app registration is blocked for student accounts; tried 21 Nov 2026). Email sign-in with IBA email verification covers this need.",
+      "result": "Not run"
     },
     {
       "id": "TC-002",
@@ -32,8 +32,8 @@
       ],
       "data": "someone@outlook.com",
       "expected": "Access refused with a clear message; no member record is created",
-      "actual": "",
-      "result": ""
+      "actual": "Not run: Microsoft sign-in needs IBA IT to approve the app for the IBA domain (app registration is blocked for student accounts; tried 21 Nov 2026). Email sign-in with IBA email verification covers this need.",
+      "result": "Not run"
     },
     {
       "id": "TC-003",
