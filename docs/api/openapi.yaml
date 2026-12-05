@@ -690,6 +690,33 @@ paths:
         "403": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
 
+  /groups/{id}/members/{userId}:
+    delete:
+      tags: [Groups]
+      summary: Remove a member from the group (FR5.4)
+      description: Group admin only. The admin cannot remove themselves (400); they hand over the role or delete the group. A person who is not in the group gets 404.
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { name: userId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "204": { description: Removed; the person loses access at once }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /groups/{id}/leave:
+    post:
+      tags: [Groups]
+      summary: Leave a group (FR5.4)
+      description: Any member except the admin. The admin gets 409 and must hand the admin role to another member, or delete the group, first (FR5.5).
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "204": { description: You left the group }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+
   /posts:
     get:
       tags: [Need Board]

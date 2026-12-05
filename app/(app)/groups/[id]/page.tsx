@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AddMemberPanel } from "@/components/groups/add-member-panel";
 import { InvitePanel } from "@/components/groups/invite-panel";
+import { LeaveButton } from "@/components/groups/leave-button";
+import { MemberList } from "@/components/groups/member-list";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireGroupPage } from "@/lib/auth/groups";
@@ -13,7 +15,7 @@ export const metadata: Metadata = { title: "Group · IBA Connect" };
 /** A group page. Only members get here (FR5.3, US5.4, wireframe P15). */
 export default async function GroupPage({ params }: PageProps<"/groups/[id]">) {
   const { id } = await params;
-  const { group, role } = await requireGroupPage(id);
+  const { member, group, role } = await requireGroupPage(id);
   const isAdmin = role === "ADMIN";
   const [members, invite] = await Promise.all([listGroupMembers(group.id), isAdmin ? inviteStatus(group.id) : null]);
 
@@ -38,21 +40,7 @@ export default async function GroupPage({ params }: PageProps<"/groups/[id]">) {
         <h2 id="members-heading" className="text-lg font-semibold">
           Members ({members.length})
         </h2>
-        <ul className="divide-y rounded-xl border bg-card">
-          {members.map((m) => (
-            <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-              <div className="min-w-0">
-                <Link href={`/members/${m.id}`} className="font-medium hover:underline">
-                  {m.name}
-                </Link>
-                <p className="text-sm text-muted-foreground">
-                  {[m.department, m.batch ? `Batch ${m.batch}` : null].filter(Boolean).join(" · ")}
-                </p>
-              </div>
-              {m.role === "ADMIN" ? <Badge variant="outline">Admin</Badge> : null}
-            </li>
-          ))}
-        </ul>
+        <MemberList groupId={group.id} members={members} isAdmin={isAdmin} viewerId={member.id} />
       </section>
 
       {isAdmin && invite ? (
@@ -61,6 +49,12 @@ export default async function GroupPage({ params }: PageProps<"/groups/[id]">) {
           <AddMemberPanel groupId={group.id} />
         </section>
       ) : null}
+
+      {isAdmin ? null : (
+        <div>
+          <LeaveButton groupId={group.id} groupName={group.name} />
+        </div>
+      )}
     </div>
   );
 }

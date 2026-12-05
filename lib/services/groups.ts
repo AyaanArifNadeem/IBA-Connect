@@ -1,7 +1,7 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
-import { conflict, notFound } from "@/lib/api/errors";
+import { badRequest, conflict, notFound } from "@/lib/api/errors";
 import { db } from "@/lib/db";
 import { GroupMemberRole, GroupType } from "@/lib/generated/prisma/enums";
 import { searchWhere, visibleMembers } from "@/lib/services/directory";
@@ -191,4 +191,24 @@ export async function addMemberDirectly(groupId: string, adminId: string, userId
   if (!target || blocked) throw notFound("This member could not be found.");
   const added = await db.groupMember.createMany({ data: [{ groupId, userId, role: GroupMemberRole.MEMBER }], skipDuplicates: true });
   if (added.count === 0) throw conflict("This member is already in the group.");
+}
+
+// ------------------------------------------------------- Member management (FR5.4)
+
+/** The admin removes a member. The admin cannot remove themselves; they leave or hand over the role. */
+export async function removeMember(groupId: string, adminId: string, userId: string) {
+  if (userId === adminId) throw badRequest("You are the group admin. Hand the admin role to someone else, or delete the group.");
+  const removed = await db.groupMember.deleteMany({ where: { groupId, userId } });
+  if (removed.count === 0) throw notFound("This person is not in the group.");
+}
+
+/**
+ * A member leaves the group. The admin cannot leave: that would leave a group with no admin
+ * (FR5.5), so they must hand the role over or delete the group first.
+ */
+export async function leaveGroup(groupId: string, userId: string) {
+  const removed = await db.groupMember.deleteMany({ where: { groupId, userId, role: GroupMemberRole.MEMBER } });
+  if (removed.count === 0) {
+    throw conflict("You are the group admin. Hand the admin role to another member, or delete the group, before you leave.");
+  }
 }
