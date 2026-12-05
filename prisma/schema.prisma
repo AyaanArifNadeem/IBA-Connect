@@ -97,6 +97,10 @@ model User {
   rateLimitHits       RateLimitHit[]
   groupMemberships    GroupMember[]
   groupFiles          GroupFile[]
+  reportsMade         Report[]       @relation("ReportsMade")
+  reportsAbout        Report[]       @relation("ReportsAbout")
+  reportsHandled      Report[]       @relation("ReportsHandled")
+  warnings            Warning[]
 
   @@index([status, profileCompletedAt])
   @@index([batch])
@@ -311,6 +315,8 @@ model Message {
   body         String    @db.VarChar(2000)
   sentAt       DateTime  @default(now())
   readAt       DateTime?
+  /// Set when an administrator hides the message (FR8.2); chat shows a removed-message notice instead of the text
+  hiddenAt     DateTime?
 
   connection Connection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
   sender     User       @relation(fields: [senderId], references: [id], onDelete: Cascade)
@@ -344,6 +350,8 @@ enum PostType {
 enum PostStatus {
   OPEN
   CLOSED
+  /// Removed from view by an administrator (FR8.2)
+  HIDDEN
 }
 
 /// Need Board post (FR4.1). A post is open while status = OPEN and expiresAt is in the future (FR4.4).
@@ -389,9 +397,69 @@ model PostResponse {
   @@unique([postId, responderId])
 }
 
+// ------------------------------------------------------------ Reporting and moderation (F8)
+
+enum ReportTargetType {
+  PROFILE
+  MESSAGE
+  POST
+  FILE
+  GROUP
+}
+
+enum ReportStatus {
+  OPEN
+  /// An administrator hid content, warned or suspended
+  ACTIONED
+  DISMISSED
+}
+
+/// A member's report about a profile, message, need post, group file or group (FR8.1).
+model Report {
+  id          String           @id @default(uuid()) @db.Uuid
+  reporterId  String           @db.Uuid
+  /// The member responsible for the item: profile owner, sender, author, uploader or group admin
+  subjectId   String?          @db.Uuid
+  targetType  ReportTargetType
+  targetId    String           @db.Uuid
+  reason      String           @db.VarChar(500)
+  /// What the item looked like when it was reported, so the admin can still review it later
+  snapshot    String           @db.VarChar(2000)
+  status      ReportStatus     @default(OPEN)
+  createdAt   DateTime         @default(now())
+  handledById String?          @db.Uuid
+  handledAt   DateTime?
+
+  reporter  User  @relation("ReportsMade", fields: [reporterId], references: [id], onDelete: Cascade)
+  subject   User? @relation("ReportsAbout", fields: [subjectId], references: [id], onDelete: SetNull)
+  handledBy User? @relation("ReportsHandled", fields: [handledById], references: [id], onDelete: SetNull)
+
+  warnings Warning[]
+
+  @@index([status, createdAt])
+  @@index([targetType, targetId])
+  @@index([reporterId])
+}
+
+/// A warning from an administrator. The member sees it at their next sign-in (FR8.3).
+model Warning {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  reportId  String?   @db.Uuid
+  message   String    @db.VarChar(500)
+  createdAt DateTime  @default(now())
+  /// Set when the member has read the warning and chosen to continue
+  seenAt    DateTime?
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  report Report? @relation(fields: [reportId], references: [id], onDelete: SetNull)
+
+  @@index([userId, seenAt])
+}
+
 // ------------------------------------------------------------ Audit and limits
 
-/// Audit trail of administrator actions (FR8.4); Sprint 1 records alumni code and course changes.
+/// Audit trail of administrator actions (FR8.4): alumni codes, courses, and every report action.
 model AdminAction {
   id         String   @id @default(uuid()) @db.Uuid
   adminId    String?  @db.Uuid
