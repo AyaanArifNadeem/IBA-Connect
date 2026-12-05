@@ -6,6 +6,7 @@ import { InvitePanel } from "@/components/groups/invite-panel";
 import { LeaveButton } from "@/components/groups/leave-button";
 import { MemberList } from "@/components/groups/member-list";
 import { TransferAdminPanel } from "@/components/groups/transfer-admin-panel";
+import { ReportButton } from "@/components/reports/report-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireGroupPage } from "@/lib/auth/groups";
 import { inviteStatus, listGroupMembers } from "@/lib/services/groups";
@@ -48,7 +49,10 @@ export default async function GroupMembersPage({ params }: PageProps<"/groups/[i
               ) : (
                 <>
                   <p>You will lose access to the group and its files.</p>
-                  <LeaveButton groupId={group.id} groupName={group.name} />
+                  <div className="flex flex-wrap gap-2">
+                    <LeaveButton groupId={group.id} groupName={group.name} />
+                    <ReportButton targetType="GROUP" targetId={group.id} what="this group" />
+                  </div>
                 </>
               )}
             </CardContent>

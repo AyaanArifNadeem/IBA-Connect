@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { ReportButton } from "@/components/reports/report-button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { requestJson } from "@/lib/client/api";
 import { createClient } from "@/lib/supabase/client";
@@ -18,6 +19,7 @@ export type GroupFileView = {
   createdAt: string;
   uploadedBy: string | null;
   canDelete: boolean;
+  mine: boolean;
 };
 
 type StartResult = { id: string; bucket: string; path: string; token: string; contentType: string };
@@ -122,6 +124,7 @@ export function FilesPanel({ groupId, files }: { groupId: string; files: GroupFi
                 <Button type="button" size="sm" variant="outline" onClick={() => download(f)} aria-label={`Download ${f.name}`}>
                   <Download aria-hidden /> Download
                 </Button>
+                {f.mine ? null : <ReportButton targetType="FILE" targetId={f.id} what={f.name} variant="ghost" />}
                 {f.canDelete ? (
                   <Button type="button" size="sm" variant="outline" onClick={() => setDeleting(f)} aria-label={`Delete ${f.name}`}>
                     <Trash2 aria-hidden /> Delete

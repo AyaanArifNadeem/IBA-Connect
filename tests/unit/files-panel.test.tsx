@@ -20,8 +20,8 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 const files: GroupFileView[] = [
-  { id: "f1", name: "notes.pdf", mimeType: "application/pdf", sizeBytes: 2048, createdAt: "2026-12-01T10:00:00Z", uploadedBy: "Sara Khan", canDelete: true },
-  { id: "f2", name: "slides.pptx", mimeType: "x", sizeBytes: 3 * 1024 * 1024, createdAt: "2026-12-02T10:00:00Z", uploadedBy: "Bilal Ahmed", canDelete: false },
+  { id: "f1", name: "notes.pdf", mimeType: "application/pdf", sizeBytes: 2048, createdAt: "2026-12-01T10:00:00Z", uploadedBy: "Sara Khan", canDelete: true, mine: true },
+  { id: "f2", name: "slides.pptx", mimeType: "x", sizeBytes: 3 * 1024 * 1024, createdAt: "2026-12-02T10:00:00Z", uploadedBy: "Bilal Ahmed", canDelete: false, mine: false },
 ];
 const pick = (file: File) => userEvent.upload(screen.getByLabelText("Choose a file to upload"), file, { applyAccept: false });
 
