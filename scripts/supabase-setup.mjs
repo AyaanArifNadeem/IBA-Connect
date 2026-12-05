@@ -2,10 +2,13 @@
 /**
  * One-time Supabase setup (docs/setup/supabase.md), safe to run again:
  *  - private "avatars" storage bucket (images only, 2 MB)
+ *  - private "group-files" storage bucket (PDF, DOCX, PPTX and images, 25 MB)
  *  - Auth settings: site URL, redirect URLs, minimum password length, and the email templates
  *    that send links to /auth/confirm (needs SUPABASE_ACCESS_TOKEN, a personal access token)
  *
- *   node scripts/supabase-setup.mjs [--site-url https://your-app.vercel.app]
+ *   node scripts/supabase-setup.mjs [--site-url https://your-app.vercel.app] [--buckets-only]
+ *
+ * --buckets-only makes only the storage buckets and never touches the Auth settings.
  */
 import { createClient } from "@supabase/supabase-js";
 import { config } from "dotenv";
@@ -22,17 +25,42 @@ const siteArg = process.argv.indexOf("--site-url");
 const siteUrl = siteArg > -1 ? process.argv[siteArg + 1] : process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 const projectRef = new URL(url).hostname.split(".")[0];
 
-// 1. Storage bucket for profile photos (US1.6)
+// 1. Storage buckets: profile photos (US1.6) and group files (FR6.1). Both are private; the app uploads
+// with the service role key and shows files through signed links.
 const supabase = createClient(url, serviceKey, { auth: { persistSession: false } });
-const bucket = { public: false, fileSizeLimit: 2 * 1024 * 1024, allowedMimeTypes: ["image/png", "image/jpeg", "image/webp"] };
-const { data: existing } = await supabase.storage.getBucket("avatars");
-const { error: bucketError } = existing
-  ? await supabase.storage.updateBucket("avatars", bucket)
-  : await supabase.storage.createBucket("avatars", bucket);
-if (bucketError) throw bucketError;
-console.log(`Storage: "avatars" bucket ${existing ? "updated" : "created"} (private, images, 2 MB)`);
+const buckets = {
+  avatars: {
+    options: { public: false, fileSizeLimit: 2 * 1024 * 1024, allowedMimeTypes: ["image/png", "image/jpeg", "image/webp"] },
+    note: "private, images, 2 MB",
+  },
+  "group-files": {
+    options: {
+      public: false,
+      fileSizeLimit: 25 * 1024 * 1024,
+      allowedMimeTypes: [
+        "application/pdf",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        "image/png",
+        "image/jpeg",
+        "image/webp",
+        "image/gif",
+      ],
+    },
+    note: "private, PDF, DOCX, PPTX and images, 25 MB",
+  },
+};
+for (const [name, { options, note }] of Object.entries(buckets)) {
+  const { data: existing } = await supabase.storage.getBucket(name);
+  const { error: bucketError } = existing
+    ? await supabase.storage.updateBucket(name, options)
+    : await supabase.storage.createBucket(name, options);
+  if (bucketError) throw bucketError;
+  console.log(`Storage: "${name}" bucket ${existing ? "updated" : "created"} (${note})`);
+}
 
 // 2. Auth settings through the Management API
+if (process.argv.includes("--buckets-only")) process.exit(0);
 if (!token) {
   console.log("Auth: SUPABASE_ACCESS_TOKEN not set, so set the URLs and templates in the dashboard (docs/setup/supabase.md).");
   process.exit(0);
