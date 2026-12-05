@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { postJson } from '@/lib/client/api';
+import { microsoftSigninEnabled } from '@/lib/env';
 import { createClient } from '@/lib/supabase/client';
 import { safeNextPath } from '@/lib/validation/auth';
 
@@ -33,6 +34,10 @@ export default function SignIn() {
 
   // Microsoft (Entra ID) sign-in through Supabase; the server checks the IBA domain (FR1.1)
   const handleMicrosoft = async () => {
+    if (!microsoftSigninEnabled()) {
+      router.push('/sign-in/microsoft');
+      return;
+    }
     if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
       setError('Microsoft sign-in is not set up yet. Please sign in with your email.');
       return;

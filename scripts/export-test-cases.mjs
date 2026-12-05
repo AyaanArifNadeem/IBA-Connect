@@ -4,7 +4,7 @@
  *   - docs/testing/generated/test-cases.tex   (included by test-cases.tex and test-results.tex)
  *   - docs/build/testing/IBA_Connect_Test_Cases.xlsx  (course template layout, columns B-L from row 2)
  *
- * Also checks the cases: unique IDs, Positive/Negative only, Pass/Fail only, and at least one
+ * Also checks the cases: unique IDs, Positive/Negative only, Pass/Fail/Not run only, and at least one
  * positive and one negative case for every requirement in SCOPE (course rule).
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -34,7 +34,7 @@ for (const c of cases) {
   if (ids.has(c.id)) problems.push(`${c.id}: duplicate id`);
   ids.add(c.id);
   if (!["Positive", "Negative"].includes(c.type)) problems.push(`${c.id}: type must be Positive or Negative`);
-  if (!["", "Pass", "Fail"].includes(c.result)) problems.push(`${c.id}: result must be empty, Pass or Fail`);
+  if (!["", "Pass", "Fail", "Not run"].includes(c.result)) problems.push(`${c.id}: result must be empty, Pass, Fail or Not run`);
   if (c.result && !c.actual) problems.push(`${c.id}: a result needs an actual output`);
   for (const field of ["req", "feature", "scenario", "pre", "data", "expected"]) {
     if (!c[field]) problems.push(`${c.id}: missing ${field}`);
