@@ -10,7 +10,7 @@
 
 This is the record of the Sprint 2 test runs. Every entry comes from a real run. Results for each test case are in \texttt{docs/testing/test-cases.json}. A case is marked Pass only when its automated test passed. Cases that were not run are marked Not run with the reason. This document includes the earlier gender-search record by Ahsan Haris (3 Dec 2026), kept as written in the last section.
 
-\section*{Summary (Sprint 2 test cases, TC-094 to TC-157)}
+\section*{Summary (Sprint 2 test cases, TC-094 to TC-168)}
 \begin{tabular}{@{}l r@{}}
 \toprule
 Test cases & \tctwototal\\
@@ -34,6 +34,7 @@ Fail (1 of 69) & Real backend & Local production build of \texttt{develop} (comm
 Pass & Real backend, TC-032 and TC-069 rerun & After the demo data was refreshed (see D1), the same test was run again on 5 Dec 2026 against the production Supabase project, with the same local production build as the first run (built from commit \texttt{97d93f7}): \texttt{npx playwright test -c playwright.real.config.ts cases -g TC-032}. 1 test, passed: the student's dashboard showed 2 pending requests, 1 unread message and 1 open post, and the menu badges matched. Only this test was rerun; the other 68 results above are unchanged.\\
 Pass & Real backend, Sprint 2 & 8 new tests in \texttt{tests/e2e-real/sprint2.spec.ts}, all passed: create a group and keep it out of the directory (TC-099, 101, 102, 103); invite link join, regenerate, revoke, admin only (TC-104, 106, 107, 108, 109, 133); a real PDF uploaded to the private bucket, checked, listed and downloaded through a signed link, with the public address refused and outsiders refused (TC-122, 125); a program renamed .pdf refused and removed from storage (TC-123, 124); delete rules (TC-127, 129); reports on a profile, a file and a group seen in the admin queue (TC-134, 135, 137); warn, hide and dismiss, with the warning shown at the next sign-in (TC-141, 142, 143); suspend, sign-in refused, reinstate and the audit log (TC-144, 154, 155, 156).\\
 Pass & Production database & \texttt{prisma migrate deploy} applied the 8 pending migrations (\texttt{20261125000000} to \texttt{20261206010000}) to the production Supabase project. \texttt{prisma migrate status} before: 8 not applied. After: ``Database schema is up to date''. After the real-backend runs, the database held no test accounts, groups, files, reports or warnings, and the \texttt{group-files} bucket was empty.\\
+Pass & Group chat (later run) & Branch \texttt{feature/US5.5-group-chat}, on \texttt{develop} at \texttt{f21b8a3} (v0.2.1 merged back): \texttt{npm test}, 325 unit tests in 53 files, all passed; \texttt{npm run test:integration}, 310 integration tests in 42 files, all passed; type check and lint passed. This run covers TC-158 to TC-168 (group chat, reporting and hiding a group message, unread count). Real-backend tests for group chat are not run yet.\\
 Pass & Documents & \texttt{npm run docs:build}: all 18 documents compiled. For every PDF, the ``Page X of N'' total in the footer equals the real page count.\\
 Pass & CI & GitHub Actions on pull requests \#53, \#54, \#55 and \#56: lint, type check and unit tests; migrations, seed and integration tests on PostgreSQL 17; build and end-to-end tests; and the LaTeX build. All four jobs passed on each pull request.\\
 \bottomrule
