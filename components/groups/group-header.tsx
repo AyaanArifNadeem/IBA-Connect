@@ -6,10 +6,10 @@ import { cn } from "@/lib/utils";
 type Props = {
   group: { id: string; name: string; type: GroupTypeValue; description: string | null };
   isAdmin: boolean;
-  active: "files" | "members";
+  active: "files" | "chat" | "members";
 };
 
-/** Group name and its two tabs: Files (wireframe P14) and Members & settings (P15). */
+/** Group name and its three tabs: Files (wireframe P14), Chat and Members & settings (P15). */
 export function GroupHeader({ group, isAdmin, active }: Props) {
   const tab = (key: Props["active"], href: string, label: string) => (
     <Link
@@ -38,6 +38,7 @@ export function GroupHeader({ group, isAdmin, active }: Props) {
       </div>
       <nav aria-label="Group" className="flex gap-1 border-b">
         {tab("files", `/groups/${group.id}`, "Files")}
+        {tab("chat", `/groups/${group.id}/chat`, "Chat")}
         {tab("members", `/groups/${group.id}/members`, "Members & settings")}
       </nav>
     </header>
