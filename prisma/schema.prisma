@@ -199,9 +199,9 @@ model Group {
   createdAt   DateTime  @default(now())
   deletedAt   DateTime?
 
-  /// SHA-256 of the current invite link's secret (US5.2). Null when there is no active link.
-  /// A new link replaces the hash, so the old link stops working at once.
-  inviteTokenHash String?   @unique @db.VarChar(64)
+  /// The secret in the current invite link (US5.2). Kept so the admin can see and copy the link
+  /// again. Null when there is no active link. A new link replaces it, so the old link stops working at once.
+  inviteToken     String?   @unique @db.VarChar(64)
   inviteExpiresAt DateTime?
 
   members GroupMember[]
