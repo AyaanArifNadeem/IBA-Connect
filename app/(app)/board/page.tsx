@@ -71,7 +71,14 @@ export default async function BoardPage({ searchParams }: PageProps<"/board">) {
                     </Link>
                   ) : (
                     <>
-                      <RespondButton post={{ id: p.id, type: p.type, title: p.title, authorName: p.author.name }} responded={p.respondedByMe} />
+                      {p.chatId ? (
+                        // Already connected: a reply is a chat message, so go to that chat
+                        <Link href={`/messages/${p.chatId}`} className={buttonVariants({ size: "sm" })} aria-label={`Message ${p.author.name} about ${p.title}`}>
+                          Message
+                        </Link>
+                      ) : (
+                        <RespondButton post={{ id: p.id, type: p.type, title: p.title, authorName: p.author.name }} responded={p.respondedByMe} />
+                      )}
                       <ReportButton targetType="POST" targetId={p.id} what="this post" variant="ghost" />
                     </>
                   )

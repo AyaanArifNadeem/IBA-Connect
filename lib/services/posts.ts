@@ -5,9 +5,9 @@ import { BODY_MAX, POST_LIFETIME_DAYS, POST_TYPE_SLUGS, POST_TYPES, TITLE_MAX, t
 import { DEPARTMENTS } from "@/lib/constants/academics";
 import { db } from "@/lib/db";
 import type { Prisma } from "@/lib/generated/prisma/client";
-import { PostStatus, UserStatus } from "@/lib/generated/prisma/enums";
+import { ConnectionStatus, PostStatus, UserStatus } from "@/lib/generated/prisma/enums";
 import { enforceRateLimit } from "@/lib/rate-limit";
-import { sendRequest } from "./connections";
+import { relationship, sendRequest } from "./connections";
 
 /** A need post (FR4.1): type, title and details required; an optional course OR department tag. */
 export const postSchema = z
@@ -97,7 +97,7 @@ export async function listOpenPosts(viewerId: string, query: BoardQuery, now = n
       ...words.map((w) => ({ OR: [{ title: { contains: w, mode: "insensitive" as const } }, { body: { contains: w, mode: "insensitive" as const } }] })),
     ],
   };
-  const [total, rows] = await Promise.all([
+  const [total, rows, connected] = await Promise.all([
     db.post.count({ where }),
     db.post.findMany({
       where,
@@ -111,7 +111,13 @@ export async function listOpenPosts(viewerId: string, query: BoardQuery, now = n
         responses: { where: { responderId: viewerId }, select: { id: true }, take: 1 },
       },
     }),
+    // Authors the viewer is already connected to: a reply to them is a chat message, not a new request
+    db.connection.findMany({
+      where: { status: ConnectionStatus.ACCEPTED, OR: [{ requesterId: viewerId }, { recipientId: viewerId }] },
+      select: { id: true, requesterId: true, recipientId: true },
+    }),
   ]);
+  const chatWith = new Map(connected.map((c) => [c.requesterId === viewerId ? c.recipientId : c.requesterId, c.id]));
   return {
     page: query.page,
     pages: Math.max(1, Math.ceil(total / BOARD_PAGE_SIZE)),
@@ -129,6 +135,8 @@ export async function listOpenPosts(viewerId: string, query: BoardQuery, now = n
       mine: p.authorId === viewerId,
       responses: p._count.responses,
       respondedByMe: p.responses.length > 0,
+      /** The private chat with the author, when the viewer is already connected to them (BUG-1) */
+      chatId: chatWith.get(p.authorId) ?? null,
     })),
   };
 }
@@ -158,6 +166,10 @@ export async function respondToPost(responder: { id: string; name: string }, pos
   if (post.authorId === responder.id) throw badRequest("You cannot respond to your own post.");
   if (post.status !== PostStatus.OPEN || post.expiresAt <= now) throw conflict("This post is closed and no longer takes responses.");
   if (existing) throw conflict("You already responded to this post.");
+
+  // Already connected: the reply belongs in their chat, not in a new request (the board offers a Message link instead)
+  const rel = await relationship(responder.id, post.authorId, now);
+  if (rel.state === "connected") throw conflict("You are already connected to this member. Reply in your chat with them.");
 
   const { connection, remaining } = await sendRequest(
     responder,
