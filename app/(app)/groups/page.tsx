@@ -38,7 +38,12 @@ export default async function GroupsPage() {
                     <Link href={`/groups/${g.id}`} className="font-semibold after:absolute after:inset-0 focus-visible:outline-none">
                       {g.name}
                     </Link>
-                    {g.role === "ADMIN" ? <Badge variant="outline">Admin</Badge> : null}
+                    <span className="flex shrink-0 items-center gap-1.5">
+                      {g.unread > 0 ? (
+                        <Badge aria-label={`${g.unread} unread ${g.unread === 1 ? "message" : "messages"}`}>{g.unread > 99 ? "99+" : g.unread}</Badge>
+                      ) : null}
+                      {g.role === "ADMIN" ? <Badge variant="outline">Admin</Badge> : null}
+                    </span>
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-1 text-sm text-muted-foreground">
