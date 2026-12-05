@@ -1,0 +1,45 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage{ibaconnect}
+\docinfo{Sprint 2 Backlog}{1.0}{5 Dec 2026}
+
+\newcommand{\tasks}[1]{\begin{minipage}[t]{\linewidth}\begin{itemize}[leftmargin=10pt,label=--,topsep=0pt,partopsep=0pt,itemsep=0pt,parsep=0pt]#1\end{itemize}\vspace{2pt}\end{minipage}}
+
+\begin{document}
+\makedoctitle
+
+\textbf{Sprint 2:} 25 Nov -- 6 Dec 2026 \quad \textbf{Features:} F5, F6, F7 (documents), F8, and the gender filter \quad \textbf{Planned: 56 points (proposed)}
+
+This backlog lists every Sprint 2 item. Each item has its own branch and pull request into \texttt{develop}, merged only when the checks pass. Points are the Technical Lead's proposals until the team confirms them. \textbf{Status} comes from the pull requests. Nothing here is released yet.
+
+\section*{Backlog items}
+{\small
+\begin{longtable}{@{}p{6mm} >{\raggedright\arraybackslash}p{34mm} >{\raggedright\arraybackslash}p{70mm} c p{18mm} p{14mm}@{}}
+\toprule
+\textbf{\#} & \textbf{Item} & \textbf{Tasks} & \textbf{Pts} & \textbf{Owner} & \textbf{Status}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+1 & US2.7 Gender search (FR1.11, FR2.4) & \tasks{\item Optional gender on the profile \item Gender filter in the directory \item Migration; old profiles stay unset \item Tests} & 3 & Ahsan Haris & Merged (\#52)\\
+2 & Speed fixes & \tasks{\item Faster chat polling and rate limiter \item Cached course and skill lists \item Database pool settings \item Latency notes} & 5 & Ahsan Haris & Merged (\#50, \#51)\\
+3 & US1.1 Microsoft sign-in page & \tasks{\item Switch \texttt{NEXT\_PUBLIC\_MICROSOFT\_SIGNIN\_ENABLED}, off by default \item Page that explains why it is not available \item TC-001 and TC-002 set to Not run \item Tests} & 1 & Ahmed Abdul Rahim & Merged (\#53)\\
+\featrow{6}{F5 \; Study and project groups}
+4 & US5.1 to US5.4 Groups (FR5.1 to FR5.5) & \tasks{\item Group model and create API (Ahsan Haris, first commit) \item My groups, create group, group page \item Invite link, join, add by name \item Remove, leave, delete, transfer admin \item One server guard for members and admins \item Tests} & 14 & Ahmed Abdul Rahim & Merged (\#54)\\
+\featrow{6}{F6 \; Resource sharing}
+5 & US6.1 to US6.4 Files (FR6.1 to FR6.3) & \tasks{\item Private storage bucket \item Upload with a one-time token, then a check of the real file type \item Signed download links \item Delete by uploader or admin \item Files tab, two-tab group page \item Tests} & 13 & Ahmed Abdul Rahim & Merged (\#55)\\
+\featrow{6}{F7 \; Alumni features}
+6 & F7 documents & \tasks{\item Rewrite F7 in the SRS, stories and backlog \item Remove quiz text everywhere \item Sprint 2 backlog and test results \item User manual sections} & 2 & Ahmed Abdul Rahim & In review\\
+\featrow{6}{F8 \; Reporting and admin}
+7 & US8.1 to US8.3 Reports (FR8.1 to FR8.5) & \tasks{\item Report button on profiles, messages, posts, files and groups \item Admin report queue \item Hide, warn, suspend, dismiss \item Warning shown at next sign-in \item Audit log page \item Group invite link kept so the admin can see it again \item Tests} & 17 & Ahmed Abdul Rahim & Merged (\#56)\\
+8 & US8.2 Reinstate a member & \tasks{\item Reinstate button for suspended members \item Confirm first; audit log entry \item Tests and manual} & 1 & Ahmed Abdul Rahim & Planned\\
+\end{longtable}}
+
+\textbf{Total (proposed): 56 points.} Items 1 to 8 are all the work for this sprint. Real-backend tests and the release are still to do.
+
+\section*{Related documents}
+\begin{itemize}
+  \item Gender search: \texttt{gender-search-backlog.tex} and \texttt{test-plan.tex} in this folder, by Ahsan Haris. They stay as written.
+  \item Test results for the whole sprint: \texttt{test-results.tex} in this folder.
+\end{itemize}
+
+\end{document}
