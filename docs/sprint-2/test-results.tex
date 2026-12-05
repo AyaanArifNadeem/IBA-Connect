@@ -10,7 +10,7 @@
 
 This is the record of the Sprint 2 test runs. Every entry comes from a real run. Results for each test case are in \texttt{docs/testing/test-cases.json}. A case is marked Pass only when its automated test passed. Cases that were not run are marked Not run with the reason. This document includes the earlier gender-search record by Ahsan Haris (3 Dec 2026), kept as written in the last section.
 
-\section*{Summary (Sprint 2 test cases, TC-094 to TC-153)}
+\section*{Summary (Sprint 2 test cases, TC-094 to TC-157)}
 \begin{tabular}{@{}l r@{}}
 \toprule
 Test cases & \tctwototal\\
@@ -21,7 +21,7 @@ Not run & \tctwonotrun\\
 \end{tabular}
 
 \section*{Runs on 5 Dec 2026}
-All runs use commit \texttt{89e3286} (\texttt{develop}, with PRs \#50 to \#56 merged). Tester: Ahmed Abdul Rahim.
+The first four runs use commit \texttt{89e3286} (\texttt{develop}, with PRs \#50 to \#56 merged). The reinstate run says which commit it used. Tester: Ahmed Abdul Rahim.
 \begin{tabularx}{\linewidth}{@{}l l X@{}}
 \toprule
 \textbf{Result} & \textbf{Run} & \textbf{What was run}\\
@@ -29,6 +29,7 @@ All runs use commit \texttt{89e3286} (\texttt{develop}, with PRs \#50 to \#56 me
 Pass & Unit & \texttt{npm test}: 308 unit tests in 48 files, all passed.\\
 Pass & Integration & \texttt{npm run test:integration}: 296 integration tests in 40 files, all passed. They ran on a local PostgreSQL 18 database made for the test, with every project migration applied. File storage is replaced by a fake in these tests.\\
 Pass & Type check and lint & \texttt{npm run typecheck} and \texttt{npm run lint}.\\
+Pass & Reinstate (later run) & Branch \texttt{feature/US8-reinstate}, on \texttt{develop} at \texttt{998bd51} (PR \#57 merged): \texttt{npm test}, 313 unit tests in 49 files, all passed; \texttt{npm run test:integration}, 299 integration tests in 41 files, all passed; type check and lint passed. This run covers TC-154 to TC-157.\\
 Pass & Documents & \texttt{npm run docs:build}: all 18 documents compiled. For every PDF, the ``Page X of N'' total in the footer equals the real page count.\\
 Pass & CI & GitHub Actions on pull requests \#53, \#54, \#55 and \#56: lint, type check and unit tests; migrations, seed and integration tests on PostgreSQL 17; build and end-to-end tests; and the LaTeX build. All four jobs passed on each pull request.\\
 \bottomrule
