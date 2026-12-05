@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AddMemberPanel } from "@/components/groups/add-member-panel";
+import { DeleteGroupButton } from "@/components/groups/delete-group-button";
 import { InvitePanel } from "@/components/groups/invite-panel";
 import { LeaveButton } from "@/components/groups/leave-button";
 import { MemberList } from "@/components/groups/member-list";
@@ -50,11 +51,13 @@ export default async function GroupPage({ params }: PageProps<"/groups/[id]">) {
         </section>
       ) : null}
 
-      {isAdmin ? null : (
-        <div>
+      <div>
+        {isAdmin ? (
+          <DeleteGroupButton groupId={group.id} groupName={group.name} />
+        ) : (
           <LeaveButton groupId={group.id} groupName={group.name} />
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

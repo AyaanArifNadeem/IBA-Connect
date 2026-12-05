@@ -212,3 +212,33 @@ export async function leaveGroup(groupId: string, userId: string) {
     throw conflict("You are the group admin. Hand the admin role to another member, or delete the group, before you leave.");
   }
 }
+
+// --------------------------------------------------------------- Lifecycle (FR5.5)
+
+export const transferSchema = z.object({ userId: z.uuid({ error: "Choose a member" }) });
+
+/**
+ * The admin hands the admin role to another member and becomes a plain member. It is one step,
+ * so the group always has exactly one admin and is never left without one.
+ */
+export async function transferAdmin(groupId: string, adminId: string, userId: string) {
+  if (userId === adminId) throw badRequest("You are already the group admin. Choose another member.");
+  await db.$transaction(async (tx) => {
+    const demoted = await tx.groupMember.updateMany({
+      where: { groupId, userId: adminId, role: GroupMemberRole.ADMIN },
+      data: { role: GroupMemberRole.MEMBER },
+    });
+    if (demoted.count === 0) throw conflict("You are no longer the admin of this group.");
+    const promoted = await tx.groupMember.updateMany({
+      where: { groupId, userId, role: GroupMemberRole.MEMBER },
+      data: { role: GroupMemberRole.ADMIN },
+    });
+    // Throwing rolls back the first update too
+    if (promoted.count === 0) throw notFound("This person is not in the group.");
+  });
+}
+
+/** Soft delete: the group disappears for everyone and its invite link stops working (FR5.5). */
+export async function deleteGroup(groupId: string, now = new Date()) {
+  await db.group.update({ where: { id: groupId }, data: { deletedAt: now, inviteTokenHash: null, inviteExpiresAt: null } });
+}

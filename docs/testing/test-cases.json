@@ -1886,6 +1886,79 @@
       "actual": "",
       "result": "",
       "automated": "tests/integration/group-members.test.ts"
+    },
+    {
+      "id": "TC-116",
+      "req": "FR5.5",
+      "feature": "Study and project groups",
+      "scenario": "The admin deletes a group; it is soft deleted and disappears for everyone",
+      "type": "Positive",
+      "pre": "Signed in as group admin; the group has a working invite link",
+      "steps": [
+        "Delete the group",
+        "Open the group as the admin and as a member",
+        "Open My groups",
+        "Join with the old invite link"
+      ],
+      "data": "Group ID",
+      "expected": "The group has a deleted time and no link; members get 404 and an empty list; the old link is refused",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-lifecycle.test.ts"
+    },
+    {
+      "id": "TC-117",
+      "req": "FR5.5",
+      "feature": "Study and project groups",
+      "scenario": "A plain member or an outsider cannot delete the group",
+      "type": "Negative",
+      "pre": "Signed in as a plain member, then as an outsider",
+      "steps": [
+        "Delete the group as a plain member",
+        "Delete the group as an outsider"
+      ],
+      "data": "Group ID",
+      "expected": "Plain member gets 403; outsider gets 404; the group stays",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-lifecycle.test.ts"
+    },
+    {
+      "id": "TC-118",
+      "req": "FR5.5",
+      "feature": "Study and project groups",
+      "scenario": "The admin hands the admin role to another member",
+      "type": "Positive",
+      "pre": "Signed in as group admin; the group has another member",
+      "steps": [
+        "Hand the role to the other member",
+        "Make an invite link as the old admin",
+        "Make an invite link as the new admin"
+      ],
+      "data": "userId of the other member",
+      "expected": "The other member is admin and the old admin is a member; there is exactly one admin; only the new admin can manage the group",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-lifecycle.test.ts"
+    },
+    {
+      "id": "TC-119",
+      "req": "FR5.5",
+      "feature": "Study and project groups",
+      "scenario": "A hand-over to yourself, to an outsider or by a non-admin is refused",
+      "type": "Negative",
+      "pre": "Signed in as admin, then as a plain member and an outsider",
+      "steps": [
+        "Hand the role to yourself",
+        "Hand the role to a person outside the group",
+        "Send an invalid ID",
+        "Try the hand-over as a plain member and as an outsider"
+      ],
+      "data": "userId values",
+      "expected": "Self gets 400; outsider target gets 404; bad ID gets 400; plain member gets 403; outsider caller gets 404; the admin is unchanged",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-lifecycle.test.ts"
     }
   ]
 }
