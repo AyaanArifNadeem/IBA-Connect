@@ -294,7 +294,7 @@ export default function Register() {
                 </div>
               </div>
               
-              <div className="flex items-start gap-2 text-xs mt-1 pt-1">
+              <label className="flex items-start gap-2 text-xs mt-1 pt-1 cursor-pointer">
                 <input 
                   type="checkbox" 
                   checked={agreed}
@@ -306,7 +306,7 @@ export default function Register() {
                 <span className="text-gray-600 leading-tight">
                   I agree to the community rules
                 </span>
-              </div>
+              </label>
 
               <button 
                 type="submit"
