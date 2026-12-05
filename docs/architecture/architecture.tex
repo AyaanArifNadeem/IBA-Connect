@@ -3,7 +3,7 @@
 \usepackage{tikz}
 \usepackage{pdfpages}
 \usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
-\docinfo{Architecture and Data Model}{1.0}{18 Nov 2026}
+\docinfo{Architecture and Data Model}{1.1}{5 Dec 2026}
 
 \tikzset{
   box/.style={draw=mid, rounded corners=2pt, fill=white, align=center, font=\small, minimum height=8mm, inner sep=4pt},
@@ -84,7 +84,7 @@ Data & Prisma 7 over PostgreSQL. Constraints and indexes in migrations; row-leve
 \item \textbf{Authorisation (NFR7):} every API route checks the member on the server. Row-level security is enabled on every table with the public Supabase roles denied, so the anon key cannot read data directly; the app reaches the database only through the server.
 \item \textbf{Privacy (FR3.5, NFR10):} the directory selects card fields only; a member's email is returned only to accepted connections. An integration test sweeps every member-facing API for leaked emails.
 \item \textbf{Abuse limits (NFR20):} sign-in, registration, password reset, alumni verification, requests, messages, posts and uploads are rate-limited, with counters stored in PostgreSQL.
-\item \textbf{Files (NFR9):} profile photos are checked by content (PNG, JPEG, WebP, at most 2\,MB), stored in a private bucket and shown through signed links that expire after an hour.
+\item \textbf{Files (NFR9):} profile photos are checked by content (PNG, JPEG, WebP, at most 2\,MB), stored in a private bucket and shown through signed links that expire after an hour. Group files (PDF, DOCX, PPTX and images, at most 25\,MB) go from the browser straight to a second private bucket with a one-time token; the server then reads the file, checks its real type, and lists it only if it passes. Downloads use signed links that last one minute.
 \item \textbf{Logging (NFR18):} authentication failures and admin actions are logged; passwords and message bodies never are. Admin actions are kept in an audit table.
 \end{itemize}
 
@@ -106,7 +106,7 @@ Native selects in forms & Keyboard-friendly and use the phone's own picker (NFR1
 \begin{itemize}
 \item Transactional email uses \textbf{Brevo} instead of Resend (decided 17 Nov 2026): no owned domain is needed.
 \item \texttt{User.email} is the sign-in email (IBA, or personal for alumni); \texttt{personalEmail} holds the alumni verification email. \texttt{avatarPath} stores a storage path, not a public URL.
-\item Added \texttt{RateLimitHit} (limits) and a minimal \texttt{AdminAction} (audit) in Sprint 1; groups, files, reports and the full moderation model follow in Sprint 2. F7 (quizzes) is dropped.
+\item Added \texttt{RateLimitHit} (limits) and a minimal \texttt{AdminAction} (audit) in Sprint 1; Sprint 2 adds groups, group files, reports and warnings, an invite link on each group, and a hidden flag on messages and posts. Practice quizzes were dropped, so no quiz tables exist; F7 is now the alumni features, which need no new data.
 \item The connection cooldown after a decline is 3 days (wireframe P07); the daily limit is 10 requests in any 24 hours.
 \end{itemize}
 

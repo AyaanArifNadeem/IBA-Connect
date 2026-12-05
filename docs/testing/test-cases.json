@@ -1510,8 +1510,8 @@
       ],
       "data": "gender=FEMALE",
       "expected": "The voluntarily selected profile is returned; Male, N/A and unset profiles are excluded, and the filter combines with search",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/filters.test.ts (11 tests); tests/integration/profile-routes.test.ts (16 tests).",
+      "result": "Pass",
       "automated": "tests/integration/filters.test.ts; tests/integration/profile-routes.test.ts"
     },
     {
@@ -1529,8 +1529,8 @@
       ],
       "data": "gender=NA; gender=UNKNOWN",
       "expected": "Only members who selected N/A appear; unset profiles do not appear; unsupported values are rejected",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/filters.test.ts (11 tests).",
+      "result": "Pass",
       "automated": "tests/integration/filters.test.ts"
     },
     {
@@ -1549,8 +1549,8 @@
       ],
       "data": "gender=null, FEMALE, MALE, null",
       "expected": "The earlier profile starts unset; Female can be changed to Male and then cleared",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/profile-routes.test.ts (16 tests).",
+      "result": "Pass",
       "automated": "tests/integration/profile-routes.test.ts"
     },
     {
@@ -1567,8 +1567,8 @@
       ],
       "data": "name=Database Study Circle; type=STUDY",
       "expected": "Group is created with the selected label, and its creator has the ADMIN role",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/groups.test.ts (4 tests).",
+      "result": "Pass",
       "automated": "tests/integration/groups.test.ts"
     },
     {
@@ -1585,8 +1585,8 @@
       ],
       "data": "name=blank; type=COURSE; no session",
       "expected": "Invalid fields return validation errors; signed-out creation returns 401",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/groups.test.ts (4 tests).",
+      "result": "Pass",
       "automated": "tests/integration/groups.test.ts"
     },
     {
@@ -1602,8 +1602,8 @@
       ],
       "data": "Two groups, one with me in it",
       "expected": "Only my group is listed, with my role and its member count",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-access.test.ts (6 tests).",
+      "result": "Pass",
       "automated": "tests/integration/group-access.test.ts"
     },
     {
@@ -1620,8 +1620,8 @@
       ],
       "data": "name=empty; type=none",
       "expected": "The form says what is missing and nothing is saved",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/unit/group-form.test.tsx (4 tests).",
+      "result": "Pass",
       "automated": "tests/unit/group-form.test.tsx"
     },
     {
@@ -1636,8 +1636,8 @@
       ],
       "data": "Group with one admin and one member",
       "expected": "The group and its members are shown, admin first, with no email addresses",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-access.test.ts (6 tests).",
+      "result": "Pass",
       "automated": "tests/integration/group-access.test.ts"
     },
     {
@@ -1654,8 +1654,8 @@
       ],
       "data": "Group ID of a private group",
       "expected": "Non-member gets 404, the same answer as for a missing group; signed-out gets 401",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-access.test.ts (6 tests).",
+      "result": "Pass",
       "automated": "tests/integration/group-access.test.ts"
     },
     {
@@ -1670,8 +1670,8 @@
       ],
       "data": "q=Secret Study Circle",
       "expected": "No result is returned and the group name is not in the response",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-access.test.ts (6 tests).",
+      "result": "Pass",
       "automated": "tests/integration/group-access.test.ts"
     },
     {
@@ -1689,8 +1689,8 @@
       ],
       "data": "A link from the group page",
       "expected": "The member joins as MEMBER; joining twice adds no second row; the link is stored on the group",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-invites.test.ts (13 tests).",
+      "result": "Pass",
       "automated": "tests/integration/group-invites.test.ts"
     },
     {
@@ -1705,8 +1705,8 @@
       ],
       "data": "token=random text",
       "expected": "Refused with 404 and a clear message; nobody joins",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-invites.test.ts (13 tests).",
+      "result": "Pass",
       "automated": "tests/integration/group-invites.test.ts"
     },
     {
@@ -1723,8 +1723,8 @@
       ],
       "data": "Old link and new link",
       "expected": "The old link is refused; the new link works",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-invites.test.ts (13 tests).",
+      "result": "Pass",
       "automated": "tests/integration/group-invites.test.ts"
     },
     {
@@ -1740,8 +1740,8 @@
       ],
       "data": "Link that was turned off",
       "expected": "The link is refused and the group has no stored link",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-invites.test.ts (13 tests).",
+      "result": "Pass",
       "automated": "tests/integration/group-invites.test.ts"
     },
     {
@@ -1758,8 +1758,8 @@
       ],
       "data": "Valid link",
       "expected": "Signed out gets 401; unverified and suspended get 403; nobody joins",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-invites.test.ts (13 tests).",
+      "result": "Pass",
       "automated": "tests/integration/group-invites.test.ts"
     },
     {
@@ -1776,8 +1776,8 @@
       ],
       "data": "Group ID",
       "expected": "Plain member gets 403; non-member gets 404; no link is stored",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-invites.test.ts (13 tests).",
+      "result": "Pass",
       "automated": "tests/integration/group-invites.test.ts"
     },
     {
@@ -1793,8 +1793,8 @@
       ],
       "data": "q=Joiner",
       "expected": "The member is offered, then added as MEMBER; people already in the group are not offered",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-invites.test.ts (13 tests).",
+      "result": "Pass",
       "automated": "tests/integration/group-invites.test.ts"
     },
     {
@@ -1812,8 +1812,8 @@
       ],
       "data": "userId values",
       "expected": "Existing member gets 409; the others get 404; bad IDs get 400; nobody is added",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-invites.test.ts (13 tests).",
+      "result": "Pass",
       "automated": "tests/integration/group-invites.test.ts"
     },
     {
@@ -1830,8 +1830,8 @@
       ],
       "data": "Group with three people",
       "expected": "Removed member gets 404; the other member still sees the group",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-members.test.ts (6 tests).",
+      "result": "Pass",
       "automated": "tests/integration/group-members.test.ts"
     },
     {
@@ -1849,8 +1849,8 @@
       ],
       "data": "userId values",
       "expected": "Plain member gets 403; outsider gets 404; admin removing self gets 400; non-member gets 404; nobody is removed",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-members.test.ts (6 tests).",
+      "result": "Pass",
       "automated": "tests/integration/group-members.test.ts"
     },
     {
@@ -1867,8 +1867,8 @@
       ],
       "data": "Group ID",
       "expected": "Leaving succeeds; the group then answers 404; leaving again is refused",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-members.test.ts (6 tests).",
+      "result": "Pass",
       "automated": "tests/integration/group-members.test.ts"
     },
     {
@@ -1883,8 +1883,8 @@
       ],
       "data": "Group ID",
       "expected": "Refused with 409 and a message to hand over the role or delete the group; the admin stays",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-members.test.ts (6 tests).",
+      "result": "Pass",
       "automated": "tests/integration/group-members.test.ts"
     },
     {
@@ -1902,8 +1902,8 @@
       ],
       "data": "Group ID",
       "expected": "The group has a deleted time and no link; members get 404 and an empty list; the old link is refused",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-lifecycle.test.ts (5 tests).",
+      "result": "Pass",
       "automated": "tests/integration/group-lifecycle.test.ts"
     },
     {
@@ -1919,8 +1919,8 @@
       ],
       "data": "Group ID",
       "expected": "Plain member gets 403; outsider gets 404; the group stays",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-lifecycle.test.ts (5 tests).",
+      "result": "Pass",
       "automated": "tests/integration/group-lifecycle.test.ts"
     },
     {
@@ -1937,8 +1937,8 @@
       ],
       "data": "userId of the other member",
       "expected": "The other member is admin and the old admin is a member; there is exactly one admin; only the new admin can manage the group",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-lifecycle.test.ts (5 tests).",
+      "result": "Pass",
       "automated": "tests/integration/group-lifecycle.test.ts"
     },
     {
@@ -1956,8 +1956,8 @@
       ],
       "data": "userId values",
       "expected": "Self gets 400; outsider target gets 404; bad ID gets 400; plain member gets 403; outsider caller gets 404; the admin is unchanged",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-lifecycle.test.ts (5 tests).",
+      "result": "Pass",
       "automated": "tests/integration/group-lifecycle.test.ts"
     },
     {
@@ -1972,8 +1972,8 @@
       ],
       "data": "One real file of each type",
       "expected": "Each file is recognised as its own type",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/unit/file-check.test.ts (5 tests).",
+      "result": "Pass",
       "automated": "tests/unit/file-check.test.ts"
     },
     {
@@ -1988,8 +1988,8 @@
       ],
       "data": "MZ program; ZIP of text files; DOCX with vbaProject.bin",
       "expected": "None of them is accepted",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/unit/file-check.test.ts (5 tests).",
+      "result": "Pass",
       "automated": "tests/unit/file-check.test.ts"
     },
     {
@@ -2007,8 +2007,8 @@
       ],
       "data": "notes.pdf, slides.docx, diagram.PNG",
       "expected": "All three files are listed with name, uploader, date and size; the uploader can delete them",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-files.test.ts (13 tests).",
+      "result": "Pass",
       "automated": "tests/integration/group-files.test.ts"
     },
     {
@@ -2025,8 +2025,8 @@
       ],
       "data": "Names and sizes",
       "expected": "Each is refused with a clear message and nothing is saved",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-files.test.ts (13 tests).",
+      "result": "Pass",
       "automated": "tests/integration/group-files.test.ts"
     },
     {
@@ -2044,8 +2044,8 @@
       ],
       "data": "Real bytes that do not match the name",
       "expected": "Each is refused with 400, the stored file is removed and nothing is listed",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-files.test.ts (13 tests).",
+      "result": "Pass",
       "automated": "tests/integration/group-files.test.ts"
     },
     {
@@ -2061,8 +2061,8 @@
       ],
       "data": "File ID",
       "expected": "A signed link that works for 60 seconds is returned and saves the file under its own name",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-files.test.ts (13 tests).",
+      "result": "Pass",
       "automated": "tests/integration/group-files.test.ts"
     },
     {
@@ -2079,8 +2079,8 @@
       ],
       "data": "Group ID and file ID",
       "expected": "Outsiders and removed members get 404; signed-out gets 401; the file is untouched",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-files.test.ts (13 tests).",
+      "result": "Pass",
       "automated": "tests/integration/group-files.test.ts"
     },
     {
@@ -2097,8 +2097,8 @@
       ],
       "data": "File ID",
       "expected": "The file has a deleted time, is no longer listed, and cannot be downloaded",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-files.test.ts (13 tests).",
+      "result": "Pass",
       "automated": "tests/integration/group-files.test.ts"
     },
     {
@@ -2114,8 +2114,8 @@
       ],
       "data": "File ID",
       "expected": "The admin sees Delete for the file and the delete succeeds",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-files.test.ts (13 tests).",
+      "result": "Pass",
       "automated": "tests/integration/group-files.test.ts"
     },
     {
@@ -2131,8 +2131,8 @@
       ],
       "data": "File ID",
       "expected": "Delete is not offered; the request returns 403; the file stays",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-files.test.ts (13 tests).",
+      "result": "Pass",
       "automated": "tests/integration/group-files.test.ts"
     },
     {
@@ -2148,8 +2148,8 @@
       ],
       "data": "setup.exe; empty.pdf",
       "expected": "A clear message is shown and nothing is sent to the server",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/unit/files-panel.test.tsx (5 tests).",
+      "result": "Pass",
       "automated": "tests/unit/files-panel.test.tsx"
     },
     {
@@ -2166,8 +2166,8 @@
       ],
       "data": "Full invite link",
       "expected": "The member joins and the group opens",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/unit/group-admin-panels.test.tsx (11 tests).",
+      "result": "Pass",
       "automated": "tests/unit/group-admin-panels.test.tsx"
     },
     {
@@ -2183,8 +2183,8 @@
       ],
       "data": "hello; an old link",
       "expected": "The first shows 'Paste the whole invite link' and sends nothing; the second shows the server's refusal and nobody joins",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/unit/group-admin-panels.test.tsx (11 tests).",
+      "result": "Pass",
       "automated": "tests/unit/group-admin-panels.test.tsx"
     },
     {
@@ -2203,8 +2203,8 @@
       ],
       "data": "Group ID",
       "expected": "The admin sees the same link each time; Regenerate shows a new link; Revoke shows none; the member's answer has no invite and no secret",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/group-invites.test.ts (13 tests).",
+      "result": "Pass",
       "automated": "tests/integration/group-invites.test.ts"
     },
     {
@@ -2219,8 +2219,8 @@
       ],
       "data": "Five targets; reason 'This is harmful'",
       "expected": "Five open reports are saved with the reason, the member responsible and a copy of the item as it was",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/reports.test.ts (4 tests).",
+      "result": "Pass",
       "automated": "tests/integration/reports.test.ts"
     },
     {
@@ -2237,8 +2237,8 @@
       ],
       "data": "Bad values",
       "expected": "Bad input gets 400; your own content gets 400 or 404; the repeat gets 409; only one report exists",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/reports.test.ts (4 tests).",
+      "result": "Pass",
       "automated": "tests/integration/reports.test.ts"
     },
     {
@@ -2256,8 +2256,8 @@
       ],
       "data": "Item IDs",
       "expected": "Each gets 404 (signed out gets 401); no report is saved",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/reports.test.ts (4 tests).",
+      "result": "Pass",
       "automated": "tests/integration/reports.test.ts"
     },
     {
@@ -2273,8 +2273,8 @@
       ],
       "data": "Three reports, one handled",
       "expected": "Open reports are listed oldest first with target type, reporter, member, reason and the item text; Handled shows the other one; profiles cannot be hidden",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/admin-reports.test.ts (13 tests).",
+      "result": "Pass",
       "automated": "tests/integration/admin-reports.test.ts"
     },
     {
@@ -2291,8 +2291,8 @@
       ],
       "data": "Report ID",
       "expected": "Students get 403 and signed-out visitors get 401; the report and the audit log are untouched",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/admin-reports.test.ts (13 tests).",
+      "result": "Pass",
       "automated": "tests/integration/admin-reports.test.ts"
     },
     {
@@ -2308,8 +2308,8 @@
       ],
       "data": "Message report",
       "expected": "Chat and the conversation list show 'This message was removed by an administrator.'; the report is marked as acted on",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/admin-reports.test.ts (13 tests).",
+      "result": "Pass",
       "automated": "tests/integration/admin-reports.test.ts"
     },
     {
@@ -2325,8 +2325,8 @@
       ],
       "data": "Post report",
       "expected": "The post is no longer listed on the board or in the author's posts",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/admin-reports.test.ts (13 tests).",
+      "result": "Pass",
       "automated": "tests/integration/admin-reports.test.ts"
     },
     {
@@ -2343,8 +2343,8 @@
       ],
       "data": "File and group reports",
       "expected": "The file is no longer listed; the group answers 404 and is gone from My groups",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/admin-reports.test.ts (13 tests).",
+      "result": "Pass",
       "automated": "tests/integration/admin-reports.test.ts"
     },
     {
@@ -2363,8 +2363,8 @@
       ],
       "data": "Report IDs and actions",
       "expected": "Hide on a profile gets 400; unknown action 400; blank warning 400; unknown report 404; a dismissed report gets 409; the member stays active",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/admin-reports.test.ts (13 tests).",
+      "result": "Pass",
       "automated": "tests/integration/admin-reports.test.ts"
     },
     {
@@ -2382,8 +2382,8 @@
       ],
       "data": "Warning 'Please keep chats respectful.'",
       "expected": "The first sign-in goes to the warnings page; after confirming, the next sign-in goes to the dashboard",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/admin-reports.test.ts (13 tests).",
+      "result": "Pass",
       "automated": "tests/integration/admin-reports.test.ts"
     },
     {
@@ -2400,8 +2400,8 @@
       ],
       "data": "Profile report",
       "expected": "The member's requests get 403 suspended and sign-in is refused with 403 suspended",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/admin-reports.test.ts (13 tests).",
+      "result": "Pass",
       "automated": "tests/integration/admin-reports.test.ts"
     },
     {
@@ -2418,8 +2418,8 @@
       ],
       "data": "Three reports",
       "expected": "Another admin gets 403; yourself gets 400; the group report gets 400; no warning and no audit record are created",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/admin-reports.test.ts (13 tests).",
+      "result": "Pass",
       "automated": "tests/integration/admin-reports.test.ts"
     },
     {
@@ -2435,8 +2435,8 @@
       ],
       "data": "Three actions",
       "expected": "The log lists three entries, newest first, with the admin's name, the action, the time, the report and the item details",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/admin-reports.test.ts (13 tests).",
+      "result": "Pass",
       "automated": "tests/integration/admin-reports.test.ts"
     },
     {
@@ -2452,8 +2452,8 @@
       ],
       "data": "Profile report",
       "expected": "Both are refused; the report stays open; there is no warning and no audit entry",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/admin-reports.test.ts (13 tests).",
+      "result": "Pass",
       "automated": "tests/integration/admin-reports.test.ts"
     },
     {
@@ -2468,8 +2468,8 @@
       ],
       "data": "app/api/v1/admin/audit-log/route.ts",
       "expected": "Only GET exists",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/admin-reports.test.ts (13 tests).",
+      "result": "Pass",
       "automated": "tests/integration/admin-reports.test.ts"
     },
     {
@@ -2484,8 +2484,8 @@
       ],
       "data": "role=ADMIN in the body",
       "expected": "The member's role stays STUDENT",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/admin-reports.test.ts (13 tests).",
+      "result": "Pass",
       "automated": "tests/integration/admin-reports.test.ts"
     },
     {
@@ -2500,8 +2500,8 @@
       ],
       "data": "Admin member",
       "expected": "The queue opens (200)",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/integration/admin-reports.test.ts (13 tests).",
+      "result": "Pass",
       "automated": "tests/integration/admin-reports.test.ts"
     },
     {
@@ -2518,8 +2518,8 @@
       ],
       "data": "Reason text",
       "expected": "The empty reason shows 'Give a reason' and nothing is sent; with a reason the report is sent and a confirmation is shown",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/unit/report-ui.test.tsx (9 tests).",
+      "result": "Pass",
       "automated": "tests/unit/report-ui.test.tsx"
     },
     {
@@ -2536,8 +2536,8 @@
       ],
       "data": "Warning text",
       "expected": "An empty warning is refused on screen; each action is sent only after confirming; suspend is disabled for admins and already-suspended members",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/unit/report-ui.test.tsx (9 tests).",
+      "result": "Pass",
       "automated": "tests/unit/report-ui.test.tsx"
     },
     {
@@ -2553,8 +2553,8 @@
       ],
       "data": "Warning text",
       "expected": "The warning text is shown; after confirming the member goes to the dashboard",
-      "actual": "",
-      "result": "",
+      "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/unit/report-ui.test.tsx (9 tests).",
+      "result": "Pass",
       "automated": "tests/unit/report-ui.test.tsx"
     }
   ]
