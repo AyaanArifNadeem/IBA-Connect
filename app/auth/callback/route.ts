@@ -5,6 +5,7 @@ import { isAllowedMicrosoftUser, microsoftDisplayName } from "@/lib/auth/microso
 import { db } from "@/lib/db";
 import { reactivateIfDeactivated } from "@/lib/services/account";
 import { ensureMember, landingPathFor } from "@/lib/services/members";
+import { hasUnseenWarnings } from "@/lib/services/reports";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { safeNextPath } from "@/lib/validation/auth";
 
@@ -49,6 +50,6 @@ export async function GET(request: NextRequest) {
   // Signing in again reactivates a deactivated account (FR1.8)
   const member = await reactivateIfDeactivated(found);
 
-  const destination = member.profileCompletedAt ? next : landingPathFor(member);
+  const destination = (await hasUnseenWarnings(member.id)) ? "/warnings" : member.profileCompletedAt ? next : landingPathFor(member);
   return NextResponse.redirect(new URL(destination, url.origin));
 }
