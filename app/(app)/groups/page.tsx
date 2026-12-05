@@ -31,7 +31,8 @@ export default async function GroupsPage() {
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {groups.map((g) => (
             <li key={g.id}>
-              <Card className="h-full transition-shadow focus-within:ring-2 focus-within:ring-ring hover:shadow-md">
+              {/* relative: the link below stretches over this card only (after:inset-0) */}
+              <Card className="relative h-full transition-shadow focus-within:ring-2 focus-within:ring-ring hover:shadow-md">
                 <CardHeader>
                   <CardTitle className="flex items-start justify-between gap-2 text-base">
                     <Link href={`/groups/${g.id}`} className="font-semibold after:absolute after:inset-0 focus-visible:outline-none">
