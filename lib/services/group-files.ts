@@ -79,6 +79,7 @@ function toView(row: FileRow, uploaderName: string | null, viewerId: string, isA
     createdAt: row.createdAt.toISOString(),
     uploadedBy: uploaderName,
     canDelete: isAdmin || row.uploaderId === viewerId,
+    mine: row.uploaderId === viewerId,
   };
 }
 
