@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AddMemberPanel } from "@/components/groups/add-member-panel";
 import { InvitePanel } from "@/components/groups/invite-panel";
 import { JoinButton } from "@/components/groups/join-button";
+import { JoinByLink } from "@/components/groups/join-by-link";
+import { inviteTokenFromInput } from "@/lib/groups";
 
 const push = vi.fn();
 const refresh = vi.fn();
@@ -25,18 +27,19 @@ describe("InvitePanel (US5.2, FR5.4)", () => {
     fetchMock.mockResolvedValue(json(201, { data: { url: "http://localhost:3000/groups/join/abc", expiresAt: "2026-12-30T00:00:00Z" } }));
     render(<InvitePanel groupId="g1" initial={{ active: false, expiresAt: null }} />);
     expect(screen.getByText(/no working link/)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Turn off link" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Revoke" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Make an invite link" }));
     expect(await screen.findByLabelText("Invite link")).toHaveValue("http://localhost:3000/groups/join/abc");
+    expect(screen.getByRole("button", { name: "Copy" })).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith("/api/v1/groups/g1/invite", expect.objectContaining({ method: "POST" }));
-    expect(screen.getByRole("button", { name: "Make a new link" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Regenerate" })).toBeInTheDocument();
   });
 
   it("turns the link off", async () => {
     const user = userEvent.setup();
     fetchMock.mockResolvedValue(json(204));
     render(<InvitePanel groupId="g1" initial={{ active: true, expiresAt: "2026-12-30T00:00:00Z" }} />);
-    await user.click(screen.getByRole("button", { name: "Turn off link" }));
+    await user.click(screen.getByRole("button", { name: "Revoke" }));
     await waitFor(() => expect(screen.getByText(/no working link/)).toBeInTheDocument());
     expect(fetchMock).toHaveBeenCalledWith("/api/v1/groups/g1/invite", expect.objectContaining({ method: "DELETE" }));
   });
@@ -68,6 +71,14 @@ describe("AddMemberPanel (US5.2)", () => {
 });
 
 describe("JoinButton (US5.3)", () => {
+  it("goes back to My groups on No thanks, without joining", async () => {
+    const user = userEvent.setup();
+    render(<JoinButton token="secret-token" />);
+    await user.click(screen.getByRole("button", { name: "No thanks" }));
+    expect(push).toHaveBeenCalledWith("/groups");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("joins and opens the group", async () => {
     const user = userEvent.setup();
     fetchMock.mockResolvedValue(json(200, { data: { groupId: "g9", joined: true } }));
@@ -84,5 +95,45 @@ describe("JoinButton (US5.3)", () => {
     await user.click(screen.getByRole("button", { name: "Join group" }));
     expect(await screen.findByText("This invite link is not valid.")).toBeInTheDocument();
     expect(push).not.toHaveBeenCalled();
+  });
+});
+
+describe("JoinByLink (US5.3, P13)", () => {
+  const link = "http://localhost:3000/groups/join/AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-abcde";
+  it("joins with a pasted link", async () => {
+    const user = userEvent.setup();
+    fetchMock.mockResolvedValue(json(200, { data: { groupId: "g7", joined: true } }));
+    render(<JoinByLink />);
+    await user.type(screen.getByLabelText("Paste an invite link"), link);
+    await user.click(screen.getByRole("button", { name: "Join" }));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/groups/g7"));
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ token: "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-abcde" });
+  });
+
+  it("asks for a real link and shows the server's refusal", async () => {
+    const user = userEvent.setup();
+    render(<JoinByLink />);
+    await user.type(screen.getByLabelText("Paste an invite link"), "hello");
+    await user.click(screen.getByRole("button", { name: "Join" }));
+    expect(screen.getByText("Paste the whole invite link you were sent.")).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    fetchMock.mockResolvedValue(json(404, { error: { code: "not_found", message: "This invite link is not valid." } }));
+    await user.clear(screen.getByLabelText("Paste an invite link"));
+    await user.type(screen.getByLabelText("Paste an invite link"), link);
+    await user.click(screen.getByRole("button", { name: "Join" }));
+    expect(await screen.findByText("This invite link is not valid.")).toBeInTheDocument();
+    expect(push).not.toHaveBeenCalled();
+  });
+});
+
+describe("inviteTokenFromInput", () => {
+  it("takes the secret from a link or from the secret alone, and nothing else", () => {
+    const token = "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-abcde";
+    expect(inviteTokenFromInput(`https://app.example/groups/join/${token}`)).toBe(token);
+    expect(inviteTokenFromInput(`  https://app.example/groups/join/${token}?x=1 `)).toBe(token);
+    expect(inviteTokenFromInput(token)).toBe(token);
+    expect(inviteTokenFromInput("hello")).toBeNull();
+    expect(inviteTokenFromInput("https://app.example/groups/join/short")).toBeNull();
   });
 });

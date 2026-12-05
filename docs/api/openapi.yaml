@@ -746,6 +746,80 @@ paths:
         "404": { $ref: "#/components/responses/Error" }
         "409": { $ref: "#/components/responses/Error" }
 
+  /groups/{id}/files:
+    get:
+      tags: [Groups]
+      summary: The group's files; members only (FR6.2, US6.3)
+      description: Lists files that have been checked and not deleted, newest first. Anyone who is not in the group gets 404. canDelete is true for the uploader and for the group admin.
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200":
+          description: Files
+          content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string }, mimeType: { type: string }, sizeBytes: { type: integer }, createdAt: { type: string, format: date-time }, uploadedBy: { type: [string, "null"] }, canDelete: { type: boolean } } } } } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+    post:
+      tags: [Groups]
+      summary: Start an upload (FR6.1, US6.1, US6.2)
+      description: Step 1 of 3. Checks the name (PDF, DOCX, PPTX, PNG, JPG, WebP or GIF) and the size (1 byte to 25 MB), and returns a one-time token. The browser then sends the file straight to the private "group-files" bucket (files are too big to pass through the server), and calls the complete route. The file is not listed until then. Limited to 30 starts per member per hour.
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [name, size], properties: { name: { type: string, maxLength: 300 }, size: { type: integer, minimum: 1, maximum: 26214400 } } }
+      responses:
+        "201":
+          description: Upload prepared
+          content: { application/json: { schema: { type: object, properties: { data: { type: object, properties: { id: { type: string, format: uuid }, bucket: { type: string }, path: { type: string }, token: { type: string }, contentType: { type: string } } } } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+
+  /groups/{id}/files/{fileId}/complete:
+    post:
+      tags: [Groups]
+      summary: Check an uploaded file (FR6.1, US6.2)
+      description: Step 3 of 3, by the person who started the upload. Reads the uploaded bytes and decides the real type from the content, not the name. A renamed program, a plain archive, a document with macros, a file that does not match its name, an empty file or one over 25 MB is refused with 400 and removed from storage. Otherwise the file is listed.
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { name: fileId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: The file is listed }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /groups/{id}/files/{fileId}/download:
+    get:
+      tags: [Groups]
+      summary: Get a download link (FR6.2, US6.3)
+      description: Members only. Returns a signed link that works for 60 seconds and saves the file under its own name. Deleted files and files of other groups give 404.
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { name: fileId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: The link
+          content: { application/json: { schema: { type: object, properties: { data: { type: object, properties: { url: { type: string }, expiresInSeconds: { type: integer } } } } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /groups/{id}/files/{fileId}:
+    delete:
+      tags: [Groups]
+      summary: Delete a file (soft delete, FR6.3, US6.4)
+      description: The uploader or the group admin only (others get 403). The row is kept with a deletedAt time and the file is no longer listed or downloadable.
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { name: fileId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "204": { description: Deleted }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+
   /posts:
     get:
       tags: [Need Board]

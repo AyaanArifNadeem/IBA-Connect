@@ -1959,6 +1959,233 @@
       "actual": "",
       "result": "",
       "automated": "tests/integration/group-lifecycle.test.ts"
+    },
+    {
+      "id": "TC-120",
+      "req": "FR6.1",
+      "feature": "Group resource sharing",
+      "scenario": "PDF, DOCX, PPTX and image files are recognised by their content (US6.1)",
+      "type": "Positive",
+      "pre": "None",
+      "steps": [
+        "Check files that have the real PDF, DOCX, PPTX, PNG, JPG, WebP and GIF content"
+      ],
+      "data": "One real file of each type",
+      "expected": "Each file is recognised as its own type",
+      "actual": "",
+      "result": "",
+      "automated": "tests/unit/file-check.test.ts"
+    },
+    {
+      "id": "TC-121",
+      "req": "FR6.1",
+      "feature": "Group resource sharing",
+      "scenario": "Programs, plain archives, macro documents and unknown files are refused by content (US6.2)",
+      "type": "Negative",
+      "pre": "None",
+      "steps": [
+        "Check a program, a plain archive, a Word file with macros, an Excel file, an SVG and an empty file"
+      ],
+      "data": "MZ program; ZIP of text files; DOCX with vbaProject.bin",
+      "expected": "None of them is accepted",
+      "actual": "",
+      "result": "",
+      "automated": "tests/unit/file-check.test.ts"
+    },
+    {
+      "id": "TC-122",
+      "req": "FR6.1",
+      "feature": "Group resource sharing",
+      "scenario": "A member uploads a PDF, a DOCX and an image, and they are listed with uploader and date (US6.1)",
+      "type": "Positive",
+      "pre": "Signed in as a member of the group",
+      "steps": [
+        "Start the upload",
+        "Send the file to storage",
+        "Check the file",
+        "Open the file list"
+      ],
+      "data": "notes.pdf, slides.docx, diagram.PNG",
+      "expected": "All three files are listed with name, uploader, date and size; the uploader can delete them",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-files.test.ts"
+    },
+    {
+      "id": "TC-123",
+      "req": "FR6.1",
+      "feature": "Group resource sharing",
+      "scenario": "A file with a wrong type, an empty file and a file over 25 MB are refused before upload (US6.2)",
+      "type": "Negative",
+      "pre": "Signed in as a member of the group",
+      "steps": [
+        "Start an upload for setup.exe, archive.zip, script.js and a name with no extension",
+        "Start an upload of 25 MB plus 1 byte",
+        "Start an upload of 0 bytes"
+      ],
+      "data": "Names and sizes",
+      "expected": "Each is refused with a clear message and nothing is saved",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-files.test.ts"
+    },
+    {
+      "id": "TC-124",
+      "req": "FR6.1",
+      "feature": "Group resource sharing",
+      "scenario": "A renamed program, archive or macro document is refused and removed after upload (US6.2)",
+      "type": "Negative",
+      "pre": "Signed in as a member of the group",
+      "steps": [
+        "Upload a program named homework.pdf",
+        "Upload a plain ZIP named report.docx",
+        "Upload a PDF named wrong.docx",
+        "Upload a DOCX that has macros"
+      ],
+      "data": "Real bytes that do not match the name",
+      "expected": "Each is refused with 400, the stored file is removed and nothing is listed",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-files.test.ts"
+    },
+    {
+      "id": "TC-125",
+      "req": "FR6.2",
+      "feature": "Group resource sharing",
+      "scenario": "A member downloads a file through a short-lived signed link (US6.3)",
+      "type": "Positive",
+      "pre": "Signed in as a member of the group; a file was uploaded by someone else",
+      "steps": [
+        "Request the download link",
+        "Open the link"
+      ],
+      "data": "File ID",
+      "expected": "A signed link that works for 60 seconds is returned and saves the file under its own name",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-files.test.ts"
+    },
+    {
+      "id": "TC-126",
+      "req": "FR6.2",
+      "feature": "Group resource sharing",
+      "scenario": "A non-member, a removed member and a signed-out visitor cannot list, download, upload or delete (US6.3, US5.4)",
+      "type": "Negative",
+      "pre": "A group with a file",
+      "steps": [
+        "As an outsider, list, download, start an upload, complete an upload and delete",
+        "Do the same signed out",
+        "Remove the member and try again as them"
+      ],
+      "data": "Group ID and file ID",
+      "expected": "Outsiders and removed members get 404; signed-out gets 401; the file is untouched",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-files.test.ts"
+    },
+    {
+      "id": "TC-127",
+      "req": "FR6.3",
+      "feature": "Group resource sharing",
+      "scenario": "The uploader deletes their own file (US6.4)",
+      "type": "Positive",
+      "pre": "Signed in as the uploader",
+      "steps": [
+        "Delete the file",
+        "Open the file list",
+        "Request a download link"
+      ],
+      "data": "File ID",
+      "expected": "The file has a deleted time, is no longer listed, and cannot be downloaded",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-files.test.ts"
+    },
+    {
+      "id": "TC-128",
+      "req": "FR6.3",
+      "feature": "Group resource sharing",
+      "scenario": "The group admin deletes another member's file (US6.4)",
+      "type": "Positive",
+      "pre": "Signed in as group admin; a member uploaded a file",
+      "steps": [
+        "Open the file list",
+        "Delete the file"
+      ],
+      "data": "File ID",
+      "expected": "The admin sees Delete for the file and the delete succeeds",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-files.test.ts"
+    },
+    {
+      "id": "TC-129",
+      "req": "FR6.3",
+      "feature": "Group resource sharing",
+      "scenario": "Another member cannot delete a file they did not upload (US6.4)",
+      "type": "Negative",
+      "pre": "Signed in as a member who is not the uploader or the admin",
+      "steps": [
+        "Open the file list",
+        "Try to delete the file"
+      ],
+      "data": "File ID",
+      "expected": "Delete is not offered; the request returns 403; the file stays",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-files.test.ts"
+    },
+    {
+      "id": "TC-130",
+      "req": "FR6.1",
+      "feature": "Group resource sharing",
+      "scenario": "The Files tab stops an unsupported or empty file before any request (US6.2)",
+      "type": "Negative",
+      "pre": "Signed in as a member; the Files tab is open",
+      "steps": [
+        "Choose setup.exe",
+        "Choose an empty PDF"
+      ],
+      "data": "setup.exe; empty.pdf",
+      "expected": "A clear message is shown and nothing is sent to the server",
+      "actual": "",
+      "result": "",
+      "automated": "tests/unit/files-panel.test.tsx"
+    },
+    {
+      "id": "TC-131",
+      "req": "FR5.2",
+      "feature": "Study and project groups",
+      "scenario": "A member joins a group by pasting an invite link on My groups (US5.3)",
+      "type": "Positive",
+      "pre": "Signed in; a valid invite link",
+      "steps": [
+        "Open My groups",
+        "Paste the link",
+        "Select Join"
+      ],
+      "data": "Full invite link",
+      "expected": "The member joins and the group opens",
+      "actual": "",
+      "result": "",
+      "automated": "tests/unit/group-admin-panels.test.tsx"
+    },
+    {
+      "id": "TC-132",
+      "req": "FR5.2",
+      "feature": "Study and project groups",
+      "scenario": "Pasting text that is not an invite link, or a link that no longer works, is refused (US5.3)",
+      "type": "Negative",
+      "pre": "Signed in; My groups is open",
+      "steps": [
+        "Paste the word hello and select Join",
+        "Paste a replaced link and select Join"
+      ],
+      "data": "hello; an old link",
+      "expected": "The first shows 'Paste the whole invite link' and sends nothing; the second shows the server's refusal and nobody joins",
+      "actual": "",
+      "result": "",
+      "automated": "tests/unit/group-admin-panels.test.tsx"
     }
   ]
 }
