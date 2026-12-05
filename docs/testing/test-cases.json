@@ -1815,6 +1815,77 @@
       "actual": "",
       "result": "",
       "automated": "tests/integration/group-invites.test.ts"
+    },
+    {
+      "id": "TC-112",
+      "req": "FR5.4",
+      "feature": "Study and project groups",
+      "scenario": "The admin removes a member, who then loses access",
+      "type": "Positive",
+      "pre": "Signed in as group admin; the group has two other members",
+      "steps": [
+        "Remove one member",
+        "Open the group as the removed member",
+        "Open the group as the other member"
+      ],
+      "data": "Group with three people",
+      "expected": "Removed member gets 404; the other member still sees the group",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-members.test.ts"
+    },
+    {
+      "id": "TC-113",
+      "req": "FR5.4",
+      "feature": "Study and project groups",
+      "scenario": "Only the admin can remove, and not themselves or someone outside the group",
+      "type": "Negative",
+      "pre": "Signed in as a plain member, an outsider, then the admin",
+      "steps": [
+        "Remove a member as a plain member",
+        "Remove a member as an outsider",
+        "As admin, remove yourself",
+        "As admin, remove a person who is not in the group"
+      ],
+      "data": "userId values",
+      "expected": "Plain member gets 403; outsider gets 404; admin removing self gets 400; non-member gets 404; nobody is removed",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-members.test.ts"
+    },
+    {
+      "id": "TC-114",
+      "req": "FR5.4",
+      "feature": "Study and project groups",
+      "scenario": "A member leaves a group and loses access",
+      "type": "Positive",
+      "pre": "Signed in as a plain member",
+      "steps": [
+        "Leave the group",
+        "Open the group",
+        "Leave again"
+      ],
+      "data": "Group ID",
+      "expected": "Leaving succeeds; the group then answers 404; leaving again is refused",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-members.test.ts"
+    },
+    {
+      "id": "TC-115",
+      "req": "FR5.5",
+      "feature": "Study and project groups",
+      "scenario": "The admin cannot leave, so the group always has an admin",
+      "type": "Negative",
+      "pre": "Signed in as the only admin of a group with other members",
+      "steps": [
+        "Select Leave group"
+      ],
+      "data": "Group ID",
+      "expected": "Refused with 409 and a message to hand over the role or delete the group; the admin stays",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-members.test.ts"
     }
   ]
 }
