@@ -11,6 +11,7 @@ const ACTION_TEXT: Record<string, string> = {
   "report.warn": "Warned a member",
   "report.suspend": "Suspended a member",
   "report.dismiss": "Dismissed a report",
+  "member.reinstate": "Reinstated a suspended member",
 };
 
 /** Short, readable text for what an action touched. */

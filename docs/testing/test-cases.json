@@ -2556,6 +2556,78 @@
       "actual": "Automated run, 5 Dec 2026, commit 89e3286, local PostgreSQL 18: all tests passed in tests/unit/report-ui.test.tsx (9 tests).",
       "result": "Pass",
       "automated": "tests/unit/report-ui.test.tsx"
+    },
+    {
+      "id": "TC-154",
+      "req": "FR8.2",
+      "feature": "Reporting and admin",
+      "scenario": "The admin reinstates a suspended member, who can use the app again, and the action is audited (US8.2)",
+      "type": "Positive",
+      "pre": "Signed in as admin; a member is suspended",
+      "steps": [
+        "Open Suspended members",
+        "Select Reinstate and confirm",
+        "Use the app as the member",
+        "Open the audit log"
+      ],
+      "data": "Suspended member",
+      "expected": "The member is listed, then removed from the list; their requests work again; the audit log has a 'member.reinstate' entry with the admin and the member",
+      "actual": "Automated run, 5 Dec 2026, branch feature/US8-reinstate (on develop 998bd51), local PostgreSQL 18: all tests passed in tests/integration/admin-reinstate.test.ts (3 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/admin-reinstate.test.ts"
+    },
+    {
+      "id": "TC-155",
+      "req": "FR8.2",
+      "feature": "Reporting and admin",
+      "scenario": "Reinstating a member who is not suspended, an unknown or deleted member, or a bad ID is refused (US8.2)",
+      "type": "Negative",
+      "pre": "Signed in as admin",
+      "steps": [
+        "Reinstate an active member",
+        "Reinstate an unknown ID, a bad ID and a deleted member",
+        "Reinstate the same member twice"
+      ],
+      "data": "Member IDs",
+      "expected": "An active member gets 409; unknown, bad or deleted gets 404; the second reinstate gets 409; only one audit entry exists",
+      "actual": "Automated run, 5 Dec 2026, branch feature/US8-reinstate (on develop 998bd51), local PostgreSQL 18: all tests passed in tests/integration/admin-reinstate.test.ts (3 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/admin-reinstate.test.ts"
+    },
+    {
+      "id": "TC-156",
+      "req": "FR8.2",
+      "feature": "Reporting and admin",
+      "scenario": "Only an admin can reinstate or list suspended members (US8.2)",
+      "type": "Negative",
+      "pre": "Signed in as a student, as the suspended member, and signed out",
+      "steps": [
+        "Reinstate the suspended member",
+        "List suspended members"
+      ],
+      "data": "Member ID",
+      "expected": "Students and the suspended member get 403; signed out gets 401; the member stays suspended and nothing is recorded",
+      "actual": "Automated run, 5 Dec 2026, branch feature/US8-reinstate (on develop 998bd51), local PostgreSQL 18: all tests passed in tests/integration/admin-reinstate.test.ts (3 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/admin-reinstate.test.ts"
+    },
+    {
+      "id": "TC-157",
+      "req": "FR8.2",
+      "feature": "Reporting and admin",
+      "scenario": "The Suspended members page asks before it reinstates (US8.2)",
+      "type": "Positive",
+      "pre": "Signed in as admin; one member is suspended",
+      "steps": [
+        "Select Reinstate",
+        "Select Cancel",
+        "Select Reinstate and confirm"
+      ],
+      "data": "Suspended member",
+      "expected": "Nothing is sent until the admin confirms; Cancel sends nothing; confirming sends the request and refreshes the list",
+      "actual": "Automated run, 5 Dec 2026, branch feature/US8-reinstate (on develop 998bd51), local PostgreSQL 18: all tests passed in tests/unit/suspended-panel.test.tsx (3 tests).",
+      "result": "Pass",
+      "automated": "tests/unit/suspended-panel.test.tsx"
     }
   ]
 }
