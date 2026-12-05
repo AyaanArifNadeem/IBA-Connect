@@ -25,7 +25,7 @@ describe("InvitePanel (US5.2, FR5.4)", () => {
   it("makes a link and shows it once", async () => {
     const user = userEvent.setup();
     fetchMock.mockResolvedValue(json(201, { data: { url: "http://localhost:3000/groups/join/abc", expiresAt: "2026-12-30T00:00:00Z" } }));
-    render(<InvitePanel groupId="g1" initial={{ active: false, expiresAt: null }} />);
+    render(<InvitePanel groupId="g1" initial={{ active: false, url: null, expiresAt: null }} />);
     expect(screen.getByText(/no working link/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Revoke" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Make an invite link" }));
@@ -35,10 +35,19 @@ describe("InvitePanel (US5.2, FR5.4)", () => {
     expect(screen.getByRole("button", { name: "Regenerate" })).toBeInTheDocument();
   });
 
+  it("shows the working link again when the page is opened, and copies it", async () => {
+    const user = userEvent.setup();
+    const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+    render(<InvitePanel groupId="g1" initial={{ active: true, url: "http://localhost:3000/groups/join/abc", expiresAt: "2026-12-30T00:00:00Z" }} />);
+    expect(screen.getByLabelText("Invite link")).toHaveValue("http://localhost:3000/groups/join/abc");
+    await user.click(screen.getByRole("button", { name: "Copy" }));
+    expect(writeText).toHaveBeenCalledWith("http://localhost:3000/groups/join/abc");
+  });
+
   it("turns the link off", async () => {
     const user = userEvent.setup();
     fetchMock.mockResolvedValue(json(204));
-    render(<InvitePanel groupId="g1" initial={{ active: true, expiresAt: "2026-12-30T00:00:00Z" }} />);
+    render(<InvitePanel groupId="g1" initial={{ active: true, url: "http://localhost:3000/groups/join/abc", expiresAt: "2026-12-30T00:00:00Z" }} />);
     await user.click(screen.getByRole("button", { name: "Revoke" }));
     await waitFor(() => expect(screen.getByText(/no working link/)).toBeInTheDocument());
     expect(fetchMock).toHaveBeenCalledWith("/api/v1/groups/g1/invite", expect.objectContaining({ method: "DELETE" }));

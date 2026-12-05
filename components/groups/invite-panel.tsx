@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requestJson } from "@/lib/client/api";
 
-type Props = { groupId: string; initial: { active: boolean; expiresAt: string | null } };
+type Invite = { active: boolean; url: string | null; expiresAt: string | null };
+type Props = { groupId: string; initial: Invite };
 
 const dateText = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
@@ -16,7 +17,6 @@ const dateText = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { da
 export function InvitePanel({ groupId, initial }: Props) {
   const router = useRouter();
   const [invite, setInvite] = useState(initial);
-  const [url, setUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function make() {
@@ -24,8 +24,7 @@ export function InvitePanel({ groupId, initial }: Props) {
     const result = await requestJson<{ url: string; expiresAt: string }>("POST", `/api/v1/groups/${groupId}/invite`);
     setBusy(false);
     if (!result.ok) return void toast.error(result.error.message);
-    setUrl(result.data.url);
-    setInvite({ active: true, expiresAt: result.data.expiresAt });
+    setInvite({ active: true, url: result.data.url, expiresAt: result.data.expiresAt });
     toast.success(invite.active ? "New link made. The old link no longer works." : "Invite link made");
   }
 
@@ -34,16 +33,15 @@ export function InvitePanel({ groupId, initial }: Props) {
     const result = await requestJson("DELETE", `/api/v1/groups/${groupId}/invite`);
     setBusy(false);
     if (!result.ok) return void toast.error(result.error.message);
-    setUrl(null);
-    setInvite({ active: false, expiresAt: null });
+    setInvite({ active: false, url: null, expiresAt: null });
     toast.success("Invite link revoked");
     router.refresh();
   }
 
   async function copy() {
-    if (!url) return;
+    if (!invite.url) return;
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(invite.url);
       toast.success("Link copied");
     } catch {
       toast.error("Could not copy. Select the link and copy it.");
@@ -58,15 +56,15 @@ export function InvitePanel({ groupId, initial }: Props) {
       <CardContent className="space-y-3 text-sm">
         <p className="text-muted-foreground">
           {invite.active && invite.expiresAt
-            ? `A link is on. It works until ${dateText(invite.expiresAt)}. For safety, the link is shown only when you make it.`
+            ? `A link is on. It works until ${dateText(invite.expiresAt)}.`
             : "There is no working link. Make one and share it with the people you want in the group."}
         </p>
-        {url ? (
+        {invite.url ? (
           <div className="flex items-center gap-2">
             <input
               readOnly
               aria-label="Invite link"
-              value={url}
+              value={invite.url}
               onFocus={(e) => e.currentTarget.select()}
               className="min-w-0 flex-1 rounded-md border bg-muted px-3 py-2 text-xs"
             />
