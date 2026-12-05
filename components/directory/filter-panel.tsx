@@ -4,13 +4,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { ALUMNI_FIELDS, DEPARTMENTS, PROGRAMMES, maxBatch } from "@/lib/constants/academics";
+import { Gender } from "@/lib/generated/prisma/enums";
 import type { DirectoryQuery } from "@/lib/services/directory";
 
 type Option = { value: string; label: string };
 
 /**
  * Directory filters in the client's priority order (FR2.3, wireframe P06): course, skill,
- * available to advise, batch, department / programme, then alumni field and company.
+ * available to advise, batch, department / programme, gender, then alumni field and company.
  * A plain GET form, so filters live in the URL and work without JavaScript.
  */
 export function FilterPanel({ query, courses, skills }: { query: DirectoryQuery; courses: Option[]; skills: string[] }) {
@@ -73,6 +74,16 @@ export function FilterPanel({ query, courses, skills }: { query: DirectoryQuery;
           {PROGRAMMES.map((p) => (
             <option key={p}>{p}</option>
           ))}
+        </NativeSelect>
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor="f-gender">6 · Gender</Label>
+        <NativeSelect id="f-gender" name="gender" defaultValue={query.gender ?? ""}>
+          <option value="">Any gender</option>
+          <option value={Gender.MALE}>Male</option>
+          <option value={Gender.FEMALE}>Female</option>
+          <option value={Gender.NA}>N/A</option>
         </NativeSelect>
       </div>
 

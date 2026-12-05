@@ -183,14 +183,15 @@ export type PostState = "open" | "closed" | "expired";
 
 /** A post is open until it is closed or its 14 days run out (FR4.4). */
 export function postState(p: { status: PostStatus; expiresAt: Date }, now = new Date()): PostState {
-  if (p.status === PostStatus.CLOSED) return "closed";
+  // A post hidden by an administrator can no longer be edited or closed (FR8.2)
+  if (p.status === PostStatus.CLOSED || p.status === PostStatus.HIDDEN) return "closed";
   return p.expiresAt <= now ? "expired" : "open";
 }
 
 /** The author's posts, newest first, with their state (wireframe P12, left column). */
 export async function listMyPosts(authorId: string, now = new Date()) {
   const rows = await db.post.findMany({
-    where: { authorId },
+    where: { authorId, status: { not: PostStatus.HIDDEN } },
     orderBy: { createdAt: "desc" },
     include: { _count: { select: { responses: true } } },
     take: 100,
@@ -213,7 +214,7 @@ export type MyPostSummary = Awaited<ReturnType<typeof listMyPosts>>[number];
  */
 export async function getMyPost(authorId: string, postId: string, now = new Date()) {
   const p = await db.post.findFirst({
-    where: { id: postId, authorId },
+    where: { id: postId, authorId, status: { not: PostStatus.HIDDEN } },
     include: {
       course: { select: { code: true } },
       responses: {

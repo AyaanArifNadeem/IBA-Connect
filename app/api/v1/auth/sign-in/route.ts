@@ -5,6 +5,7 @@ import { UserStatus, VerificationMethod } from "@/lib/generated/prisma/enums";
 import { AUTH_LIMITS, enforceRateLimit } from "@/lib/rate-limit";
 import { reactivateIfDeactivated } from "@/lib/services/account";
 import { ensureMember, landingPathFor } from "@/lib/services/members";
+import { hasUnseenWarnings } from "@/lib/services/reports";
 import { createClient } from "@/lib/supabase/server";
 import { signInSchema } from "@/lib/validation/auth";
 
@@ -45,5 +46,6 @@ export const POST = route(async (request) => {
   // Signing in again reactivates a deactivated account (FR1.8)
   const member = await reactivateIfDeactivated(found);
 
-  return ok({ next: landingPathFor(member) });
+  // A member with a warning from an administrator sees it first (FR8.3)
+  return ok({ next: (await hasUnseenWarnings(member.id)) ? "/warnings" : landingPathFor(member) });
 });

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { ALUMNI_FIELDS, DEPARTMENTS, PROGRAMMES } from "@/lib/constants/academics";
 import { db } from "@/lib/db";
 import type { Prisma } from "@/lib/generated/prisma/client";
-import { Role, UserStatus } from "@/lib/generated/prisma/enums";
+import { Gender, Role, UserStatus } from "@/lib/generated/prisma/enums";
 import { avatarUrls } from "@/lib/storage/avatars";
 
 export const PAGE_SIZE = 18;
@@ -24,6 +24,7 @@ export const directoryQuerySchema = z.object({
   batch: z.coerce.number({ error: "Batch must be a year" }).int().min(1960).max(2100).optional(),
   department: z.enum(DEPARTMENTS, { error: "Unknown department" }).optional(),
   programme: z.enum(PROGRAMMES, { error: "Unknown programme" }).optional(),
+  gender: z.enum([Gender.MALE, Gender.FEMALE, Gender.NA], { error: "Unknown gender" }).optional(),
   // Alumni filters (US2.5); choosing a field or company implies alumni only
   alumni: flag.default(false),
   field: z.enum(ALUMNI_FIELDS, { error: "Unknown field" }).optional(),
@@ -97,6 +98,7 @@ export function filterWhere(query: DirectoryQuery): Prisma.UserWhereInput[] {
   if (query.batch) and.push({ batch: query.batch });
   if (query.department) and.push({ department: query.department });
   if (query.programme) and.push({ programme: query.programme });
+  if (query.gender) and.push({ gender: query.gender });
   if (query.alumni || query.field || query.company) and.push({ role: Role.ALUMNUS });
   if (query.field) and.push({ field: query.field });
   if (query.company) and.push({ company: { contains: query.company, mode: "insensitive" } });

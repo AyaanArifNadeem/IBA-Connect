@@ -25,6 +25,22 @@ enum UserStatus {
   DEACTIVATED
 }
 
+enum Gender {
+  MALE
+  FEMALE
+  NA
+}
+
+enum GroupType {
+  STUDY
+  PROJECT
+}
+
+enum GroupMemberRole {
+  ADMIN
+  MEMBER
+}
+
 enum VerificationMethod {
   MICROSOFT
   EMAIL
@@ -44,18 +60,20 @@ model User {
   verificationMethod VerificationMethod
 
   // Profile (FR1.4). Required fields are nullable until profile setup is finished.
-  name              String
-  avatarPath        String?
-  batch             Int?
-  programme         String?
-  department        String?
-  semester          Int?
+  name               String
+  avatarPath         String?
+  batch              Int?
+  programme          String?
+  department         String?
+  /// Optional, self-declared profile field; null for profiles that have not supplied it.
+  gender             Gender?
+  semester           Int?
   /// Maximum 500 characters (SRS 6.3)
-  bio               String?            @db.VarChar(500)
-  availableToAdvise Boolean            @default(false)
+  bio                String?   @db.VarChar(500)
+  availableToAdvise  Boolean   @default(false)
   /// Alumni only (US1.7)
-  field             String?
-  company           String?
+  field              String?
+  company            String?
   profileCompletedAt DateTime?
 
   lastActiveAt DateTime  @default(now())
@@ -77,6 +95,12 @@ model User {
   blockedBy           Block[]        @relation("Blocked")
   adminActions        AdminAction[]
   rateLimitHits       RateLimitHit[]
+  groupMemberships    GroupMember[]
+  groupFiles          GroupFile[]
+  reportsMade         Report[]       @relation("ReportsMade")
+  reportsAbout        Report[]       @relation("ReportsAbout")
+  reportsHandled      Report[]       @relation("ReportsHandled")
+  warnings            Warning[]
 
   @@index([status, profileCompletedAt])
   @@index([batch])
@@ -168,6 +192,64 @@ model UserSkill {
   @@index([skillId])
 }
 
+// ---------------------------------------------------- Study and project groups (F5)
+
+/// A private study or project group. Never listed outside its members (US5.4).
+model Group {
+  id          String    @id @default(uuid()) @db.Uuid
+  name        String    @db.VarChar(100)
+  type        GroupType
+  description String?   @db.VarChar(500)
+  createdAt   DateTime  @default(now())
+  deletedAt   DateTime?
+
+  /// The secret in the current invite link (US5.2). Kept so the admin can see and copy the link
+  /// again. Null when there is no active link. A new link replaces it, so the old link stops working at once.
+  inviteToken     String?   @unique @db.VarChar(64)
+  inviteExpiresAt DateTime?
+
+  members GroupMember[]
+  files   GroupFile[]
+
+  @@index([deletedAt, createdAt])
+}
+
+/// Membership join model carries the creator/admin role and future member lifecycle data.
+model GroupMember {
+  groupId  String          @db.Uuid
+  userId   String          @db.Uuid
+  role     GroupMemberRole @default(MEMBER)
+  joinedAt DateTime        @default(now())
+
+  group Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([groupId, userId])
+  @@index([userId, joinedAt])
+}
+
+/// A file shared inside a group (FR6.1). The bytes live in the private "group-files" bucket;
+/// readyAt stays empty until the server has checked the uploaded file's real type and size.
+model GroupFile {
+  id          String    @id @default(uuid()) @db.Uuid
+  groupId     String    @db.Uuid
+  uploaderId  String    @db.Uuid
+  name        String    @db.VarChar(150)
+  mimeType    String    @db.VarChar(100)
+  sizeBytes   Int
+  storagePath String    @unique
+  createdAt   DateTime  @default(now())
+  readyAt     DateTime?
+  /// Soft delete (FR6.3): the row stays, the file is no longer listed or downloadable.
+  deletedAt   DateTime?
+
+  group    Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  uploader User  @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
+
+  @@index([groupId, deletedAt, createdAt])
+  @@index([uploaderId])
+}
+
 // ------------------------------------------------------- Connections and chat (F3)
 
 enum ConnectionStatus {
@@ -233,6 +315,8 @@ model Message {
   body         String    @db.VarChar(2000)
   sentAt       DateTime  @default(now())
   readAt       DateTime?
+  /// Set when an administrator hides the message (FR8.2); chat shows a removed-message notice instead of the text
+  hiddenAt     DateTime?
 
   connection Connection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
   sender     User       @relation(fields: [senderId], references: [id], onDelete: Cascade)
@@ -266,6 +350,8 @@ enum PostType {
 enum PostStatus {
   OPEN
   CLOSED
+  /// Removed from view by an administrator (FR8.2)
+  HIDDEN
 }
 
 /// Need Board post (FR4.1). A post is open while status = OPEN and expiresAt is in the future (FR4.4).
@@ -311,9 +397,69 @@ model PostResponse {
   @@unique([postId, responderId])
 }
 
+// ------------------------------------------------------------ Reporting and moderation (F8)
+
+enum ReportTargetType {
+  PROFILE
+  MESSAGE
+  POST
+  FILE
+  GROUP
+}
+
+enum ReportStatus {
+  OPEN
+  /// An administrator hid content, warned or suspended
+  ACTIONED
+  DISMISSED
+}
+
+/// A member's report about a profile, message, need post, group file or group (FR8.1).
+model Report {
+  id          String           @id @default(uuid()) @db.Uuid
+  reporterId  String           @db.Uuid
+  /// The member responsible for the item: profile owner, sender, author, uploader or group admin
+  subjectId   String?          @db.Uuid
+  targetType  ReportTargetType
+  targetId    String           @db.Uuid
+  reason      String           @db.VarChar(500)
+  /// What the item looked like when it was reported, so the admin can still review it later
+  snapshot    String           @db.VarChar(2000)
+  status      ReportStatus     @default(OPEN)
+  createdAt   DateTime         @default(now())
+  handledById String?          @db.Uuid
+  handledAt   DateTime?
+
+  reporter  User  @relation("ReportsMade", fields: [reporterId], references: [id], onDelete: Cascade)
+  subject   User? @relation("ReportsAbout", fields: [subjectId], references: [id], onDelete: SetNull)
+  handledBy User? @relation("ReportsHandled", fields: [handledById], references: [id], onDelete: SetNull)
+
+  warnings Warning[]
+
+  @@index([status, createdAt])
+  @@index([targetType, targetId])
+  @@index([reporterId])
+}
+
+/// A warning from an administrator. The member sees it at their next sign-in (FR8.3).
+model Warning {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  reportId  String?   @db.Uuid
+  message   String    @db.VarChar(500)
+  createdAt DateTime  @default(now())
+  /// Set when the member has read the warning and chosen to continue
+  seenAt    DateTime?
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  report Report? @relation(fields: [reportId], references: [id], onDelete: SetNull)
+
+  @@index([userId, seenAt])
+}
+
 // ------------------------------------------------------------ Audit and limits
 
-/// Audit trail of administrator actions (FR8.4); Sprint 1 records alumni code and course changes.
+/// Audit trail of administrator actions (FR8.4): alumni codes, courses, and every report action.
 model AdminAction {
   id         String   @id @default(uuid()) @db.Uuid
   adminId    String?  @db.Uuid

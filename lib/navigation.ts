@@ -4,6 +4,7 @@ import {
   MessageCircle,
   UserPlus,
   Users,
+  UsersRound,
   type LucideIcon,
 } from "lucide-react";
 
@@ -24,6 +25,7 @@ export const MAIN_NAV: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", shortLabel: "Home", icon: House },
   { href: "/directory", label: "Directory", shortLabel: "People", icon: Users },
   { href: "/board", label: "Need Board", shortLabel: "Board", icon: ClipboardList },
+  { href: "/groups", label: "Groups", shortLabel: "Groups", icon: UsersRound },
   { href: "/messages", label: "Messages", shortLabel: "Chat", icon: MessageCircle, badge: "messages" },
   { href: "/requests", label: "Requests", shortLabel: "Requests", icon: UserPlus, badge: "requests" },
 ];
