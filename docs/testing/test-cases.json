@@ -1673,6 +1673,148 @@
       "actual": "",
       "result": "",
       "automated": "tests/integration/group-access.test.ts"
+    },
+    {
+      "id": "TC-104",
+      "req": "FR5.2",
+      "feature": "Study and project groups",
+      "scenario": "The admin makes an invite link and a signed-in member joins with it (US5.2, US5.3)",
+      "type": "Positive",
+      "pre": "Signed in as group admin; a second verified member exists",
+      "steps": [
+        "Make an invite link",
+        "Open the link as the second member",
+        "Join the group",
+        "Join again with the same link"
+      ],
+      "data": "A link from the group page",
+      "expected": "The member joins as MEMBER; joining twice adds no second row; only a hash of the secret is stored",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-invites.test.ts"
+    },
+    {
+      "id": "TC-105",
+      "req": "FR5.2",
+      "feature": "Study and project groups",
+      "scenario": "A made-up invite link is refused (US5.3)",
+      "type": "Negative",
+      "pre": "Signed in as a verified member",
+      "steps": [
+        "Try to join with a link that was never made"
+      ],
+      "data": "token=random text",
+      "expected": "Refused with 404 and a clear message; nobody joins",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-invites.test.ts"
+    },
+    {
+      "id": "TC-106",
+      "req": "FR5.4",
+      "feature": "Study and project groups",
+      "scenario": "Making a new link stops the old one (US5.2)",
+      "type": "Negative",
+      "pre": "The admin made a link; a second member has the old link",
+      "steps": [
+        "Make a new link",
+        "Join with the old link",
+        "Join with the new link"
+      ],
+      "data": "Old link and new link",
+      "expected": "The old link is refused; the new link works",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-invites.test.ts"
+    },
+    {
+      "id": "TC-107",
+      "req": "FR5.4",
+      "feature": "Study and project groups",
+      "scenario": "A turned-off link is refused (US5.2)",
+      "type": "Negative",
+      "pre": "The admin made a link",
+      "steps": [
+        "Turn off the link",
+        "Join with it"
+      ],
+      "data": "Link that was turned off",
+      "expected": "The link is refused and the group has no stored link",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-invites.test.ts"
+    },
+    {
+      "id": "TC-108",
+      "req": "FR5.2",
+      "feature": "Study and project groups",
+      "scenario": "Only a signed-in, verified, active member can join with a link (US5.3)",
+      "type": "Negative",
+      "pre": "A valid invite link",
+      "steps": [
+        "Join while signed out",
+        "Join with an unverified email",
+        "Join as a suspended member"
+      ],
+      "data": "Valid link",
+      "expected": "Signed out gets 401; unverified and suspended get 403; nobody joins",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-invites.test.ts"
+    },
+    {
+      "id": "TC-109",
+      "req": "FR5.2",
+      "feature": "Study and project groups",
+      "scenario": "Only the group admin can make or turn off a link (US5.2)",
+      "type": "Negative",
+      "pre": "Signed in as a plain member, then as a non-member",
+      "steps": [
+        "Make a link as a plain member",
+        "Turn off the link as a plain member",
+        "Make a link as a non-member"
+      ],
+      "data": "Group ID",
+      "expected": "Plain member gets 403; non-member gets 404; no link is stored",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-invites.test.ts"
+    },
+    {
+      "id": "TC-110",
+      "req": "FR5.2",
+      "feature": "Study and project groups",
+      "scenario": "The admin finds a member by name and adds them directly (US5.2)",
+      "type": "Positive",
+      "pre": "Signed in as group admin; another verified member exists",
+      "steps": [
+        "Search by name",
+        "Select Add"
+      ],
+      "data": "q=Joiner",
+      "expected": "The member is offered, then added as MEMBER; people already in the group are not offered",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-invites.test.ts"
+    },
+    {
+      "id": "TC-111",
+      "req": "FR5.2",
+      "feature": "Study and project groups",
+      "scenario": "The admin cannot add a person who is already in the group, hidden, suspended or blocked (US5.2)",
+      "type": "Negative",
+      "pre": "Signed in as group admin",
+      "steps": [
+        "Add an existing member",
+        "Add an unknown ID",
+        "Add a suspended member",
+        "Add a member with no finished profile"
+      ],
+      "data": "userId values",
+      "expected": "Existing member gets 409; the others get 404; bad IDs get 400; nobody is added",
+      "actual": "",
+      "result": "",
+      "automated": "tests/integration/group-invites.test.ts"
     }
   ]
 }
