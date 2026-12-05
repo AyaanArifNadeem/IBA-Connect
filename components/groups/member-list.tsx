@@ -17,7 +17,6 @@ type Props = { groupId: string; members: GroupMemberView[]; isAdmin: boolean; vi
 export function MemberList({ groupId, members, isAdmin, viewerId }: Props) {
   const router = useRouter();
   const [removing, setRemoving] = useState<GroupMemberView | null>(null);
-  const [handingTo, setHandingTo] = useState<GroupMemberView | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function remove() {
@@ -28,17 +27,6 @@ export function MemberList({ groupId, members, isAdmin, viewerId }: Props) {
     if (!result.ok) return void toast.error(result.error.message);
     toast.success(`${removing.name} was removed`);
     setRemoving(null);
-    router.refresh();
-  }
-
-  async function handOver() {
-    if (!handingTo) return;
-    setBusy(true);
-    const result = await requestJson("POST", `/api/v1/groups/${groupId}/transfer`, { userId: handingTo.id });
-    setBusy(false);
-    if (!result.ok) return void toast.error(result.error.message);
-    toast.success(`${handingTo.name} is now the group admin`);
-    setHandingTo(null);
     router.refresh();
   }
 
@@ -57,14 +45,9 @@ export function MemberList({ groupId, members, isAdmin, viewerId }: Props) {
             <div className="flex items-center gap-2">
               {m.role === "ADMIN" ? <Badge variant="outline">Admin</Badge> : null}
               {isAdmin && m.id !== viewerId ? (
-                <>
-                  <Button type="button" size="sm" variant="outline" onClick={() => setHandingTo(m)} aria-label={`Make ${m.name} the admin`}>
-                    Make admin
-                  </Button>
-                  <Button type="button" size="sm" variant="outline" onClick={() => setRemoving(m)} aria-label={`Remove ${m.name}`}>
-                    Remove
-                  </Button>
-                </>
+                <Button type="button" size="sm" variant="outline" onClick={() => setRemoving(m)} aria-label={`Remove ${m.name}`}>
+                  Remove
+                </Button>
               ) : null}
             </div>
           </li>
@@ -83,25 +66,6 @@ export function MemberList({ groupId, members, isAdmin, viewerId }: Props) {
             </Button>
             <Button type="button" variant="destructive" onClick={remove} disabled={busy}>
               {busy ? "Removing…" : "Remove"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={handingTo !== null} onOpenChange={(open) => !open && setHandingTo(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Make {handingTo?.name} the admin?</DialogTitle>
-            <DialogDescription>
-              They will manage the group, its invite link and its members. You will become a normal member and cannot undo this yourself.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setHandingTo(null)}>
-              Cancel
-            </Button>
-            <Button type="button" onClick={handOver} disabled={busy}>
-              {busy ? "Saving…" : "Make admin"}
             </Button>
           </DialogFooter>
         </DialogContent>

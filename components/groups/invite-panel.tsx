@@ -36,7 +36,7 @@ export function InvitePanel({ groupId, initial }: Props) {
     if (!result.ok) return void toast.error(result.error.message);
     setUrl(null);
     setInvite({ active: false, expiresAt: null });
-    toast.success("Invite link turned off");
+    toast.success("Invite link revoked");
     router.refresh();
   }
 
@@ -77,15 +77,15 @@ export function InvitePanel({ groupId, initial }: Props) {
         ) : null}
         <div className="flex flex-wrap gap-2">
           <Button type="button" size="sm" onClick={make} disabled={busy}>
-            {invite.active ? "Make a new link" : "Make an invite link"}
+            {invite.active ? "Regenerate" : "Make an invite link"}
           </Button>
           {invite.active ? (
             <Button type="button" size="sm" variant="outline" onClick={turnOff} disabled={busy}>
-              Turn off link
+              Revoke
             </Button>
           ) : null}
         </div>
-        {invite.active ? <p className="text-xs text-muted-foreground">Making a new link stops the old one at once.</p> : null}
+        {invite.active ? <p className="text-xs text-muted-foreground">Regenerate makes a new link and stops the old one at once. Revoke turns the link off.</p> : null}
       </CardContent>
     </Card>
   );
