@@ -27,6 +27,7 @@ tags:
   - name: Blocks
   - name: Need Board
   - name: Groups
+  - name: Reporting
   - name: Admin
   - name: System
 
@@ -607,7 +608,7 @@ paths:
       responses:
         "200":
           description: The group, your role and its members (admin first)
-          content: { application/json: { schema: { type: object, properties: { data: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string }, type: { type: string, enum: [STUDY, PROJECT] }, description: { type: [string, "null"] }, createdAt: { type: string, format: date-time }, role: { type: string, enum: [ADMIN, MEMBER] }, members: { type: array, items: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string }, batch: { type: [integer, "null"] }, department: { type: [string, "null"] }, role: { type: string, enum: [ADMIN, MEMBER] }, joinedAt: { type: string, format: date-time } } } }, invite: { type: object, description: Admin only, properties: { active: { type: boolean }, expiresAt: { type: [string, "null"], format: date-time } } } } } } } } }
+          content: { application/json: { schema: { type: object, properties: { data: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string }, type: { type: string, enum: [STUDY, PROJECT] }, description: { type: [string, "null"] }, createdAt: { type: string, format: date-time }, role: { type: string, enum: [ADMIN, MEMBER] }, members: { type: array, items: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string }, batch: { type: [integer, "null"] }, department: { type: [string, "null"] }, role: { type: string, enum: [ADMIN, MEMBER] }, joinedAt: { type: string, format: date-time } } } }, invite: { type: object, description: Admin only. The working invite link, or active false when there is none, properties: { active: { type: boolean }, url: { type: [string, "null"] }, expiresAt: { type: [string, "null"], format: date-time } } } } } } } } }
         "401": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
     delete:
@@ -644,7 +645,7 @@ paths:
     post:
       tags: [Groups]
       summary: Make an invite link, or a new one that replaces the old (FR5.2, FR5.4, US5.2)
-      description: Group admin only. The link works for 14 days. Only a hash of its secret is stored, so the link is returned once, here. Making a new link stops the old link at once.
+      description: Group admin only. The link works for 14 days. The link is kept, so the admin can read it again in GET /groups/{id}. Making a new link stops the old link at once.
       parameters: [{ $ref: "#/components/parameters/Id" }]
       responses:
         "201":
@@ -819,6 +820,94 @@ paths:
         "401": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
+
+  /reports:
+    post:
+      tags: [Reporting]
+      summary: Report a profile, message, need post, group file or group (FR8.1, US8.1)
+      description: A reason is required (up to 500 characters). You can only report what you can see (messages in your own conversations, files and groups you are in); anything else is 404. You cannot report your own content (400) or the same item twice while the first report is open (409). Limited to 20 reports per member per hour.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [targetType, targetId, reason]
+              properties:
+                targetType: { type: string, enum: [PROFILE, MESSAGE, POST, FILE, GROUP] }
+                targetId: { type: string, format: uuid }
+                reason: { type: string, minLength: 1, maxLength: 500 }
+      responses:
+        "201": { description: The report is in the admin queue }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+
+  /warnings/ack:
+    post:
+      tags: [Reporting]
+      summary: Confirm that you have read your warnings (FR8.3)
+      description: Warned members are sent to the warnings page at their next sign-in until they confirm.
+      responses:
+        "204": { description: Warnings marked as read }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+
+  /admin/reports:
+    get:
+      tags: [Admin]
+      summary: The report queue (FR8.2, US8.2)
+      description: Admin only. Open reports come oldest first; handled reports newest first. 20 per page. canHide is false for profiles.
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [open, handled], default: open } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+      responses:
+        "200":
+          description: A page of reports
+          content: { application/json: { schema: { type: object, properties: { data: { type: object, properties: { page: { type: integer }, pages: { type: integer }, total: { type: integer }, reports: { type: array, items: { type: object, properties: { id: { type: string, format: uuid }, targetType: { type: string, enum: [PROFILE, MESSAGE, POST, FILE, GROUP] }, targetId: { type: string, format: uuid }, reason: { type: string }, snapshot: { type: string }, status: { type: string, enum: [OPEN, ACTIONED, DISMISSED] }, createdAt: { type: string, format: date-time }, handledAt: { type: [string, "null"], format: date-time }, handledBy: { type: [string, "null"] }, reporter: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string } } }, subject: { type: [object, "null"], properties: { id: { type: string, format: uuid }, name: { type: string }, suspended: { type: boolean }, isAdmin: { type: boolean } } }, canHide: { type: boolean } } } } } } } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+
+  /admin/reports/{id}/actions:
+    post:
+      tags: [Admin]
+      summary: Hide or remove, warn, suspend or dismiss (FR8.2, US8.3, FR8.4)
+      description: Admin only. HIDE hides a message, post or file, or deletes a group (soft); a profile cannot be hidden (400). WARN needs a message (3 to 500 characters) that the member sees at their next sign-in. SUSPEND blocks the member from signing in; admins and yourself cannot be suspended. DISMISS takes no action. The change, the new report state and the audit record are saved together. A dismissed report cannot be acted on again (409).
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action]
+              properties:
+                action: { type: string, enum: [HIDE, WARN, SUSPEND, DISMISS] }
+                message: { type: string, minLength: 3, maxLength: 500, description: Required for WARN }
+      responses:
+        "204": { description: Done and recorded in the audit log }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+
+  /admin/audit-log:
+    get:
+      tags: [Admin]
+      summary: Every admin action, newest first (FR8.4)
+      description: Admin only, read only. 50 per page. Each entry says who did what, when, and to which item.
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+      responses:
+        "200":
+          description: A page of actions
+          content: { application/json: { schema: { type: object, properties: { data: { type: object, properties: { page: { type: integer }, pages: { type: integer }, total: { type: integer }, actions: { type: array, items: { type: object, properties: { id: { type: string, format: uuid }, action: { type: string }, targetType: { type: string }, targetId: { type: string }, details: {}, createdAt: { type: string, format: date-time }, admin: { type: string } } } } } } } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
 
   /posts:
     get:

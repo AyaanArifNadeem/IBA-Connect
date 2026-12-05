@@ -66,10 +66,7 @@ describe("invite links (FR5.2, US5.2, US5.3)", () => {
     const { url: link, expiresAt } = await linkFor(groupId);
     expect(link).toMatch(/\/groups\/join\/[\w-]{40,}$/);
     expect(new Date(expiresAt).getTime()).toBeGreaterThan(Date.now());
-    // Only a hash is kept, never the secret itself
-    const saved = await testDb.group.findUniqueOrThrow({ where: { id: groupId } });
-    expect(saved.inviteTokenHash).toHaveLength(64);
-    expect(JSON.stringify(saved)).not.toContain(tokenOf(link));
+    expect((await testDb.group.findUniqueOrThrow({ where: { id: groupId } })).inviteToken).toBe(tokenOf(link));
 
     signInAs(joinerId);
     const res = await joinWith(tokenOf(link));
@@ -104,7 +101,7 @@ describe("invite links (FR5.2, US5.2, US5.3)", () => {
     const { url: link } = await linkFor(groupId);
     signInAs(adminId);
     expect((await revokeLink(groupId)).status).toBe(204);
-    expect(await testDb.group.findUniqueOrThrow({ where: { id: groupId } })).toMatchObject({ inviteTokenHash: null, inviteExpiresAt: null });
+    expect(await testDb.group.findUniqueOrThrow({ where: { id: groupId } })).toMatchObject({ inviteToken: null, inviteExpiresAt: null });
 
     signInAs(joinerId);
     expect((await joinWith(tokenOf(link))).status).toBe(404);
@@ -138,16 +135,27 @@ describe("invite links (FR5.2, US5.2, US5.3)", () => {
     expect((await revokeLink(groupId)).status).toBe(403);
     signInAs(joinerId);
     expect((await makeLink(groupId)).status).toBe(404);
-    expect((await testDb.group.findUniqueOrThrow({ where: { id: groupId } })).inviteTokenHash).toBeNull();
+    expect((await testDb.group.findUniqueOrThrow({ where: { id: groupId } })).inviteToken).toBeNull();
   });
 
-  it("shows the invite state to the admin only", async () => {
-    await linkFor(groupId);
+  it("TC-133: the admin can see the same link again any time, and members never see it", async () => {
+    const { url: link } = await linkFor(groupId);
     const get = () => detail.GET(new Request(url(`/${groupId}`)), ctx(groupId));
     signInAs(adminId);
-    expect((await (await get()).json()).data.invite).toMatchObject({ active: true });
+    expect((await (await get()).json()).data.invite).toMatchObject({ active: true, url: link });
+    expect((await (await get()).json()).data.invite.url).toBe(link);
     signInAs(memberId);
-    expect((await (await get()).json()).data.invite).toBeUndefined();
+    const asMember = await (await get()).text();
+    expect(JSON.parse(asMember).data.invite).toBeUndefined();
+    expect(asMember).not.toContain(tokenOf(link));
+
+    // Regenerate changes the link the admin sees; Revoke removes it
+    signInAs(adminId);
+    const next = await linkFor(groupId);
+    expect((await (await get()).json()).data.invite.url).toBe(next.url);
+    expect(next.url).not.toBe(link);
+    await revokeLink(groupId);
+    expect((await (await get()).json()).data.invite).toEqual({ active: false, url: null, expiresAt: null });
   });
 });
 

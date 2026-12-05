@@ -1,8 +1,9 @@
 import "server-only";
-import { createHash, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { badRequest, conflict, notFound } from "@/lib/api/errors";
 import { db } from "@/lib/db";
+import { appUrl } from "@/lib/env";
 import { GroupMemberRole, GroupType } from "@/lib/generated/prisma/enums";
 import { searchWhere, visibleMembers } from "@/lib/services/directory";
 
@@ -108,39 +109,41 @@ export const INVITE_DAYS = 14;
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const INVITE_NOT_VALID = "This invite link is not valid. It may have expired or been replaced.";
 
-const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
-
 export const joinSchema = z.object({ token: z.string().trim().min(20, "Invite link is not valid").max(100, "Invite link is not valid") });
 export const addMemberSchema = z.object({ userId: z.uuid({ error: "Choose a member" }) });
 export const candidateQuerySchema = z.object({ q: z.string().trim().min(2, "Type at least 2 letters").max(100) });
 
 /**
- * Make a new invite link for the group. Only its hash is stored, so the link is shown once.
+ * Make a new invite link for the group. The secret is kept so the admin can see and copy the link
+ * again (it is only ever returned to the group admin).
  * Making a new link replaces the old one, which stops working at once (US5.2, FR5.4).
  */
 export async function createInvite(groupId: string, now = new Date()) {
   const token = randomBytes(32).toString("base64url");
   const expiresAt = new Date(now.getTime() + INVITE_DAYS * DAY_MS);
-  await db.group.update({ where: { id: groupId }, data: { inviteTokenHash: hashToken(token), inviteExpiresAt: expiresAt } });
-  return { token, expiresAt: expiresAt.toISOString() };
+  await db.group.update({ where: { id: groupId }, data: { inviteToken: token, inviteExpiresAt: expiresAt } });
+  return { token, url: inviteUrl(token), expiresAt: expiresAt.toISOString() };
 }
 
 /** Turn the invite link off (FR5.4). Safe to call when there is none. */
 export async function revokeInvite(groupId: string) {
-  await db.group.update({ where: { id: groupId }, data: { inviteTokenHash: null, inviteExpiresAt: null } });
+  await db.group.update({ where: { id: groupId }, data: { inviteToken: null, inviteExpiresAt: null } });
 }
 
-/** Whether the group has a working link, for the admin's screen. The secret itself is not kept. */
+/** The full link for an invite secret. */
+export const inviteUrl = (token: string) => `${appUrl()}/groups/join/${token}`;
+
+/** The group's working link, for the admin's screen: shown and copied again any time (FR5.2, FR5.4). */
 export async function inviteStatus(groupId: string, now = new Date()) {
-  const group = await db.group.findUniqueOrThrow({ where: { id: groupId }, select: { inviteTokenHash: true, inviteExpiresAt: true } });
-  const active = Boolean(group.inviteTokenHash && group.inviteExpiresAt && group.inviteExpiresAt > now);
-  return { active, expiresAt: active ? group.inviteExpiresAt!.toISOString() : null };
+  const group = await db.group.findUniqueOrThrow({ where: { id: groupId }, select: { inviteToken: true, inviteExpiresAt: true } });
+  if (!group.inviteToken || !group.inviteExpiresAt || group.inviteExpiresAt <= now) return { active: false, url: null, expiresAt: null };
+  return { active: true, url: inviteUrl(group.inviteToken), expiresAt: group.inviteExpiresAt.toISOString() };
 }
 
 /** The group behind a valid link, or null for an unknown, expired, replaced or revoked link. */
 export async function findGroupByInvite(token: string, now = new Date()) {
   const group = await db.group.findFirst({
-    where: { inviteTokenHash: hashToken(token), inviteExpiresAt: { gt: now }, deletedAt: null },
+    where: { inviteToken: token, inviteExpiresAt: { gt: now }, deletedAt: null },
     select: { id: true, name: true, type: true, description: true, _count: { select: { members: true } } },
   });
   return group ? { id: group.id, name: group.name, type: group.type, description: group.description, memberCount: group._count.members } : null;
@@ -240,5 +243,5 @@ export async function transferAdmin(groupId: string, adminId: string, userId: st
 
 /** Soft delete: the group disappears for everyone and its invite link stops working (FR5.5). */
 export async function deleteGroup(groupId: string, now = new Date()) {
-  await db.group.update({ where: { id: groupId }, data: { deletedAt: now, inviteTokenHash: null, inviteExpiresAt: null } });
+  await db.group.update({ where: { id: groupId }, data: { deletedAt: now, inviteToken: null, inviteExpiresAt: null } });
 }
