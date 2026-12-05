@@ -38,3 +38,62 @@ export function createGroup(creatorId: string, input: CreateGroupInput) {
     role: group.members[0].role,
   }));
 }
+
+export const GROUP_NOT_FOUND = "This group could not be found.";
+
+/**
+ * The member's place in a group, or null when they are not in it or the group is deleted.
+ * Every group page and API goes through this (US5.4).
+ */
+export async function findMembership(userId: string, groupId: string) {
+  const row = await db.groupMember.findFirst({
+    where: { groupId, userId, group: { deletedAt: null } },
+    select: { role: true, group: { select: { id: true, name: true, type: true, description: true, createdAt: true } } },
+  });
+  return row ? { role: row.role, group: row.group } : null;
+}
+
+/** The groups the member belongs to, newest membership first. Never includes other people's groups. */
+export async function listMyGroups(userId: string) {
+  const rows = await db.groupMember.findMany({
+    where: { userId, group: { deletedAt: null } },
+    orderBy: { joinedAt: "desc" },
+    select: {
+      role: true,
+      group: {
+        select: { id: true, name: true, type: true, description: true, createdAt: true, _count: { select: { members: true } } },
+      },
+    },
+  });
+  return rows.map((r) => ({
+    id: r.group.id,
+    name: r.group.name,
+    type: r.group.type,
+    description: r.group.description,
+    createdAt: r.group.createdAt.toISOString(),
+    role: r.role,
+    memberCount: r.group._count.members,
+  }));
+}
+
+/** The people in a group, admin first. Call only after the membership check. */
+export async function listGroupMembers(groupId: string) {
+  const rows = await db.groupMember.findMany({
+    where: { groupId },
+    select: {
+      role: true,
+      joinedAt: true,
+      user: { select: { id: true, name: true, batch: true, department: true, deletedAt: true } },
+    },
+  });
+  return rows
+    .map((r) => ({
+      id: r.user.id,
+      name: r.user.deletedAt ? "Deleted member" : r.user.name,
+      batch: r.user.deletedAt ? null : r.user.batch,
+      department: r.user.deletedAt ? null : r.user.department,
+      role: r.role,
+      joinedAt: r.joinedAt.toISOString(),
+    }))
+    .sort((a, b) => (a.role === b.role ? a.joinedAt.localeCompare(b.joinedAt) : a.role === GroupMemberRole.ADMIN ? -1 : 1));
+}
