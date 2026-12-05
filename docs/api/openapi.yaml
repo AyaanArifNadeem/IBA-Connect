@@ -573,7 +573,7 @@ paths:
       responses:
         "200":
           description: Your groups, newest membership first
-          content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string }, type: { type: string, enum: [STUDY, PROJECT] }, description: { type: [string, "null"] }, createdAt: { type: string, format: date-time }, role: { type: string, enum: [ADMIN, MEMBER] }, memberCount: { type: integer } } } } } } } }
+          content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string }, type: { type: string, enum: [STUDY, PROJECT] }, description: { type: [string, "null"] }, createdAt: { type: string, format: date-time }, role: { type: string, enum: [ADMIN, MEMBER] }, memberCount: { type: integer }, unread: { type: integer, description: Messages from others in the group chat that you have not read } } } } } } } }
         "401": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
     post:
@@ -825,7 +825,7 @@ paths:
     post:
       tags: [Reporting]
       summary: Report a profile, message, need post, group file or group (FR8.1, US8.1)
-      description: A reason is required (up to 500 characters). You can only report what you can see (messages in your own conversations, files and groups you are in); anything else is 404. You cannot report your own content (400) or the same item twice while the first report is open (409). Limited to 20 reports per member per hour.
+      description: A reason is required (up to 500 characters). You can only report what you can see (messages in your own conversations, files, groups and group chat messages in groups you are in); anything else is 404. You cannot report your own content (400) or the same item twice while the first report is open (409). Limited to 20 reports per member per hour.
       requestBody:
         required: true
         content:
@@ -834,7 +834,7 @@ paths:
               type: object
               required: [targetType, targetId, reason]
               properties:
-                targetType: { type: string, enum: [PROFILE, MESSAGE, POST, FILE, GROUP] }
+                targetType: { type: string, enum: [PROFILE, MESSAGE, POST, FILE, GROUP, GROUP_MESSAGE] }
                 targetId: { type: string, format: uuid }
                 reason: { type: string, minLength: 1, maxLength: 500 }
       responses:
@@ -867,7 +867,7 @@ paths:
       responses:
         "200":
           description: A page of reports
-          content: { application/json: { schema: { type: object, properties: { data: { type: object, properties: { page: { type: integer }, pages: { type: integer }, total: { type: integer }, reports: { type: array, items: { type: object, properties: { id: { type: string, format: uuid }, targetType: { type: string, enum: [PROFILE, MESSAGE, POST, FILE, GROUP] }, targetId: { type: string, format: uuid }, reason: { type: string }, snapshot: { type: string }, status: { type: string, enum: [OPEN, ACTIONED, DISMISSED] }, createdAt: { type: string, format: date-time }, handledAt: { type: [string, "null"], format: date-time }, handledBy: { type: [string, "null"] }, reporter: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string } } }, subject: { type: [object, "null"], properties: { id: { type: string, format: uuid }, name: { type: string }, suspended: { type: boolean }, isAdmin: { type: boolean } } }, canHide: { type: boolean } } } } } } } } } }
+          content: { application/json: { schema: { type: object, properties: { data: { type: object, properties: { page: { type: integer }, pages: { type: integer }, total: { type: integer }, reports: { type: array, items: { type: object, properties: { id: { type: string, format: uuid }, targetType: { type: string, enum: [PROFILE, MESSAGE, POST, FILE, GROUP, GROUP_MESSAGE] }, targetId: { type: string, format: uuid }, reason: { type: string }, snapshot: { type: string }, status: { type: string, enum: [OPEN, ACTIONED, DISMISSED] }, createdAt: { type: string, format: date-time }, handledAt: { type: [string, "null"], format: date-time }, handledBy: { type: [string, "null"] }, reporter: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string } } }, subject: { type: [object, "null"], properties: { id: { type: string, format: uuid }, name: { type: string }, suspended: { type: boolean }, isAdmin: { type: boolean } } }, canHide: { type: boolean } } } } } } } } } }
         "401": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
 
@@ -933,6 +933,37 @@ paths:
         "403": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
         "409": { $ref: "#/components/responses/Error" }
+
+  /groups/{id}/messages:
+    get:
+      tags: [Groups]
+      summary: The group's chat messages (FR5.6, US5.5)
+      description: Members only. Oldest first, the latest 200; with `after` only newer messages (polling every 5 seconds, like the private chat). A message an admin hid is returned with hidden true and the text "Message hidden by an admin". Opening the chat (or a poll that brings new messages from others) marks it read and clears the unread count. Anyone who is not in the group, including a member who left or was removed, and a deleted group, gives 404.
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { name: after, in: query, schema: { type: string, format: date-time } }
+      responses:
+        "200":
+          description: Messages
+          content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { type: object, properties: { id: { type: string, format: uuid }, body: { type: string }, hidden: { type: boolean }, sentAt: { type: string, format: date-time }, senderId: { type: string, format: uuid }, senderName: { type: string }, mine: { type: boolean } } } } } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+    post:
+      tags: [Groups]
+      summary: Send a message to the group (FR5.6, US5.5)
+      description: Members only. Text only, 1 to 2,000 characters. Limited to 30 messages per member per minute.
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [body], properties: { body: { type: string, minLength: 1, maxLength: 2000 } } }
+      responses:
+        "201": { description: Sent; the message is returned }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
 
   /posts:
     get:

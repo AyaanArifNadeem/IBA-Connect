@@ -97,6 +97,7 @@ model User {
   rateLimitHits       RateLimitHit[]
   groupMemberships    GroupMember[]
   groupFiles          GroupFile[]
+  groupMessages       GroupMessage[]
   reportsMade         Report[]       @relation("ReportsMade")
   reportsAbout        Report[]       @relation("ReportsAbout")
   reportsHandled      Report[]       @relation("ReportsHandled")
@@ -208,18 +209,21 @@ model Group {
   inviteToken     String?   @unique @db.VarChar(64)
   inviteExpiresAt DateTime?
 
-  members GroupMember[]
-  files   GroupFile[]
+  members  GroupMember[]
+  files    GroupFile[]
+  messages GroupMessage[]
 
   @@index([deletedAt, createdAt])
 }
 
 /// Membership join model carries the creator/admin role and future member lifecycle data.
 model GroupMember {
-  groupId  String          @db.Uuid
-  userId   String          @db.Uuid
-  role     GroupMemberRole @default(MEMBER)
-  joinedAt DateTime        @default(now())
+  groupId    String          @db.Uuid
+  userId     String          @db.Uuid
+  role       GroupMemberRole @default(MEMBER)
+  joinedAt   DateTime        @default(now())
+  /// When the member last opened the group chat; messages after this are unread (US5.5)
+  lastReadAt DateTime?
 
   group Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
   user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -248,6 +252,23 @@ model GroupFile {
 
   @@index([groupId, deletedAt, createdAt])
   @@index([uploaderId])
+}
+
+/// A message in a group's chat (US5.5, FR5.6). Text only, at most 2,000 characters, like the 1:1 chat.
+model GroupMessage {
+  id       String    @id @default(uuid()) @db.Uuid
+  groupId  String    @db.Uuid
+  senderId String    @db.Uuid
+  body     String    @db.VarChar(2000)
+  sentAt   DateTime  @default(now())
+  /// Set when an administrator hides a reported message (FR8.2); members then see a hidden notice
+  hiddenAt DateTime?
+
+  group  Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  sender User  @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([groupId, sentAt])
+  @@index([senderId])
 }
 
 // ------------------------------------------------------- Connections and chat (F3)
@@ -405,6 +426,8 @@ enum ReportTargetType {
   POST
   FILE
   GROUP
+  /// A message in a group's chat (US5.5)
+  GROUP_MESSAGE
 }
 
 enum ReportStatus {
