@@ -4,6 +4,8 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { postJson } from '@/lib/client/api';
+import { PasswordRules } from '@/components/ui/password-rules';
+import { passwordMeetsRules } from '@/lib/validation/password-rules';
 
 export default function Register() {
   const [name, setName] = useState('');
@@ -75,8 +77,7 @@ export default function Register() {
     }
 
     // 5. Explicit Complexity Check (Removed the {8,} length requirement from regex)
-    const complexityRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&^()_\-=\[\]{};':"\\|,.<>\/])/;
-    if (!complexityRegex.test(password)) {
+    if (!passwordMeetsRules(password)) {
       setError('Password must include an uppercase, lowercase, number, and special character');
       return;
     }
@@ -258,6 +259,7 @@ export default function Register() {
                     )}
                   </button>
                 </div>
+                <PasswordRules password={password} />
               </div>
 
               <div className="space-y-1">

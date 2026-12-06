@@ -4,6 +4,8 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { postJson } from '@/lib/client/api';
+import { PasswordRules } from '@/components/ui/password-rules';
+import { passwordMeetsRules } from '@/lib/validation/password-rules';
 
 export default function ResetPassword() {
   const [password, setPassword] = useState('');
@@ -29,9 +31,9 @@ export default function ResetPassword() {
       return;
     }
 
-    // Check for minimum length
-    if (password.length < 8) {
-      setError('Password must be at least 8 characters long');
+    // Check the password rules (the server checks them again)
+    if (!passwordMeetsRules(password)) {
+      setError('Password does not meet all the rules');
       setIsSuccess(false);
       return;
     }
@@ -136,6 +138,7 @@ export default function ResetPassword() {
                   )}
                 </button>
               </div>
+              <PasswordRules password={password} />
             </div>
 
             <div className="space-y-1">

@@ -1,9 +1,10 @@
 import { z } from "zod";
+import { PASSWORD_SPECIAL } from "./password-rules";
 
 /** IBA email domain, also used by client-side checks. The server reads IBA_EMAIL_DOMAIN. */
 export const DEFAULT_IBA_DOMAIN = "khi.iba.edu.pk";
 
-const SPECIAL = /[!@#$%^&*()_\-=[\]{};':"\\|,.<>/?`~+]/;
+const SPECIAL = PASSWORD_SPECIAL;
 
 /**
  * Password rules (FR1.2), the same ones the register page shows: 8 to 72 characters
