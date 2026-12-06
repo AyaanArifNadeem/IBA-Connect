@@ -1,6 +1,6 @@
 \documentclass[10pt,a4paper]{article}
 \usepackage{ibaconnect}
-\docinfo{Product Backlog}{1.2}{5 Dec 2026}
+\docinfo{Product Backlog}{1.3}{5 Dec 2026}
 
 \begin{document}
 \makedoctitle
@@ -52,12 +52,13 @@ FR4.2 & Browse open posts and filter by type and tag & High & US4.2 & 2 & 1\\
 FR4.3 & Respond to a post (opens a connection request with the post attached) & High & US4.3 & 3 & 1\\
 FR4.4 & Posts expire after 14 days or are closed early; responses stay visible & High & US4.4, US4.5 & 2 & 1\\
 FR4.5 & Edit own open post (title, body, tag) & Low & -- & 1 & 1\\
-\featrow{6}{F5 \; Study / project groups \hfill 14 pts}
+\featrow{6}{F5 \; Study / project groups \hfill 19 pts}
 FR5.1 & Create a group (study or project label); creator becomes admin & High & US5.1 & 2 & 2\\
 FR5.2 & Private, invite-only: join by link or added by the admin; not searchable & High & US5.2, US5.3 & 5 & 2\\
 FR5.3 & Group content visible to members only & High & US5.4 & 2 & 2\\
 FR5.4 & Remove members, revoke / regenerate invite link, leave group & High & -- & 3 & 2\\
 FR5.5 & Delete group (soft delete) or transfer the admin role & Med & -- & 2 & 2\\
+FR5.6 & Group chat: text, 2,000 characters, polling; members only; unread count on My groups & Med & US5.5 & 5 & 2\\
 \featrow{6}{F6 \; Resource sharing \hfill 13 pts}
 FR6.1 & Upload PDF, DOCX, PPTX or images, max 25 MB; no archives or executables & High & US6.1, US6.2 & 8 & 2\\
 FR6.2 & Download files through signed, time-limited links & High & US6.3 & 3 & 2\\
@@ -78,7 +79,7 @@ FR8.5 & Admin role given only through seed data / database, never self-service &
 
 \textbf{Sprint 1 total (proposed): 84 points} across 26 functional requirements and 26 user stories.
 
-\textbf{Sprint 2 total (proposed): 47 points} for F5, F6, F8 and the gender filter (FR1.11, FR2.4). The Sprint 2 Backlog document adds the speed fixes and the Microsoft sign-in page.
+\textbf{Sprint 2 total (proposed): 52 points} for F5, F6, F8 and the gender filter (FR1.11, FR2.4). The Sprint 2 Backlog document adds the speed fixes and the Microsoft sign-in page.
 
 \section*{Non-functional requirements (apply to every sprint)}
 HTTPS (NFR5); server-side authorisation on every API route, reinforced by row-level security (NFR7); IBA domain check on the server (NFR8); contact details never in the directory (NFR10); search under 2 s at the 95th percentile on 1,000 members (NFR1, NFR2); usable at 360 px width (NFR13); every screen within three clicks of the dashboard (NFR14); lint and type-check in CI, no direct commits to \texttt{main} (NFR15); WCAG 2.1 AA basics (NFR17); rate-limited sign-in, registration and password reset (NFR20); a test for every High-priority FR (NFR21).
@@ -88,6 +89,7 @@ HTTPS (NFR5); server-side authorisation on every API route, reinforced by row-le
 1.0 & 17 Nov 2026 & Ahmed Abdul Rahim & First version from the SRS and the sprint planning decisions; proposed Sprint 1 estimates.\\
 1.1 & 3 Dec 2026 & Team NameNotFound & Add the approved Sprint 2 gender-search backlog item (FR1.11, FR2.4, US2.7); estimate deferred to Sprint 2 planning.\\
 1.2 & 5 Dec 2026 & Ahmed Abdul Rahim & Practice quizzes removed; F7 is now the alumni features already built. Proposed Sprint 2 points added for the gender filter, F5, F6 and F8. Reinstating a suspended member added to FR8.2.\\
+1.3 & 5 Dec 2026 & Ahmed Abdul Rahim & Added at Sprint 2, team decision: FR5.6 group chat (US5.5), proposed 5 points.\\
 \end{revisions}
 
 \end{document}

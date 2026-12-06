@@ -1,7 +1,7 @@
 \documentclass[10pt,a4paper]{article}
 \usepackage{ibaconnect}
 \usepackage{float}
-\docinfo{System Diagrams and User Stories}{1.3}{5 Dec 2026}
+\docinfo{System Diagrams and User Stories}{1.4}{5 Dec 2026}
 \newcommand{\vone}[1]{\textcolor{accent}{\small[v1.1: #1]}}
 \begin{document}
 \makedoctitle
@@ -13,7 +13,8 @@
 1.0 & Oct 2026 & Team NameNotFound & Submitted document (Word).\\
 1.1 & 18 Nov 2026 & Ahmed Abdul Rahim & Rebuilt in LaTeX with the same diagrams, use cases and stories (IDs unchanged). Email service Resend $\rightarrow$ Brevo; Epic E7 (practice quizzes) removed from scope at sprint planning, kept for traceability. Changes are marked \vone{\ldots}.\\
 1.2 & 3 Dec 2026 & Team NameNotFound & Add US2.7 acceptance criteria for optional, self-declared gender filtering; existing profiles remain unset unless members opt in.\\
-1.3 & 5 Dec 2026 & Ahmed Abdul Rahim & Epic E7 is now the alumni features already built in Sprint 1; the quiz stories (US7.1 to US7.3), the quiz use cases (UC21 to UC23) and ERD part 5 are removed. Acceptance criteria updated for US5.2 to US5.4, US6.1, US8.1 to US8.3. IDs of the other stories and use cases are unchanged.\\
+1.3 & 5 Dec 2026 & Ahmed Abdul Rahim & Epic E7 is now the alumni features already built in Sprint 1; the quiz stories (US7.1 to US7.3), the quiz use cases (UC21 to UC23) and ERD part 5 are removed. Figure 3 is redrawn with the alumni features (F7) in place of the quiz use cases. Acceptance criteria updated for US5.2 to US5.4, US6.1, US8.1 to US8.3. IDs of the other stories and use cases are unchanged.\\
+1.4 & 5 Dec 2026 & Ahmed Abdul Rahim & Added at Sprint 2, team decision: US5.5 (group chat) and use case UC29, also shown in figure 3.\\
 \end{revisions}
 
 \section{Introduction}
@@ -31,7 +32,7 @@ This document accompanies the IBA Connect SRS. It provides the system diagrams t
 \subsection{Contents}
 \textbf{Section 2, System Diagrams:} context, use case, architecture, entity relationship, sequence and state diagrams.\par
 \textbf{Section 3, Use Case Summary:} every use case in the diagrams, with its actor and linked stories and requirements.\par
-\textbf{Section 4, User Stories:} 38 stories in eight epics (Epic E7 points to alumni stories listed in E1 and E2), each with acceptance criteria and priority.\par
+\textbf{Section 4, User Stories:} 39 stories in eight epics (Epic E7 points to alumni stories listed in E1 and E2), each with acceptance criteria and priority.\par
 \section{System Diagrams}
 The diagrams below follow the scope in the SRS: identity and profiles, directory and search, connections and chat, the need board, groups and resources, alumni features, and moderation. Practice quizzes were removed from scope.
 
@@ -49,8 +50,7 @@ Verified User is an abstract actor. Student, Alumnus and Senior inherit from it,
 \caption{Use cases: identity, discovery, connections and need board}\end{figure}
 \begin{figure}[H]\centering
 \includegraphics[width=0.95\linewidth,height=0.8\textheight,keepaspectratio]{figures/fig03.png}
-\caption{Use cases: groups, resources, quizzes and moderation}\end{figure}
-\textit{Note: the use cases Create quiz, Attempt quiz and View personal score history in this figure were removed from scope (UC21 to UC23). They are not built and have no stories.}
+\caption{Use cases: groups, resources, alumni features and moderation}\end{figure}
 
 \subsection{Architecture Diagram}
 IBA Connect uses a layered architecture on Next.js with a versioned REST API, PostgreSQL through Prisma, and three external services.
@@ -122,6 +122,7 @@ UC17 & Invite / add members & Group Admin & US5.2 & FR5.2\\
 UC18 & Upload resource & Group Member & US6.1, US6.2 & FR6.1\\
 UC19 & View / download resource & Group Member & US6.3 & FR6.2\\
 UC20 & Delete resource (soft delete) & Group Member (uploader), Group Admin & US6.4 & FR6.3\\
+UC29 & Chat in group & Group Member & US5.5 & FR5.6\\
 UC24 & Report content & Verified User & US8.1 & FR8.1\\
 UC25 & Review report queue & Moderator / Admin & US8.2 & FR8.2\\
 UC26 & Hide / remove content & Moderator / Admin & US8.3 & FR8.2\\
@@ -201,6 +202,7 @@ US5.1\newline{\color{mid}FR5.1} & As a verified user, I want to create a study o
 US5.2\newline{\color{mid}FR5.2} & As a group creator, I want to add members by invite link or directly, so that I can bring in the right people. & \begin{minipage}[t]{\linewidth}\begin{itemize}[leftmargin=9pt,topsep=0pt,itemsep=1pt]\item Given I am the group admin and I open my group, then I can make an invite link, see and copy it any time, make a new one, or turn it off.\item Given I make a new link, then the old link stops working at once.\item Given I search a verified user by name, then I can add them directly.\end{itemize}\vspace{2pt}\end{minipage} & High\\\midrule
 US5.3\newline{\color{mid}FR5.2} & As a verified user, I want to join a group using an invite link, so that I can access my group's material. & \begin{minipage}[t]{\linewidth}\begin{itemize}[leftmargin=9pt,topsep=0pt,itemsep=1pt]\item Given I open a valid invite link while signed in, then I become a member.\item Given I paste an invite link on My groups, then I can join from there.\item Given the link is invalid, expired, replaced or turned off, then I am refused entry.\end{itemize}\vspace{2pt}\end{minipage} & High\\\midrule
 US5.4\newline{\color{mid}FR5.3} & As a group member, I want to have my group hidden from search and its content visible only to members, so that our material stays private. & \begin{minipage}[t]{\linewidth}\begin{itemize}[leftmargin=9pt,topsep=0pt,itemsep=1pt]\item Given a group exists, then it does not appear in the directory or any search.\item Given someone is not a member, then requests for the group and its files are denied.\end{itemize}\vspace{2pt}\end{minipage} & High\\\midrule
+US5.5\newline{\color{mid}FR5.6} & As a group member, I want to chat with my group, so that we can plan and discuss in one place. & \begin{minipage}[t]{\linewidth}\begin{itemize}[leftmargin=9pt,topsep=0pt,itemsep=1pt]\item Given I am a member, when I send a message, then the other members see it within the polling time.\item Given I am not a member, or I was removed, then I cannot read or send messages.\item Given a message is over 2,000 characters, then it is refused.\item Given an admin hides a reported message, then members see ``Message hidden by an admin''.\end{itemize}\vspace{2pt}\end{minipage} & Medium\\\midrule
 \end{longtable}}
 \subsection*{Epic E6: Resource Sharing}
 {\small

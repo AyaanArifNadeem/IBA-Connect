@@ -70,6 +70,15 @@ async function resolveTarget(reporterId: string, type: ReportTargetType, id: str
       if (!file) throw notFound(NOT_FOUND);
       return { subjectId: file.uploaderId, snapshot: clip(`${file.name} (in the group "${file.group.name}")`, 2000) };
     }
+    case ReportTargetType.GROUP_MESSAGE: {
+      // The reporter must be in the group now, and the group must still exist
+      const message = await db.groupMessage.findFirst({
+        where: { id, hiddenAt: null, group: { deletedAt: null, members: { some: { userId: reporterId } } } },
+        select: { senderId: true, body: true },
+      });
+      if (!message) throw notFound(NOT_FOUND);
+      return { subjectId: message.senderId, snapshot: clip(message.body, 2000) };
+    }
     case ReportTargetType.GROUP: {
       const membership = await findMembership(reporterId, id);
       if (!membership) throw notFound(NOT_FOUND);
@@ -237,6 +246,9 @@ async function hideTarget(tx: Tx, type: ReportTargetType, id: string, now: Date)
   switch (type) {
     case ReportTargetType.MESSAGE:
       await tx.message.updateMany({ where: { id, hiddenAt: null }, data: { hiddenAt: now } });
+      break;
+    case ReportTargetType.GROUP_MESSAGE:
+      await tx.groupMessage.updateMany({ where: { id, hiddenAt: null }, data: { hiddenAt: now } });
       break;
     case ReportTargetType.POST:
       await tx.post.updateMany({ where: { id }, data: { status: PostStatus.HIDDEN } });
