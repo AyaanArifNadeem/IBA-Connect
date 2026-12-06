@@ -2,6 +2,7 @@ import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { JoinByLink } from "@/components/groups/join-by-link";
+import { RefreshOnRestore } from "@/components/layout/refresh-on-restore";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,6 +19,7 @@ export default async function GroupsPage() {
 
   return (
     <div className="space-y-5">
+      <RefreshOnRestore />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">My groups</h1>
         <Link href="/groups/new" className={buttonVariants()}>

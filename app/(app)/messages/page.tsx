@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ConversationList } from "@/components/messages/conversation-list";
+import { RefreshOnRestore } from "@/components/layout/refresh-on-restore";
 import { requireCompletedProfile } from "@/lib/auth/pages";
 import { listConversations } from "@/lib/services/messages";
 import { avatarUrls } from "@/lib/storage/avatars";
@@ -14,6 +15,7 @@ export default async function MessagesPage() {
 
   return (
     <div className="grid overflow-hidden rounded-xl border bg-background md:grid-cols-[18rem_1fr]">
+      <RefreshOnRestore />
       <div className="md:border-r">
         <h1 className="border-b px-3 py-3 text-lg font-bold">Chats</h1>
         <ConversationList conversations={conversations} avatars={avatars} />
