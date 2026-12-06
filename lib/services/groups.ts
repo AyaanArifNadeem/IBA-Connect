@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { appUrl } from "@/lib/env";
 import { GroupMemberRole, GroupType } from "@/lib/generated/prisma/enums";
 import { searchWhere, visibleMembers } from "@/lib/services/directory";
+import { unreadByGroup } from "@/lib/services/group-messages";
 
 /** Create-group fields from FR5.1. Type is a label only; it does not change group behaviour. */
 export const createGroupSchema = z.object({
@@ -59,16 +60,19 @@ export async function findMembership(userId: string, groupId: string) {
 
 /** The groups the member belongs to, newest membership first. Never includes other people's groups. */
 export async function listMyGroups(userId: string) {
-  const rows = await db.groupMember.findMany({
-    where: { userId, group: { deletedAt: null } },
-    orderBy: { joinedAt: "desc" },
-    select: {
-      role: true,
-      group: {
-        select: { id: true, name: true, type: true, description: true, createdAt: true, _count: { select: { members: true } } },
+  const [rows, unread] = await Promise.all([
+    db.groupMember.findMany({
+      where: { userId, group: { deletedAt: null } },
+      orderBy: { joinedAt: "desc" },
+      select: {
+        role: true,
+        group: {
+          select: { id: true, name: true, type: true, description: true, createdAt: true, _count: { select: { members: true } } },
+        },
       },
-    },
-  });
+    }),
+    unreadByGroup(userId),
+  ]);
   return rows.map((r) => ({
     id: r.group.id,
     name: r.group.name,
@@ -77,6 +81,7 @@ export async function listMyGroups(userId: string) {
     createdAt: r.group.createdAt.toISOString(),
     role: r.role,
     memberCount: r.group._count.members,
+    unread: unread.get(r.group.id) ?? 0,
   }));
 }
 

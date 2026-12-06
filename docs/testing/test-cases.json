@@ -2628,6 +2628,250 @@
       "actual": "Automated run, 5 Dec 2026, branch feature/US8-reinstate (on develop 998bd51), local PostgreSQL 18: all tests passed in tests/unit/suspended-panel.test.tsx (3 tests).",
       "result": "Pass",
       "automated": "tests/unit/suspended-panel.test.tsx"
+    },
+    {
+      "id": "TC-158",
+      "req": "FR5.6",
+      "feature": "Group chat",
+      "scenario": "Group members send and read messages in order, with the sender's name and time (US5.5)",
+      "type": "Positive",
+      "pre": "Signed in as members of a group",
+      "steps": [
+        "A member sends a message",
+        "Another member sends a message",
+        "A third member opens the chat"
+      ],
+      "data": "Two messages",
+      "expected": "Both messages are listed oldest first with the sender's name and time; the other members see them (also by polling)",
+      "actual": "Automated run, 5 Dec 2026, branch feature/US5.5-group-chat (on develop f21b8a3), local PostgreSQL 18: all tests passed in tests/integration/group-chat.test.ts (11 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/group-chat.test.ts"
+    },
+    {
+      "id": "TC-159",
+      "req": "FR5.6",
+      "feature": "Group chat",
+      "scenario": "Someone outside the group, a signed-out visitor, a removed member and a deleted group are refused the chat (US5.5)",
+      "type": "Negative",
+      "pre": "A group with a message in its chat",
+      "steps": [
+        "Read and send as an outsider and as a signed-out visitor",
+        "Remove a member and let them read and send",
+        "Delete the group and read as a member"
+      ],
+      "data": "Group ID",
+      "expected": "Outsiders and removed members get 404; signed out gets 401; a deleted group's messages are hidden (404); a member who leaves loses access at once",
+      "actual": "Automated run, 5 Dec 2026, branch feature/US5.5-group-chat (on develop f21b8a3), local PostgreSQL 18: all tests passed in tests/integration/group-chat.test.ts (11 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/group-chat.test.ts"
+    },
+    {
+      "id": "TC-160",
+      "req": "FR5.6",
+      "feature": "Group chat",
+      "scenario": "A group message that is empty or over 2,000 characters is refused (US5.5)",
+      "type": "Negative",
+      "pre": "Signed in as a member",
+      "steps": [
+        "Send an empty message",
+        "Send 2,001 characters",
+        "Send exactly 2,000 characters"
+      ],
+      "data": "Message text",
+      "expected": "Empty and over-long messages are refused with 400 and nothing is saved; exactly 2,000 is accepted",
+      "actual": "Automated run, 5 Dec 2026, branch feature/US5.5-group-chat (on develop f21b8a3), local PostgreSQL 18: all tests passed in tests/integration/group-chat.test.ts (11 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/group-chat.test.ts"
+    },
+    {
+      "id": "TC-161",
+      "req": "FR8.2",
+      "feature": "Group chat",
+      "scenario": "A reported group message can be hidden by an admin; members then see the hidden notice; it is audited (US5.5)",
+      "type": "Positive",
+      "pre": "A group message exists; signed in as a member, then as the site admin",
+      "steps": [
+        "Report the message with a reason",
+        "Open the Reports queue and hide the message",
+        "Open the chat as members",
+        "Open the audit log"
+      ],
+      "data": "Group message report",
+      "expected": "The report shows the target type group message; after Hide, every member sees 'Message hidden by an admin' instead of the text; the audit log has a report.hide entry",
+      "actual": "Automated run, 5 Dec 2026, branch feature/US5.5-group-chat (on develop f21b8a3), local PostgreSQL 18: all tests passed in tests/integration/group-chat.test.ts (11 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/group-chat.test.ts"
+    },
+    {
+      "id": "TC-162",
+      "req": "FR8.1",
+      "feature": "Group chat",
+      "scenario": "Reporting your own group message, a message from a group you are not in, a hidden message, or the same message twice is refused (US5.5)",
+      "type": "Negative",
+      "pre": "A group message exists",
+      "steps": [
+        "Report your own message",
+        "Report as an outsider and signed out",
+        "Report the same message twice",
+        "Report a hidden message"
+      ],
+      "data": "Message ID",
+      "expected": "Own message gets 400; outsider 404; signed out 401; the repeat 409; a hidden message 404; only one report is saved",
+      "actual": "Automated run, 5 Dec 2026, branch feature/US5.5-group-chat (on develop f21b8a3), local PostgreSQL 18: all tests passed in tests/integration/group-chat.test.ts (11 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/group-chat.test.ts"
+    },
+    {
+      "id": "TC-163",
+      "req": "FR5.6",
+      "feature": "Group chat",
+      "scenario": "My groups shows how many group messages from others are unread, and the count clears when the chat is opened (US5.5)",
+      "type": "Positive",
+      "pre": "Two members in a group; messages from the other member",
+      "steps": [
+        "Send messages as one member",
+        "Open My groups as the other member",
+        "Open the chat",
+        "Send a new message that an admin then hides"
+      ],
+      "data": "Messages",
+      "expected": "The count counts only others' visible messages since the chat was last opened; opening the chat clears it; own and hidden messages are not counted; an empty poll does not clear it",
+      "actual": "Automated run, 5 Dec 2026, branch feature/US5.5-group-chat (on develop f21b8a3), local PostgreSQL 18: all tests passed in tests/integration/group-chat.test.ts (11 tests).",
+      "result": "Pass",
+      "automated": "tests/integration/group-chat.test.ts"
+    },
+    {
+      "id": "TC-164",
+      "req": "FR5.6",
+      "feature": "Group chat",
+      "scenario": "The group chat shows each message with the sender's name and time, newest at the bottom (US5.5)",
+      "type": "Positive",
+      "pre": "Signed in as a member; the Chat tab is open",
+      "steps": [
+        "Read the messages",
+        "Send a message"
+      ],
+      "data": "Group messages",
+      "expected": "Names and times are shown, the order is oldest first, and a sent message appears at once",
+      "actual": "Automated run, 5 Dec 2026, branch feature/US5.5-group-chat (on develop f21b8a3), local PostgreSQL 18: all tests passed in tests/unit/group-chat.test.tsx (7 tests).",
+      "result": "Pass",
+      "automated": "tests/unit/group-chat.test.tsx"
+    },
+    {
+      "id": "TC-165",
+      "req": "FR5.6",
+      "feature": "Group chat",
+      "scenario": "The Chat tab refuses a message over 2,000 characters before sending, and shows the server's refusal (US5.5)",
+      "type": "Negative",
+      "pre": "Signed in as a member; the Chat tab is open",
+      "steps": [
+        "Paste 2,001 characters and send",
+        "Send a message when the server refuses it"
+      ],
+      "data": "Long text",
+      "expected": "The page shows 'at most 2,000 characters' and sends nothing; a server refusal is shown on the page",
+      "actual": "Automated run, 5 Dec 2026, branch feature/US5.5-group-chat (on develop f21b8a3), local PostgreSQL 18: all tests passed in tests/unit/group-chat.test.tsx (7 tests).",
+      "result": "Pass",
+      "automated": "tests/unit/group-chat.test.tsx"
+    },
+    {
+      "id": "TC-166",
+      "req": "FR5.6",
+      "feature": "Group chat",
+      "scenario": "The Chat tab polls for new messages and does not repeat old ones (US5.5)",
+      "type": "Positive",
+      "pre": "Signed in as a member; the Chat tab is open",
+      "steps": [
+        "Wait for the next poll"
+      ],
+      "data": "One new message from another member",
+      "expected": "The new message appears without reloading and the earlier messages are not repeated",
+      "actual": "Automated run, 5 Dec 2026, branch feature/US5.5-group-chat (on develop f21b8a3), local PostgreSQL 18: all tests passed in tests/unit/group-chat.test.tsx (7 tests).",
+      "result": "Pass",
+      "automated": "tests/unit/group-chat.test.tsx"
+    },
+    {
+      "id": "TC-167",
+      "req": "FR8.2",
+      "feature": "Group chat",
+      "scenario": "A hidden group message shows as a notice, and Report is offered only on other people's visible messages (US5.5)",
+      "type": "Positive",
+      "pre": "Signed in as a member; a group message was hidden by an admin",
+      "steps": [
+        "Open the Chat tab"
+      ],
+      "data": "Hidden, own and others' messages",
+      "expected": "The hidden message reads 'Message hidden by an admin'; Report appears only on others' visible messages",
+      "actual": "Automated run, 5 Dec 2026, branch feature/US5.5-group-chat (on develop f21b8a3), local PostgreSQL 18: all tests passed in tests/unit/group-chat.test.tsx (7 tests).",
+      "result": "Pass",
+      "automated": "tests/unit/group-chat.test.tsx"
+    },
+    {
+      "id": "TC-168",
+      "req": "FR5.6",
+      "feature": "Group chat",
+      "scenario": "The group card on My groups shows the unread count (US5.5)",
+      "type": "Positive",
+      "pre": "Signed in as a member with unread group messages",
+      "steps": [
+        "Open My groups"
+      ],
+      "data": "Group with 4 unread messages",
+      "expected": "The group shows the number 4; a group with none shows no number",
+      "actual": "Automated run, 5 Dec 2026, branch feature/US5.5-group-chat (on develop f21b8a3), local PostgreSQL 18: all tests passed in tests/unit/groups-page.test.tsx (2 tests).",
+      "result": "Pass",
+      "automated": "tests/unit/groups-page.test.tsx"
+    },
+    {
+      "id": "TC-169",
+      "req": "FR4.3",
+      "feature": "Need Board",
+      "scenario": "A post by a member you are already connected to offers a Message button, and a response is refused with a clear message (US4.3)",
+      "type": "Negative",
+      "pre": "Signed in; the author is an accepted connection; another post is by a stranger",
+      "steps": [
+        "Open the Need Board",
+        "Look at the post by the connection and the post by the stranger",
+        "Try to respond to the connection's post through the API"
+      ],
+      "data": "Two posts",
+      "expected": "The connection's post carries the chat to open and the board shows Message instead of Respond; the stranger's post still shows Respond; a response is refused with 409 and nothing is saved",
+      "actual": "Automated run, 5 Dec 2026, branch fix/bug-sweep, local PostgreSQL 18: all tests passed in tests/integration/post-responses.test.ts (8 tests). The walkthrough also opened the chat from the Message button at desktop and phone size.",
+      "result": "Pass",
+      "automated": "tests/integration/post-responses.test.ts"
+    },
+    {
+      "id": "TC-170",
+      "req": "FR1.2",
+      "feature": "Register",
+      "scenario": "The agreement checkbox is tied to its words (US1.2)",
+      "type": "Positive",
+      "pre": "The Register page is open",
+      "steps": [
+        "Find the checkbox by its name",
+        "Click the words next to it"
+      ],
+      "data": "I agree to the community rules",
+      "expected": "The checkbox has a name and clicking the words ticks it",
+      "actual": "Automated run, 5 Dec 2026, branch fix/bug-sweep: all tests passed in tests/unit/register-page.test.tsx (1 test).",
+      "result": "Pass",
+      "automated": "tests/unit/register-page.test.tsx"
+    },
+    {
+      "id": "TC-171",
+      "req": "NFR13",
+      "feature": "Walkthroughs",
+      "scenario": "Every user story can be used through visible buttons and links, at desktop size and at phone size, with no browser errors and no sideways scrolling",
+      "type": "Positive",
+      "pre": "A throwaway local database and throwaway sign-in accounts",
+      "steps": [
+        "Run the walkthrough suite"
+      ],
+      "data": "24 walkthrough tests at 2 sizes",
+      "expected": "Every walkthrough reaches its end; no unexpected console error, page error, failed request or HTTP error; no page is wider than the screen",
+      "actual": "Local run, 5 Dec 2026, branch fix/bug-sweep: 48 runs, 47 passed at the first try and 1 passed on retry (flaky; see defect D7 in the Sprint 2 test results).",
+      "result": "Pass",
+      "automated": "tests/walkthrough"
     }
   ]
 }
