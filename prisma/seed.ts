@@ -11,7 +11,7 @@
 import { createHash } from "node:crypto";
 import { config } from "dotenv";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient, Role, VerificationMethod } from "../lib/generated/prisma/client";
+import { Gender, PrismaClient, Role, VerificationMethod } from "../lib/generated/prisma/client";
 import { ALUMNI_FIELDS as FIELDS, DEPARTMENTS, PROGRAMMES } from "../lib/constants/academics";
 
 config({ path: ".env.local", quiet: true });
@@ -93,6 +93,17 @@ const FIRST_NAMES = [
   "Omar", "Hira", "Danish", "Mahnoor", "Saad", "Iqra", "Fahad", "Areeba", "Taha", "Noor",
   "Rayan", "Anaya", "Shayan", "Laiba", "Zaid", "Eman", "Faizan", "Alina", "Hasan", "Rida",
 ];
+/** Women's first names in the list above (every other name); the rest are men's. */
+const FEMALE_NAMES = new Set(["Sara", "Ayesha", "Fatima", "Zainab", "Maryam", "Hira", "Mahnoor", "Iqra", "Areeba", "Noor", "Anaya", "Laiba", "Eman", "Alina", "Rida"]);
+/** Demo members who chose nothing, or N/A, so every gender filter option and the "not set" case show up (FR1.11, FR2.4). */
+const NO_GENDER = new Set([6, 19, 33, 52]);
+const GENDER_NA = new Set([12, 45]);
+/** Gender of demo member number i: from the first name, with a few left unset and a few N/A. No random numbers, so the other demo data stays the same. */
+function demoGender(i: number, first: string): Gender | null {
+  if (NO_GENDER.has(i)) return null;
+  if (GENDER_NA.has(i)) return Gender.NA;
+  return FEMALE_NAMES.has(first) ? Gender.FEMALE : Gender.MALE;
+}
 const LAST_NAMES = [
   "Khan", "Raza", "Siddiqui", "Qureshi", "Sheikh", "Malik", "Ahmed", "Hussain", "Baig", "Mirza",
   "Farooqui", "Hashmi", "Abbasi", "Chaudhry", "Jafri", "Rizvi", "Ansari", "Memon", "Shah", "Zaidi",
@@ -135,6 +146,7 @@ async function seedMembers(count: number, courses: { id: string }[], skills: { i
     const name = `${first} ${last}`;
     const email = `${first}.${last}.${i + 1}@demo.iba-connect.test`.toLowerCase();
     const id = stableUuid(email);
+    const gender = demoGender(i, first);
     const isAlumnus = rand() < 0.25;
     const batch = isAlumnus ? thisYear - 5 - Math.floor(rand() * 10) : thisYear - Math.floor(rand() * 4);
     const advising = !isAlumnus && batch <= thisYear - 2 && rand() < 0.5;
@@ -142,11 +154,13 @@ async function seedMembers(count: number, courses: { id: string }[], skills: { i
 
     await db.user.upsert({
       where: { id },
-      update: {},
+      // Running the seed again fills in the gender of members that already exist
+      update: { gender },
       create: {
         id,
         email,
         name,
+        gender,
         role: isAlumnus ? Role.ALUMNUS : Role.STUDENT,
         verificationMethod: isAlumnus ? VerificationMethod.ALUMNI_LIST : VerificationMethod.MICROSOFT,
         batch,

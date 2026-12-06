@@ -3,7 +3,7 @@
 \usepackage{tikz}
 \usepackage{pdfpages}
 \usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
-\docinfo{Architecture and Data Model}{1.1}{5 Dec 2026}
+\docinfo{Architecture and Data Model}{1.1}{6 Dec 2026}
 
 \tikzset{
   box/.style={draw=mid, rounded corners=2pt, fill=white, align=center, font=\small, minimum height=8mm, inner sep=4pt},
@@ -126,6 +126,11 @@ Message & Chat messages, only within accepted connections; \texttt{readAt} drive
 Block & One member blocking another.\\
 Post, PostResponse & Need Board posts (open until closed or 14 days) and responses, each linked to the connection request it opened.\\
 AdminAction, RateLimitHit & Audit trail of admin actions; counters for rate limits.\\
+Group, GroupMember & Study and project groups (Sprint 2). A group has one stored invite link that admins can copy, regenerate or turn off. \texttt{GroupMember} holds the member's role (admin or member) and \texttt{lastReadAt}, which drives the group chat unread count.\\
+GroupFile & Files shared in a group, kept in the private \texttt{group-files} bucket. \texttt{readyAt} is set only after the real file type is checked.\\
+GroupMessage & Group chat messages (max 2,000 characters), only for current members. \texttt{hiddenAt} is set when an admin hides a message.\\
+Report, Warning & Reports on a profile, message, group message, post, file or group, and the admin's decision. A warning is shown to the member at their next sign-in.\\
+EmailOutbox & Emails waiting to be sent (connection requests), retried by the daily job.\\
 \bottomrule
 \end{tabularx}
 
@@ -135,6 +140,7 @@ Every pull request runs lint, type-check, unit tests (Vitest), integration tests
 \section*{Revision history}
 \begin{revisions}
 1.0 & 18 Nov 2026 & Ahmed Abdul Rahim & First version, matching the Sprint 1 implementation.\\
+1.1 & 6 Dec 2026 & Ahmed Abdul Rahim & Sprint 2: groups, group files, group chat, reports and warnings added to the data model and the ERD; quizzes removed.\\
 \end{revisions}
 
 % The ERD keeps its own A4 landscape page

@@ -4,6 +4,23 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-06
+
+Fixes for five bugs the team found in manual testing.
+
+### Added
+- **Community rules page** at `/rules`. It is public, so it opens without signing in. On Register, "community rules" is now a link that opens it in a new tab and keeps the form. The warning page links to it too.
+- **Edit profile** button next to your name on your own profile, and an Edit profile item in the account menu.
+- **Password rules** are listed under the password field on Register, Reset password, Settings (change password) and the alumni sign-up. Each rule gets a tick when it is met.
+
+### Fixed
+- The Messages badge now goes down after you read a chat, without a reload.
+- An expired or wrong password reset link now opens Forgot password with a clear message, so you can ask for a new link. Before, it opened the sign-up verification page.
+- Register no longer refuses some special characters (for example `#` and `+`) that the server accepts.
+
+### Database
+- No database change. No new environment variables.
+
 ## [0.3.0] - 2026-12-06
 
 Group chat, a bug sweep, and walkthrough tests.
