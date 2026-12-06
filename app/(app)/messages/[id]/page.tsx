@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChatThread } from "@/components/messages/chat-thread";
 import { ConversationList } from "@/components/messages/conversation-list";
+import { RefreshOnRestore } from "@/components/layout/refresh-on-restore";
 import { ApiError } from "@/lib/api/errors";
 import { requireCompletedProfile } from "@/lib/auth/pages";
 import { POLL_INTERVAL_MS, getConversation, listConversationMessages, listConversations, markRead } from "@/lib/services/messages";
@@ -44,22 +45,25 @@ export default async function ChatPage({ params }: PageProps<"/messages/[id]">) 
   const avatars = await avatarUrls([conversation.other.avatarPath, ...conversations.map((c) => c.avatarPath)]);
 
   return (
-    <div className="grid overflow-hidden rounded-xl border bg-background md:grid-cols-[18rem_1fr]">
-      <div className="hidden max-h-[calc(100dvh-8.5rem)] overflow-y-auto border-r md:block">
-        <h2 className="border-b px-3 py-3 text-lg font-bold">Chats</h2>
-        <ConversationList conversations={conversations} activeId={id} avatars={avatars} />
+    <>
+      <RefreshOnRestore refreshOnMount />
+      <div className="grid overflow-hidden rounded-xl border bg-background md:grid-cols-[18rem_1fr]">
+        <div className="hidden max-h-[calc(100dvh-8.5rem)] overflow-y-auto border-r md:block">
+          <h2 className="border-b px-3 py-3 text-lg font-bold">Chats</h2>
+          <ConversationList conversations={conversations} activeId={id} avatars={avatars} />
+        </div>
+        <ChatThread
+          connectionId={id}
+          note={conversation.note}
+          requestedByMe={conversation.requestedByMe}
+          initialMessages={messages}
+          pollMs={POLL_INTERVAL_MS}
+          other={{
+            ...conversation.other,
+            avatarUrl: conversation.other.avatarPath ? (avatars.get(conversation.other.avatarPath) ?? null) : null,
+          }}
+        />
       </div>
-      <ChatThread
-        connectionId={id}
-        note={conversation.note}
-        requestedByMe={conversation.requestedByMe}
-        initialMessages={messages}
-        pollMs={POLL_INTERVAL_MS}
-        other={{
-          ...conversation.other,
-          avatarUrl: conversation.other.avatarPath ? (avatars.get(conversation.other.avatarPath) ?? null) : null,
-        }}
-      />
-    </div>
+    </>
   );
 }
