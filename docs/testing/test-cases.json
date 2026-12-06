@@ -2872,6 +2872,401 @@
       "actual": "Local run, 5 Dec 2026, branch fix/bug-sweep: 48 runs, 47 passed at the first try and 1 passed on retry (flaky; see defect D7 in the Sprint 2 test results).",
       "result": "Pass",
       "automated": "tests/walkthrough"
+    },
+    {
+      "id": "TC-172",
+      "req": "FR3.6",
+      "feature": "Unread badge",
+      "scenario": "The Messages badge goes down after the chat is read, without a reload (BUG-5)",
+      "type": "Positive",
+      "pre": "Two connected members; one has one unread message",
+      "steps": [
+        "Reload the page and see the badge on Messages",
+        "Open Messages and open the unread chat",
+        "Click Dashboard, then Messages"
+      ],
+      "data": "One message: Are you free tomorrow?",
+      "expected": "The badge shows 1 before the chat is opened; after reading it is gone on Dashboard and on Messages, with no reload",
+      "actual": "Automated run, 6 Dec 2026, branch fix/team-testing-bugs, local PostgreSQL 18: walkthrough 11 (BUG-5), desktop and phone size, passed. The fix is by Ahsan Haris (PR #72).",
+      "result": "Pass",
+      "automated": "tests/walkthrough/11-team-bugs.spec.ts"
+    },
+    {
+      "id": "TC-173",
+      "req": "FR3.6",
+      "feature": "Unread badge",
+      "scenario": "No badge is shown when there is nothing unread (BUG-5)",
+      "type": "Negative",
+      "pre": "Two connected members with no unread message",
+      "steps": [
+        "Open the Dashboard"
+      ],
+      "data": "-",
+      "expected": "No badge on Messages",
+      "actual": "Automated run, 6 Dec 2026, branch fix/team-testing-bugs, local PostgreSQL 18: walkthrough 11 (BUG-5), desktop and phone size, passed (checked before the message is sent and again after it is read).",
+      "result": "Pass",
+      "automated": "tests/walkthrough/11-team-bugs.spec.ts"
+    },
+    {
+      "id": "TC-174",
+      "req": "FR1.4",
+      "feature": "Edit profile",
+      "scenario": "Your own profile has an Edit profile button next to your name (BUG-6)",
+      "type": "Positive",
+      "pre": "Signed in with a finished profile",
+      "steps": [
+        "Open My profile",
+        "Click Edit profile next to the name"
+      ],
+      "data": "-",
+      "expected": "The button opens the Edit profile page",
+      "actual": "Automated run, 6 Dec 2026, branch fix/team-testing-bugs, local PostgreSQL 18: tests/unit/profile-view.test.tsx passed (1 test); walkthrough 11 (BUG-6) passed at desktop and phone size.",
+      "result": "Pass",
+      "automated": "tests/unit/profile-view.test.tsx"
+    },
+    {
+      "id": "TC-175",
+      "req": "FR1.4",
+      "feature": "Edit profile",
+      "scenario": "The account menu has Edit profile under My profile (BUG-6)",
+      "type": "Positive",
+      "pre": "Signed in",
+      "steps": [
+        "Open the account menu",
+        "Click Edit profile"
+      ],
+      "data": "-",
+      "expected": "Edit profile is listed just under My profile and opens the Edit profile page",
+      "actual": "Automated run, 6 Dec 2026, branch fix/team-testing-bugs, local PostgreSQL 18: tests/unit/account-menu.test.tsx passed (1 test); walkthrough 11 (BUG-6) passed at desktop and phone size.",
+      "result": "Pass",
+      "automated": "tests/unit/account-menu.test.tsx"
+    },
+    {
+      "id": "TC-176",
+      "req": "FR1.4",
+      "feature": "Edit profile",
+      "scenario": "Another member's profile has no Edit profile button (BUG-6)",
+      "type": "Negative",
+      "pre": "Signed in; another member's profile is open",
+      "steps": [
+        "Open another member's profile"
+      ],
+      "data": "-",
+      "expected": "No Edit profile button and no edit link",
+      "actual": "Automated run, 6 Dec 2026, branch fix/team-testing-bugs, local PostgreSQL 18: tests/unit/profile-view.test.tsx passed (1 test); walkthrough 11 (BUG-6) passed at desktop and phone size.",
+      "result": "Pass",
+      "automated": "tests/unit/profile-view.test.tsx"
+    },
+    {
+      "id": "TC-177",
+      "req": "FR1.2",
+      "feature": "Community rules",
+      "scenario": "The community rules page lists the rules and is public (BUG-7)",
+      "type": "Positive",
+      "pre": "Not signed in",
+      "steps": [
+        "Open /rules"
+      ],
+      "data": "-",
+      "expected": "Seven rules and what happens if rules are broken are shown; the page needs no sign-in",
+      "actual": "Automated run, 6 Dec 2026, branch fix/team-testing-bugs, local PostgreSQL 18: tests/unit/rules-page.test.tsx passed (1 test); walkthrough 11 (BUG-7) opened the page signed out (new tab from Register) and signed in, at desktop and phone size.",
+      "result": "Pass",
+      "automated": "tests/unit/rules-page.test.tsx"
+    },
+    {
+      "id": "TC-178",
+      "req": "FR1.2",
+      "feature": "Register",
+      "scenario": "community rules on Register is a link that opens the rules in a new tab and keeps the form (BUG-7)",
+      "type": "Positive",
+      "pre": "The Register page is open with the name filled in",
+      "steps": [
+        "Click community rules next to the checkbox",
+        "Close the new tab"
+      ],
+      "data": "-",
+      "expected": "The rules open in a new tab; the form keeps what was typed; clicking the link does not tick the box; clicking the words ticks it",
+      "actual": "Automated run, 6 Dec 2026, branch fix/team-testing-bugs, local PostgreSQL 18: tests/unit/register-page.test.tsx passed (4 tests in the file); walkthrough 11 (BUG-7) passed at desktop and phone size.",
+      "result": "Pass",
+      "automated": "tests/unit/register-page.test.tsx"
+    },
+    {
+      "id": "TC-179",
+      "req": "FR1.2",
+      "feature": "Register",
+      "scenario": "Sign-up is refused when the community rules are not agreed (BUG-7)",
+      "type": "Negative",
+      "pre": "The Register page is filled in correctly; the box is not ticked",
+      "steps": [
+        "Click Create account"
+      ],
+      "data": "Valid name, email and password",
+      "expected": "The message You must agree to the community rules is shown and nothing is sent to the server",
+      "actual": "Automated run, 6 Dec 2026, branch fix/team-testing-bugs, local PostgreSQL 18: tests/unit/register-page.test.tsx passed.",
+      "result": "Pass",
+      "automated": "tests/unit/register-page.test.tsx"
+    },
+    {
+      "id": "TC-180",
+      "req": "FR1.2",
+      "feature": "Reset link",
+      "scenario": "An expired password reset link opens Forgot password with a clear message (BUG-8)",
+      "type": "Negative",
+      "pre": "A reset link whose token has expired",
+      "steps": [
+        "Open the link"
+      ],
+      "data": "type=recovery, token expired",
+      "expected": "Redirect to /forgot-password?error=expired; the page says This reset link has expired. Enter your email to get a new one.",
+      "actual": "Automated run, 6 Dec 2026, branch fix/team-testing-bugs, local PostgreSQL 18: tests/integration/auth-routes.test.ts passed (18 tests in the file); tests/unit/forgot-password-page.test.tsx passed; walkthrough 11 (BUG-8) opened a link with a wrong token and reached Forgot password at desktop and phone size.",
+      "result": "Pass",
+      "automated": "tests/integration/auth-routes.test.ts"
+    },
+    {
+      "id": "TC-181",
+      "req": "FR1.2",
+      "feature": "Reset link",
+      "scenario": "A reset link that is not valid, or has no token, opens Forgot password with a clear message (BUG-8)",
+      "type": "Negative",
+      "pre": "A reset link that was copied wrong or has no token",
+      "steps": [
+        "Open the link"
+      ],
+      "data": "type=recovery, bad token or no token",
+      "expected": "Redirect to /forgot-password?error=invalid; the page says This reset link is not valid. Enter your email to get a new one.",
+      "actual": "Automated run, 6 Dec 2026, branch fix/team-testing-bugs, local PostgreSQL 18: tests/integration/auth-routes.test.ts passed; tests/unit/forgot-password-page.test.tsx passed.",
+      "result": "Pass",
+      "automated": "tests/integration/auth-routes.test.ts"
+    },
+    {
+      "id": "TC-182",
+      "req": "FR1.2",
+      "feature": "Reset link",
+      "scenario": "A good reset link still opens Reset password, and sign-up links keep their behaviour (BUG-8)",
+      "type": "Positive",
+      "pre": "A good reset link; an expired sign-up link",
+      "steps": [
+        "Open the reset link",
+        "Open the expired sign-up link"
+      ],
+      "data": "type=recovery (good); type=signup (expired)",
+      "expected": "The good link goes to /reset-password; the expired sign-up link goes to /verify?error=expired",
+      "actual": "Automated run, 6 Dec 2026, branch fix/team-testing-bugs, local PostgreSQL 18: tests/integration/auth-routes.test.ts passed; walkthrough 11 (BUG-8) checked that a wrong sign-up link still opens the verify page.",
+      "result": "Pass",
+      "automated": "tests/integration/auth-routes.test.ts"
+    },
+    {
+      "id": "TC-183",
+      "req": "FR1.2",
+      "feature": "Password rules",
+      "scenario": "Register shows the password rules from the start and ticks each one as it is met (BUG-9)",
+      "type": "Positive",
+      "pre": "The Register page is open",
+      "steps": [
+        "Look under the password field",
+        "Type Abcdef1!"
+      ],
+      "data": "Abcdef1!",
+      "expected": "Six rules are listed, none ticked at first; all six are ticked for Abcdef1!",
+      "actual": "Automated run, 6 Dec 2026, branch fix/team-testing-bugs, local PostgreSQL 18: tests/unit/register-page.test.tsx passed; walkthrough 11 (BUG-9) passed at desktop and phone size.",
+      "result": "Pass",
+      "automated": "tests/unit/register-page.test.tsx"
+    },
+    {
+      "id": "TC-184",
+      "req": "FR1.2",
+      "feature": "Password rules",
+      "scenario": "Each rule is ticked only when the password meets it (BUG-9)",
+      "type": "Negative",
+      "pre": "-",
+      "steps": [
+        "Check the rules for an empty password, abc and ABCDEFGH"
+      ],
+      "data": "empty, abc, ABCDEFGH",
+      "expected": "Empty: none ticked. abc: only lowercase and no spaces. ABCDEFGH: only length, uppercase and no spaces",
+      "actual": "Automated run, 6 Dec 2026, branch fix/team-testing-bugs, local PostgreSQL 18: tests/unit/password-rules.test.tsx passed (4 tests in the file).",
+      "result": "Pass",
+      "automated": "tests/unit/password-rules.test.tsx"
+    },
+    {
+      "id": "TC-185",
+      "req": "FR1.2",
+      "feature": "Password rules",
+      "scenario": "A space breaks the no spaces rule (BUG-9)",
+      "type": "Negative",
+      "pre": "-",
+      "steps": [
+        "Check the rules for a password with a space"
+      ],
+      "data": "Abcdef1! x",
+      "expected": "The no spaces rule is not ticked and the password does not meet the rules",
+      "actual": "Automated run, 6 Dec 2026, branch fix/team-testing-bugs, local PostgreSQL 18: tests/unit/password-rules.test.tsx passed; walkthrough 11 (BUG-9) passed at desktop and phone size.",
+      "result": "Pass",
+      "automated": "tests/unit/password-rules.test.tsx"
+    },
+    {
+      "id": "TC-186",
+      "req": "FR1.2",
+      "feature": "Password rules",
+      "scenario": "The rules shown agree with the server check (BUG-9)",
+      "type": "Positive",
+      "pre": "-",
+      "steps": [
+        "Compare the shown rules with the server schema for 11 passwords"
+      ],
+      "data": "Empty, short, no upper, no lower, no number, no symbol, #, ~, space, a good password",
+      "expected": "For every password the rules say all met only when the server accepts it",
+      "actual": "Automated run, 6 Dec 2026, branch fix/team-testing-bugs, local PostgreSQL 18: tests/unit/password-rules.test.tsx passed.",
+      "result": "Pass",
+      "automated": "tests/unit/password-rules.test.tsx"
+    },
+    {
+      "id": "TC-187",
+      "req": "FR1.2",
+      "feature": "Password rules",
+      "scenario": "A screen reader hears whether each rule is done (BUG-9)",
+      "type": "Positive",
+      "pre": "-",
+      "steps": [
+        "Show the rules list for an empty and a good password"
+      ],
+      "data": "-",
+      "expected": "The list is named Password rules with six items; each item says done or not done yet",
+      "actual": "Automated run, 6 Dec 2026, branch fix/team-testing-bugs, local PostgreSQL 18: tests/unit/password-rules.test.tsx passed.",
+      "result": "Pass",
+      "automated": "tests/unit/password-rules.test.tsx"
+    },
+    {
+      "id": "TC-188",
+      "req": "FR1.4",
+      "feature": "Password rules",
+      "scenario": "Alumni sign-up shows the password rules and refuses a password that breaks them (BUG-9)",
+      "type": "Negative",
+      "pre": "The alumni verification page is open",
+      "steps": [
+        "Type alllowercase as the password and again to confirm",
+        "Click Verify and create account"
+      ],
+      "data": "alllowercase",
+      "expected": "Lowercase is ticked and uppercase is not; the message Password does not meet all the rules is shown and nothing is sent",
+      "actual": "Automated run, 6 Dec 2026, branch fix/team-testing-bugs, local PostgreSQL 18: tests/unit/alumni-form.test.tsx passed (5 tests in the file).",
+      "result": "Pass",
+      "automated": "tests/unit/alumni-form.test.tsx"
+    },
+    {
+      "id": "TC-189",
+      "req": "FR1.2",
+      "feature": "Password rules",
+      "scenario": "Settings shows the password rules under the new password (BUG-9)",
+      "type": "Positive",
+      "pre": "Signed in; Settings is open",
+      "steps": [
+        "Type a new password"
+      ],
+      "data": "Pass1!aaaa",
+      "expected": "Six rules are listed and all are ticked for the good password",
+      "actual": "Automated run, 6 Dec 2026, branch fix/team-testing-bugs, local PostgreSQL 18: tests/unit/change-password-form.test.tsx passed; walkthrough 11 (BUG-9) passed at desktop and phone size.",
+      "result": "Pass",
+      "automated": "tests/unit/change-password-form.test.tsx"
+    },
+    {
+      "id": "TC-190",
+      "req": "FR8.3",
+      "feature": "Warnings",
+      "scenario": "The warning page links to the community rules (BUG-7)",
+      "type": "Positive",
+      "pre": "Signed in with an unread warning",
+      "steps": [
+        "Open the warning page"
+      ],
+      "data": "-",
+      "expected": "The words community rules are a link to /rules that opens in a new tab",
+      "actual": "Automated run, 6 Dec 2026, branch fix/team-testing-bugs, local PostgreSQL 18: tests/unit/warnings-page.test.tsx passed (1 test).",
+      "result": "Pass",
+      "automated": "tests/unit/warnings-page.test.tsx"
+    },
+    {
+      "id": "TC-191",
+      "req": "FR1.2",
+      "feature": "Forgot password",
+      "scenario": "Forgot password says the link has expired when it arrives with error=expired (BUG-8)",
+      "type": "Positive",
+      "pre": "-",
+      "steps": [
+        "Open /forgot-password?error=expired"
+      ],
+      "data": "-",
+      "expected": "The message This reset link has expired. Enter your email to get a new one. is shown above the form",
+      "actual": "Automated run, 6 Dec 2026, branch fix/team-testing-bugs, local PostgreSQL 18: tests/unit/forgot-password-page.test.tsx passed (3 tests in the file).",
+      "result": "Pass",
+      "automated": "tests/unit/forgot-password-page.test.tsx"
+    },
+    {
+      "id": "TC-192",
+      "req": "FR1.2",
+      "feature": "Forgot password",
+      "scenario": "Forgot password says the link is not valid when it arrives with error=invalid (BUG-8)",
+      "type": "Negative",
+      "pre": "-",
+      "steps": [
+        "Open /forgot-password?error=invalid"
+      ],
+      "data": "-",
+      "expected": "The message This reset link is not valid. Enter your email to get a new one. is shown above the form",
+      "actual": "Automated run, 6 Dec 2026, branch fix/team-testing-bugs, local PostgreSQL 18: tests/unit/forgot-password-page.test.tsx passed.",
+      "result": "Pass",
+      "automated": "tests/unit/forgot-password-page.test.tsx"
+    },
+    {
+      "id": "TC-193",
+      "req": "FR1.2",
+      "feature": "Forgot password",
+      "scenario": "Forgot password shows no message when it is opened normally or with an unknown error (BUG-8)",
+      "type": "Negative",
+      "pre": "-",
+      "steps": [
+        "Open /forgot-password",
+        "Open /forgot-password?error=something"
+      ],
+      "data": "-",
+      "expected": "No message is shown in both cases",
+      "actual": "Automated run, 6 Dec 2026, branch fix/team-testing-bugs, local PostgreSQL 18: tests/unit/forgot-password-page.test.tsx passed.",
+      "result": "Pass",
+      "automated": "tests/unit/forgot-password-page.test.tsx"
+    },
+    {
+      "id": "TC-195",
+      "req": "FR1.2",
+      "feature": "Password rules",
+      "scenario": "Reset password shows the password rules and refuses a password that breaks them (BUG-9)",
+      "type": "Negative",
+      "pre": "The Reset password page is open (after a good reset link)",
+      "steps": [
+        "Type alllowercase twice",
+        "Click Save new password",
+        "Type Abcdef1!"
+      ],
+      "data": "alllowercase; Abcdef1!",
+      "expected": "Lowercase is ticked and number is not; the message Password does not meet all the rules is shown and nothing is sent; Abcdef1! ticks all six rules",
+      "actual": "Automated run, 6 Dec 2026, branch fix/team-testing-bugs: tests/unit/reset-password-page.test.tsx passed (1 test). The page was not opened with a real reset link.",
+      "result": "Pass",
+      "automated": "tests/unit/reset-password-page.test.tsx"
+    },
+    {
+      "id": "TC-194",
+      "req": "NFR13",
+      "feature": "Walkthroughs",
+      "scenario": "The whole walkthrough suite, with the bug-fix steps, passes at desktop and phone size",
+      "type": "Positive",
+      "pre": "A throwaway local database and throwaway sign-in accounts",
+      "steps": [
+        "Run the walkthrough suite"
+      ],
+      "data": "31 walkthrough tests at 2 sizes",
+      "expected": "Every walkthrough reaches its end; no unexpected console error, page error, failed request or HTTP error",
+      "actual": "Local run, 6 Dec 2026, branch fix/team-testing-bugs: npm run test:walk, 31 walkthrough tests at desktop and phone size (62 runs), all 62 passed at the first try, none flaky. 14 of the runs are the new bug-fix tests (BUG-5 to BUG-9). Walkthrough run is reported in the Sprint 2 test results.",
+      "result": "Pass",
+      "automated": "tests/walkthrough"
     }
   ]
 }
