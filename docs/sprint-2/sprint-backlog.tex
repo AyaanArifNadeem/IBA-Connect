@@ -1,15 +1,15 @@
 \documentclass[10pt,a4paper]{article}
 \usepackage{ibaconnect}
-\docinfo{Sprint 2 Backlog}{1.1}{6 Dec 2026}
+\docinfo{Sprint 2 Backlog}{1.2}{6 Dec 2026}
 
 \newcommand{\tasks}[1]{\begin{minipage}[t]{\linewidth}\begin{itemize}[leftmargin=10pt,label=--,topsep=0pt,partopsep=0pt,itemsep=0pt,parsep=0pt]#1\end{itemize}\vspace{2pt}\end{minipage}}
 
 \begin{document}
 \makedoctitle
 
-\textbf{Sprint 2:} 25 Nov -- 6 Dec 2026 \quad \textbf{Features:} F5, F6, F7 (documents), F8, and the gender filter \quad \textbf{Planned: 66 points (proposed)}
+\textbf{Sprint 2:} 25 Nov -- 6 Dec 2026 \quad \textbf{Features:} F5, F6, F7 (documents), F8, and the gender filter \quad \textbf{Planned: 69 points (proposed)}
 
-This backlog lists every Sprint 2 item. Each item has its own branch and pull request into \texttt{develop}, merged only when the checks pass. Points are the Technical Lead's proposals until the team confirms them. \textbf{Status} comes from the pull requests. Everything here is live in release v0.3.0 (6 Dec 2026).
+This backlog lists every Sprint 2 item. Each item has its own branch and pull request into \texttt{develop}, merged only when the checks pass. Points are the Technical Lead's proposals until the team confirms them. \textbf{Status} comes from the pull requests. Items 1 to 11 are live in release v0.3.0 (6 Dec 2026). Item 12 is in release v0.3.1.
 
 \section*{Backlog items}
 {\small
@@ -37,9 +37,10 @@ This backlog lists every Sprint 2 item. Each item has its own branch and pull re
 10 & US5.5 Group chat (FR5.6) & \tasks{\item Group messages: text, 2,000 characters, polling, members only \item Chat tab; unread count on My groups \item Report a group message; the admin can hide it \item Tests and manual} & 5 & Ahmed Abdul Rahim & Merged (\#65)\\
 \featrow{6}{Quality}
 11 & Bug sweep and walkthrough tests & \tasks{\item 24 walkthrough tests, each at desktop and phone size \item Fix replying to a post by a connected member \item Fix the register checkbox label \item Test results and bug list \item Gender on the demo members, so the gender filter shows people (\#70)} & 3 & Ahmed Abdul Rahim & Merged (\#66, \#70)\\
+12 & Bug fixes from team testing (BUG-5 to BUG-9) & \tasks{\item BUG-5 unread badge did not go down after reading (fixed by Ahsan Haris, \#72; walkthrough test added) \item BUG-6 Edit profile button on your profile and in the account menu \item BUG-7 public Community rules page, linked from Register and from warnings \item BUG-8 expired or wrong reset link opens Forgot password with a clear message \item BUG-9 password rules shown under every password field, ticked as they are met \item Tests, test cases and manual} & 3 & Ahmed Abdul Rahim (BUG-5: Ahsan Haris) & Merged (\#73)\\
 \end{longtable}}
 
-\textbf{Total (proposed): 66 points.} Items 1 to 11 are all the work for this sprint. The hotfix (item 9), the group chat (item 10) and the bug sweep (item 11) were added after the sprint started. All of it was released in v0.3.0 on 6 Dec 2026.
+\textbf{Total (proposed): 69 points.} Items 1 to 12 are all the work for this sprint. The hotfix (item 9), the group chat (item 10), the bug sweep (item 11) and the bug fixes from team testing (item 12) were added after the sprint started. Items 1 to 11 were released in v0.3.0 on 6 Dec 2026. Item 12 is released in v0.3.1.
 
 \section*{Related documents}
 \begin{itemize}
