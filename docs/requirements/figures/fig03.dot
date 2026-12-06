@@ -1,0 +1,76 @@
+// Use cases: groups, resources, alumni features and moderation (figure 3 of the stories document).
+// Source of fig03.png. Render with Graphviz (for example @hpcc-js/wasm-graphviz, as scripts/erd.mjs does) and save as a PNG. Black on white.
+digraph usecases3 {
+  graph [rankdir=LR, fontname="Helvetica", fontsize=22, nodesep=0.28, ranksep=1.6, pad=0.3, splines=true, ordering=out, bgcolor="white"];
+  node  [fontname="Helvetica", fontsize=15, color="black", fontcolor="black"];
+  edge  [fontname="Helvetica", fontsize=12, color="black", fontcolor="black", arrowhead=none];
+
+  // Actors
+  node [shape=box, style=filled, fillcolor="white", penwidth=1.2, margin="0.18,0.1"];
+  admin    [label="Moderator /\nAdmin"];
+  verified [label="Verified User"];
+  alumnus  [label="Alumnus"];
+  member   [label="Group Member"];
+  gadmin   [label="Group Admin\n(creator)"];
+  node [fillcolor="#e6e6e6"];
+  univ     [label="University\nAdministration"];
+
+  // Use cases
+  subgraph cluster_system {
+    label="IBA Connect"; labeljust=l; labelloc=b; style="rounded"; color="black"; penwidth=2; fontsize=22; margin=24;
+    node [shape=ellipse, style=filled, fillcolor="white", penwidth=1.2, margin="0.16,0.08"];
+
+    review   [label="Review report queue"];
+    suspend  [label="Suspend account"];
+    hide     [label="Hide / remove content"];
+    warn     [label="Warn user"];
+    codes    [label="Manage alumni codes\nand alumni list"];
+
+    creategroup [label="Create group"];
+    joingroup   [label="Join group via\ninvite link"];
+    report      [label="Report content"];
+    alfilter    [label="Filter alumni by\nfield and company"];
+
+    upload   [label="Upload resource"];
+    download [label="View / download\nresource"];
+    chatgrp  [label="Chat in group"];
+    delres   [label="Delete resource\n(soft delete)"];
+    invite   [label="Invite / add members"];
+
+    alverify [label="Verify alumni status"];
+    alfield  [label="Add field and company\nto profile"];
+  }
+
+  // Moderator / Admin
+  admin -> warn;
+  admin -> hide;
+  admin -> suspend;
+  admin -> review;
+  admin -> codes;
+  // "Review report queue" sits one column to the right; its «extend» arrows point back to the three actions
+  suspend -> review [dir=back, arrowtail=vee, style=dashed, label="«extend»"];
+  hide    -> review [dir=back, arrowtail=vee, style=dashed, label="«extend»"];
+  warn    -> review [dir=back, arrowtail=vee, style=dashed, label="«extend»"];
+
+  // Verified User
+  verified -> creategroup;
+  verified -> joingroup;
+  verified -> report;
+  verified -> alfilter;
+
+  // Alumnus (F7)
+  alumnus -> verified [arrowhead=empty];
+  alumnus -> alverify;
+  alumnus -> alfield;
+  univ -> alverify;
+
+  // Group member and admin
+  member -> verified [arrowhead=empty];
+  gadmin -> member   [arrowhead=empty];
+  member -> upload;
+  member -> download;
+  member -> chatgrp;
+  member -> delres;
+  gadmin -> delres;
+  gadmin -> invite;
+}

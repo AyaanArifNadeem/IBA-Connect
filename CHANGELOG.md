@@ -4,6 +4,29 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-06
+
+Group chat, a bug sweep, and walkthrough tests.
+
+### Added
+- **Group chat (US5.5).** Each group has a Chat tab (the tabs are now Files, Chat and Members & settings).
+  - Same rules as the private chat: text only, 2,000 characters at most, new messages by polling, each with the sender's name and time.
+  - Only current members can read or write. A member who leaves or is removed loses access at once, and a deleted group's messages are hidden.
+  - My groups shows how many messages from others you have not read.
+  - Members can report a group message. An admin can hide it, and everyone then sees "Message hidden by an admin". The action is in the audit log.
+- Walkthrough tests that use the app only through buttons and links, at desktop and phone size (`npm run test:walk`).
+
+### Changed
+- On the Need Board, a post by someone you are already connected to shows a **Message** button that opens your chat, instead of a Respond button that was refused.
+
+### Fixed
+- Replying to a Need Board post by a connected member no longer loses the reply.
+- On Register, the "I agree to the community rules" box now has its words as its label: clicking the words ticks it, and a screen reader can read it.
+
+### Database
+- One new migration, `20261207000000_create_group_chat`: a new table `GroupMessage` (with row-level security), a new `lastReadAt` column on `GroupMember`, and a new report target value `GROUP_MESSAGE`. Nothing is removed or changed.
+- No new environment variables.
+
 ## [0.2.1] - 2026-12-05
 
 Hotfix: a broken link on My groups, and a much faster site.
@@ -103,7 +126,8 @@ Sprint 1 release: features F1 to F4 of the SRS (FR1.1 to FR4.5, US1.1 to US4.5).
 ### Fixed
 - Account menu crash, sideways scrolling of the directory on phones, the empty search message, and a server error on invalid alumni emails (found by the real-backend test run).
 
-[Unreleased]: https://github.com/AyaanArifNadeem/IBA-Connect/compare/v0.2.1...develop
+[Unreleased]: https://github.com/AyaanArifNadeem/IBA-Connect/compare/v0.3.0...develop
+[0.3.0]: https://github.com/AyaanArifNadeem/IBA-Connect/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/AyaanArifNadeem/IBA-Connect/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/AyaanArifNadeem/IBA-Connect/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/AyaanArifNadeem/IBA-Connect/releases/tag/v0.1.0
