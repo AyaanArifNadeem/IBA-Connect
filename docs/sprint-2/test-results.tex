@@ -1,6 +1,6 @@
 \documentclass[10pt,a4paper]{article}
 \usepackage{ibaconnect}
-\docinfo{Sprint 2 Test Results}{1.1}{5 Dec 2026}
+\docinfo{Sprint 2 Test Results}{1.2}{6 Dec 2026}
 
 \IfFileExists{../testing/generated/test-cases.tex}{\input{../testing/generated/test-cases.tex}}{%
   \PackageError{testresults}{Run npm run docs:build (it exports test-cases.json first)}{}}
@@ -20,12 +20,16 @@ Not run & \tctwonotrun\\
 \bottomrule
 \end{tabular}
 
-\section*{Runs on 5 Dec 2026}
+\section*{Test runs (5 and 6 Dec 2026)}
 The first four runs use commit \texttt{89e3286} (\texttt{develop}, with PRs \#50 to \#56 merged). The other runs say which commit they used. Tester: Ahmed Abdul Rahim.
-\begin{tabularx}{\linewidth}{@{}l l X@{}}
+{\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.12\linewidth} >{\raggedright\arraybackslash}p{0.2\linewidth} >{\raggedright\arraybackslash}p{0.62\linewidth}@{}}
 \toprule
 \textbf{Result} & \textbf{Run} & \textbf{What was run}\\
 \midrule
+\endhead
+\bottomrule
+\endfoot
 Pass & Unit & \texttt{npm test}: 308 unit tests in 48 files, all passed.\\
 Pass & Integration & \texttt{npm run test:integration}: 296 integration tests in 40 files, all passed. They ran on a local PostgreSQL 18 database made for the test, with every project migration applied. File storage is replaced by a fake in these tests.\\
 Pass & Type check and lint & \texttt{npm run typecheck} and \texttt{npm run lint}.\\
@@ -42,8 +46,8 @@ Pass & Production database, v0.3.0 & With the owner's approval, \texttt{prisma m
 Pass & Real backend, v0.3.0 & Local production build of \texttt{release/v0.3.0} run against the production Supabase project: \texttt{npm run test:e2e:real}. 72 tests: 71 passed, 1 skipped (TC-004, it sends an email). Email was switched off. New group chat tests: members send and read messages with sender names, blank and 2,001-character messages are refused and exactly 2,000 is accepted, the unread count on My groups goes from 2 to 0 when the chat is opened, polling returns only newer messages, outsiders get 404 and signed-out visitors 401 (TC-158, 159, 160); a group message is reported, the admin hides it, both members then read ``Message hidden by an admin'', and the audit log has the entry (TC-161, 162); a removed member loses the chat at once and a deleted group's chat answers 404 (TC-159). Afterwards the throwaway accounts, groups, messages and reports of the run were gone. Rows made by the owner's own testing on 5 Dec (2 groups, 2 files, 3 reports, 1 warning) were left alone.\\
 Pass & Documents & \texttt{npm run docs:build}: all 18 documents compiled. For every PDF, the ``Page X of N'' total in the footer equals the real page count.\\
 Pass & CI & GitHub Actions on pull requests \#53, \#54, \#55 and \#56: lint, type check and unit tests; migrations, seed and integration tests on PostgreSQL 17; build and end-to-end tests; and the LaTeX build. All four jobs passed on each pull request.\\
-\bottomrule
-\end{tabularx}
+\end{longtable}
+}
 
 \section*{Not run}
 \begin{itemize}
@@ -51,7 +55,7 @@ Pass & CI & GitHub Actions on pull requests \#53, \#54, \#55 and \#56: lint, typ
   \item \textbf{TC-004 (register with email).} Skipped on purpose: it sends a real email.
   \item \textbf{Real-backend coverage is partial.} The 8 Sprint 2 real-backend tests (below) do not cover reporting a message or a post, hiding a post or a message, group delete, admin transfer, or removing and leaving members. Those cases are covered by the integration tests only.
   \item \textbf{Suspending another admin.} The real-backend run has only one admin account, so only suspending yourself (400) was run. Suspending another admin (403) is covered by the integration tests.
-  \item \textbf{Manual checks in a browser} for the Sprint 2 screens. The unit tests render the screens, but nobody has used them by hand yet.
+  \item \textbf{Manual checks in a browser.} Ahmed Abdul Rahim used the live site by hand on 5 and 6 Dec 2026. He found the Create a group link and the slow pages (fixed in v0.2.1) and the empty gender filter results (D9). There is no written checklist for these checks.
 \end{itemize}
 
 \section*{Results by test case}
@@ -68,10 +72,14 @@ Pass & CI & GitHub Actions on pull requests \#53, \#54, \#55 and \#56: lint, typ
 }
 
 \section*{Defects found}
-\begin{tabularx}{\linewidth}{@{}l l X l@{}}
+{\small
+\begin{longtable}{@{}p{0.05\linewidth} >{\raggedright\arraybackslash}p{0.15\linewidth} >{\raggedright\arraybackslash}p{0.57\linewidth} >{\raggedright\arraybackslash}p{0.13\linewidth}@{}}
 \toprule
 \textbf{\#} & \textbf{Test case} & \textbf{Summary} & \textbf{Status}\\
 \midrule
+\endhead
+\bottomrule
+\endfoot
 D1 & TC-032, TC-069 & Fails on the real backend. The test expects the demo student to have 1 unread message and 1 open post. The demo post expired on 1 Dec 2026 (14 days) and there is no unread message, so the dashboard shows 0 and 0. The application is correct; the demo data was old. On 5 Dec 2026 two rows were added for the demo student in production: one new open Need Board post (a copy of the expired one, open for 14 days) and one unread reply from the demo adviser. No other data was changed or deleted. TC-032 and TC-069 passed on the rerun. & Fixed\\
 D2 & Test suite & The real-backend teardown stopped with ``Cannot use a pool after calling end'' because the setup closed the database connection. The throwaway accounts were not removed. They were removed by hand (0 left), and the setup no longer closes the connection (in v0.2.0). The rerun above used code from before that fix, so the same error happened once more and the accounts were removed by hand again (0 left). & Fixed\\
 D3 & Sprint 2 real-backend tests & The cleanup of audit entries compared times in the wrong time zone, so 18 audit entries from test runs on 5 Dec 2026 stay in the production audit log (actions \texttt{report.warn}, \texttt{report.hide}, \texttt{report.dismiss}, \texttt{report.suspend} and \texttt{member.reinstate}, between 04:44 and 05:00 UTC). The test code is fixed. The entries are still there, because audit entries are not deleted without the team's decision. & Open: team decides\\
@@ -80,8 +88,9 @@ D5 & TC-170 & Found by the walkthroughs. The ``I agree to the community rules'' 
 D6 & Not-found pages & Found by the walkthroughs. A missing member, group, chat or post shows the 404 page, but the HTTP status is 200 (the page was already streaming), and twice the browser console logged ``Minified React error \#419''. Members do not see either. Looked at again after the v0.3.0 release (known issue, no change): the 200 is how Next sends a not-found that happens after the page has started to stream, and the error did not happen in 14 clean checks. & Known issue (low)\\
 D7 & Group Chat tab & Found by the walkthroughs. About 3 times in 9 runs on desktop, after opening a new group's Chat tab, the next click on the Members and settings tab did not go through and the console logged ``Minified React error \#419'' twice. The page looked right. It passed when run alone and on retry. Looked at after the v0.3.0 release, for 30 minutes, with no result: a loop of 14 new groups (Chat, then Members and settings) ran 3 times, once after visiting not-found pages, with no hang and no error; the whole file ran 4 more times and passed; the release candidate's 48 walkthrough runs all passed with no retry; the real-backend suite and a live check with two accounts had no problem. The server log showed no error in the runs that failed. Error \#419 means a page part that was streaming failed on the server and the browser rebuilt it. The most likely cause is a request to the sign-in service or the database that failed once while the page was rendering. This is a guess: it was not proved. If it appears in the demo, reload the page. If it appears again, run the app in development mode (it prints the full message) and add an error page for the signed-in area. & Known issue (watch before the demo)\\
 D8 & TC-033, audit check & Two real-backend tests were out of date, not the application. TC-033 expected \texttt{/profile} to stay as the address, but it sends the member to their own page, and the check raced the redirect. The audit-log check did not expect the second hide made by the new group chat test. Both tests were corrected and the whole suite was run again (71 passed). & Fixed\\
-\bottomrule
-\end{tabularx}
+D9 & TC-094, TC-095 (gender filter) & Found by hand on the live site. Male and Female showed no members, only Any gender worked. The filter was correct: no demo member had a gender, because the demo data was made before gender existed, and members without a gender never match. On 6 Dec 2026 the demo data was given genders (27 male, 27 female, 2 N/A, 4 left empty) and the demo accounts too (PR \#70). Live check as the demo student: Male 28, Female 29, N/A 2. & Fixed\\
+\end{longtable}
+}
 
 Sprint 1 also leaves its own admin audit entries (alumni codes, alumni list and courses) in the production audit log on every real-backend run.
 
