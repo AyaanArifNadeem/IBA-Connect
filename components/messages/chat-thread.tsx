@@ -2,6 +2,7 @@
 
 import { ArrowLeft, Send } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -37,6 +38,7 @@ export function mergeMessages(current: ChatMessage[], incoming: ChatMessage[]): 
 
 /** Private 1:1 chat (FR3.4, FR3.8, wireframe P09). New messages arrive by polling. */
 export function ChatThread({ connectionId, other, note, requestedByMe, initialMessages, pollMs = 5000 }: Props) {
+  const router = useRouter();
   const [messages, setMessages] = useState(initialMessages);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -44,6 +46,13 @@ export function ChatThread({ connectionId, other, note, requestedByMe, initialMe
   const bottom = useRef<HTMLDivElement>(null);
   const latest = useRef(initialMessages.at(-1)?.sentAt);
   const pollStartedAt = useRef<number | null>(null);
+
+  // Opening this page marks the conversation read on the server. The signed-in layout
+  // owns the navigation badge and stays mounted across client navigation, so refresh its
+  // server-rendered count after the read has completed.
+  useEffect(() => {
+    router.refresh();
+  }, [router]);
 
   useEffect(() => {
     latest.current = messages.at(-1)?.sentAt;
