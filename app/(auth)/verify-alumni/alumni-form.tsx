@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { PasswordRules } from "@/components/ui/password-rules";
 import { postJson } from "@/lib/client/api";
+import { passwordMeetsRules } from "@/lib/validation/password-rules";
 
 type Method = "code" | "list";
 type Field = "name" | "email" | "password" | "confirm" | "code";
@@ -28,7 +30,7 @@ export function AlumniForm() {
     const missing: Partial<Record<Field, string>> = {};
     if (values.name.trim().length < 2) missing.name = "Enter your full name";
     if (!values.email.includes("@")) missing.email = "Enter your personal email";
-    if (values.password.length < 8) missing.password = "Password must be at least 8 characters long";
+    if (!passwordMeetsRules(values.password)) missing.password = "Password does not meet all the rules";
     if (values.password !== values.confirm) missing.confirm = "Passwords do not match";
     if (method === "code" && values.code.trim().length < 6) missing.code = "Enter the code you were given";
     setErrors(missing);
@@ -118,10 +120,8 @@ export function AlumniForm() {
         ? field("code", "Alumni code", { autoComplete: "off", placeholder: "IBA-XXXX-XXXX", className: `${inputClass} uppercase` })
         : null}
       {field("password", "Password", { type: "password", autoComplete: "new-password" })}
+      <PasswordRules password={values.password} />
       {field("confirm", "Confirm password", { type: "password", autoComplete: "new-password" })}
-      <p className="ml-1 text-[11px] text-gray-500">
-        At least 8 characters, with upper and lower case letters, a number and a symbol.
-      </p>
 
       {formError ? (
         <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-2 text-xs text-red-700">

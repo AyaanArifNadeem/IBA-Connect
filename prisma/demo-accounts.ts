@@ -16,7 +16,7 @@ import { createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { config } from "dotenv";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient, Role, VerificationMethod } from "../lib/generated/prisma/client";
+import { Gender, PrismaClient, Role, VerificationMethod } from "../lib/generated/prisma/client";
 
 config({ path: ".env.local", quiet: true });
 config({ quiet: true });
@@ -45,25 +45,25 @@ type Account = {
   name: string;
   role: Role;
   method: VerificationMethod;
-  profile?: { batch: number; programme: string; department: string; semester: number | null; bio: string; skills: string[]; courses: string[]; advise?: string[]; field?: string; company?: string };
+  profile?: { gender?: Gender; batch: number; programme: string; department: string; semester: number | null; bio: string; skills: string[]; courses: string[]; advise?: string[]; field?: string; company?: string };
 };
 
 const ACCOUNTS: Account[] = [
   {
     key: "admin", email: "admin@khi.iba.edu.pk", name: "Hina Admin", role: Role.ADMIN, method: VerificationMethod.EMAIL,
-    profile: { batch: 2021, programme: "BS Computer Science", department: "Computer Science", semester: 8, bio: "IBA Connect team. Here to keep the community safe.", skills: ["Project Management", "SQL"], courses: ["CSE343"] },
+    profile: { gender: Gender.FEMALE, batch: 2021, programme: "BS Computer Science", department: "Computer Science", semester: 8, bio: "IBA Connect team. Here to keep the community safe.", skills: ["Project Management", "SQL"], courses: ["CSE343"] },
   },
   {
     key: "adviser", email: "adviser@khi.iba.edu.pk", name: "Sara Adviser", role: Role.STUDENT, method: VerificationMethod.EMAIL,
-    profile: { batch: 2022, programme: "BS Computer Science", department: "Computer Science", semester: 7, bio: "Senior CS student. Happy to help juniors with databases and operating systems.", skills: ["SQL", "Python", "Java"], courses: ["CSE341", "CSE342", "CSE241"], advise: ["CSE341", "CSE342"] },
+    profile: { gender: Gender.FEMALE, batch: 2022, programme: "BS Computer Science", department: "Computer Science", semester: 7, bio: "Senior CS student. Happy to help juniors with databases and operating systems.", skills: ["SQL", "Python", "Java"], courses: ["CSE341", "CSE342", "CSE241"], advise: ["CSE341", "CSE342"] },
   },
   {
     key: "student", email: "student@khi.iba.edu.pk", name: "Ali Student", role: Role.STUDENT, method: VerificationMethod.EMAIL,
-    profile: { batch: 2024, programme: "BS Computer Science", department: "Computer Science", semester: 3, bio: "Second-year CS student, looking for study partners and project teammates.", skills: ["JavaScript", "React"], courses: ["CSE141", "CSE142", "MTS101"] },
+    profile: { gender: Gender.MALE, batch: 2024, programme: "BS Computer Science", department: "Computer Science", semester: 3, bio: "Second-year CS student, looking for study partners and project teammates.", skills: ["JavaScript", "React"], courses: ["CSE141", "CSE142", "MTS101"] },
   },
   {
     key: "alumnus", email: "alumnus@khi.iba.edu.pk", name: "Bilal Alumnus", role: Role.ALUMNUS, method: VerificationMethod.ALUMNI_CODE,
-    profile: { batch: 2015, programme: "BBA", department: "Finance", semester: null, bio: "BBA 2015, now in corporate banking. Ask me about careers in finance.", skills: ["Financial Modelling", "Excel"], courses: ["FIN201", "ACC101"], field: "Banking & Finance", company: "Contoso Bank" },
+    profile: { gender: Gender.MALE, batch: 2015, programme: "BBA", department: "Finance", semester: null, bio: "BBA 2015, now in corporate banking. Ask me about careers in finance.", skills: ["Financial Modelling", "Excel"], courses: ["FIN201", "ACC101"], field: "Banking & Finance", company: "Contoso Bank" },
   },
   { key: "newbie", email: "newbie@khi.iba.edu.pk", name: "Nida Newbie", role: Role.STUDENT, method: VerificationMethod.EMAIL },
 ];
@@ -100,7 +100,7 @@ async function ensureMember(id: string, a: Account) {
   );
   const data = {
     email: a.email, name: a.name, role, verificationMethod: a.method, status: "ACTIVE" as const, deletedAt: null,
-    batch: p.batch, programme: p.programme, department: p.department, semester: p.semester, bio: p.bio,
+    gender: p.gender ?? null, batch: p.batch, programme: p.programme, department: p.department, semester: p.semester, bio: p.bio,
     availableToAdvise: Boolean(p.advise?.length), field: p.field ?? null, company: p.company ?? null, profileCompletedAt: new Date(),
   };
   await db.user.upsert({ where: { id }, update: data, create: { id, ...data } });
