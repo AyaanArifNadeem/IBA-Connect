@@ -187,6 +187,74 @@ test("TC-127 TC-129 only the uploader or the admin deletes; a deleted file canno
   actual(test.info(), "Another member got 403; the uploader's delete returned 204; the file left the list, its download answered 404, and the row kept a deletedAt time (soft delete).");
 });
 
+// ------------------------------------------------------------ F5 group chat (US5.5)
+
+test("TC-158 TC-159 TC-160 group chat: members talk, limits and unread count hold, outsiders are refused", async () => {
+  const tester = await as("tester");
+  const peer = await as("peer");
+  const third = await as("third");
+  const url = `/api/v1/groups/${state.groupId}/messages`;
+
+  expect((await tester.post(url, { data: { body: "  Hello team from the real backend  " } })).status()).toBe(201);
+  expect((await tester.post(url, { data: { body: "   " } })).status()).toBe(400);
+  const tooLong = await tester.post(url, { data: { body: "x".repeat(2001) } });
+  expect(tooLong.status()).toBe(400);
+  expect((await tester.post(url, { data: { body: "x".repeat(2000) } })).status()).toBe(201);
+
+  // The peer has two unread messages on My groups, then none after opening the chat
+  const unread = async () => ((await json(await peer.get("/api/v1/groups"))).data as any[]).find((g) => g.id === state.groupId)?.unread;
+  expect(await unread()).toBe(2);
+  const list = (await json(await peer.get(url))).data as any[];
+  expect(list.map((m) => m.senderName)).toEqual(["E2E Tester", "E2E Tester"]);
+  expect(list[0]).toMatchObject({ body: "Hello team from the real backend", mine: false, hidden: false });
+  expect(await unread()).toBe(0);
+
+  // Polling returns only newer messages
+  const after = encodeURIComponent(list[1].sentAt);
+  expect((await json(await peer.get(`${url}?after=${after}`))).data).toEqual([]);
+  expect((await peer.post(url, { data: { body: "Thanks, glad to be here" } })).status()).toBe(201);
+  const polled = (await json(await tester.get(`${url}?after=${after}`))).data as any[];
+  expect(polled.map((m) => m.body)).toEqual(["Thanks, glad to be here"]);
+
+  // Not a member: 404, the same as a group that does not exist; signed out: 401
+  expect((await third.get(url)).status()).toBe(404);
+  expect((await third.post(url, { data: { body: "let me in" } })).status()).toBe(404);
+  expect((await (await as("anon")).get(url)).status()).toBe(401);
+  const stored = await q(`select count(*)::int as n from "GroupMessage" where "groupId" = $1`, [state.groupId]);
+  expect(stored[0].n).toBe(3);
+  actual(test.info(), "Messages sent and read in order with sender names; blank and 2,001-character messages refused (400), exactly 2,000 accepted. The peer's unread count was 2, then 0 after opening the chat. Polling with `after` returned only the newer message. A non-member got 404 and signed out 401. 3 messages stored.");
+});
+
+test("TC-161 TC-162 report a group message, the admin hides it, members see the notice, it is audited", async () => {
+  const peer = await as("peer");
+  const tester = await as("tester");
+  const admin = await as("admin");
+  const url = `/api/v1/groups/${state.groupId}/messages`;
+  const bad = ((await json(await tester.get(url))).data as any[])[0];
+
+  expect((await tester.post("/api/v1/reports", { data: { targetType: "GROUP_MESSAGE", targetId: bad.id, reason: "own" } })).status()).toBe(400); // own message
+  expect((await (await as("third")).post("/api/v1/reports", { data: { targetType: "GROUP_MESSAGE", targetId: bad.id, reason: "snoop" } })).status()).toBe(404); // not in the group
+  const sent = await peer.post("/api/v1/reports", { data: { targetType: "GROUP_MESSAGE", targetId: bad.id, reason: "E2E run: a group message to review" } });
+  expect(sent.status()).toBe(201);
+  expect((await peer.post("/api/v1/reports", { data: { targetType: "GROUP_MESSAGE", targetId: bad.id, reason: "again" } })).status()).toBe(409);
+  const [report] = await q<{ id: string }>(`select id::text from "Report" where "targetId" = $1 and "reporterId" = $2`, [bad.id, ids.peer]);
+  created.reports.push(report.id);
+
+  const queue = await json(await admin.get("/api/v1/admin/reports"));
+  const item = (queue.data.reports as any[]).find((r) => r.id === report.id);
+  expect(item).toMatchObject({ targetType: "GROUP_MESSAGE", canHide: true, snapshot: "Hello team from the real backend" });
+  expect((await admin.post(`/api/v1/admin/reports/${report.id}/actions`, { data: { action: "HIDE" } })).status()).toBe(204);
+
+  for (const who of [peer, tester]) {
+    const seen = ((await json(await who.get(url))).data as any[]).find((m) => m.id === bad.id);
+    expect(seen).toMatchObject({ hidden: true, body: "Message hidden by an admin" });
+  }
+  const log = await json(await admin.get("/api/v1/admin/audit-log"));
+  const entry = (log.data.actions as any[]).find((a) => a.targetId === report.id && a.action === "report.hide");
+  expect(entry?.details).toMatchObject({ targetType: "GROUP_MESSAGE", targetId: bad.id });
+  actual(test.info(), "Reporting your own message gave 400, a non-member 404, a repeat 409; the peer's report (201) reached the admin queue as GROUP_MESSAGE with the text kept. After Hide (204), both members read 'Message hidden by an admin' instead of the text, and the audit log has a report.hide entry for it.");
+});
+
 // ------------------------------------------------- F8 reporting and admin actions
 
 test("TC-134 TC-135 TC-137 members report a profile, a file and a group; the admin sees them", async () => {
@@ -210,7 +278,7 @@ test("TC-134 TC-135 TC-137 members report a profile, a file and a group; the adm
   expect((await peer.post("/api/v1/reports", { data: { targetType: "FILE", targetId: state.reportFileId, reason: "again" } })).status()).toBe(409);
   expect((await (await as("third")).post("/api/v1/reports", { data: { targetType: "GROUP", targetId: state.groupId, reason: "snooping" } })).status()).toBe(404);
 
-  const rows = await q<{ id: string; targetType: string }>(`select id::text, "targetType" from "Report" where "reporterId" = $1`, [ids.peer]);
+  const rows = await q<{ id: string; targetType: string }>(`select id::text, "targetType" from "Report" where "reporterId" = $1 and "targetType" <> 'GROUP_MESSAGE'`, [ids.peer]);
   expect(rows).toHaveLength(3);
   created.reports.push(...rows.map((r) => r.id));
   state.reportBy = Object.fromEntries(rows.map((r) => [r.targetType, r.id]));
@@ -277,7 +345,26 @@ test("TC-144 TC-145 TC-154 TC-155 TC-156 suspend, refuse sign-in, reinstate, and
 
   const log = await json(await admin.get("/api/v1/admin/audit-log"));
   const actions = (log.data.actions as any[]).filter((a) => ["report.warn", "report.hide", "report.dismiss", "report.suspend", "member.reinstate"].includes(a.action) && Date.parse(a.createdAt) >= startedAt.getTime());
-  expect(actions.map((a) => a.action).sort()).toEqual(["member.reinstate", "report.dismiss", "report.hide", "report.suspend", "report.warn"]);
+  expect(actions.map((a) => a.action).sort()).toEqual(["member.reinstate", "report.dismiss", "report.hide", "report.hide", "report.suspend", "report.warn"]); // two hides: the post/file one and the group chat message
   expect(actions.every((a) => a.admin === "Admin" || a.admin)).toBe(true);
   actual(test.info(), "A student got 403 on reinstate; reinstating an active member gave 409. Suspending the member made sign-in fail with 403 suspended, and they showed in the suspended list. The admin could not suspend themselves (400). Reinstate returned 204 (a second one 409) and the member signed in again. The audit log held warn, hide, dismiss, suspend and reinstate entries from this run.");
+});
+
+// Last on purpose: it removes the peer from the group
+test("TC-159 a removed member loses the chat at once, and a deleted group hides its messages", async () => {
+  const tester = await as("tester");
+  const peer = await as("peer");
+  const url = `/api/v1/groups/${state.groupId}/messages`;
+  expect((await peer.get(url)).status()).toBe(200);
+  expect((await tester.delete(`/api/v1/groups/${state.groupId}/members/${ids.peer}`)).status()).toBe(204);
+  expect((await peer.get(url)).status()).toBe(404);
+  expect((await peer.post(url, { data: { body: "still here?" } })).status()).toBe(404);
+
+  // A short-lived group: its messages are hidden once it is deleted
+  const g = await json(await tester.post("/api/v1/groups", { data: { name: "E2E Chat Delete", type: "PROJECT" } }));
+  created.groups.push(g.data.id);
+  expect((await tester.post(`/api/v1/groups/${g.data.id}/messages`, { data: { body: "will disappear" } })).status()).toBe(201);
+  expect((await tester.delete(`/api/v1/groups/${g.data.id}`)).status()).toBe(204);
+  expect((await tester.get(`/api/v1/groups/${g.data.id}/messages`)).status()).toBe(404);
+  actual(test.info(), "The peer read the chat (200), was removed by the admin (204), and then got 404 on reading and sending. In a second group, a message was sent (201), the group was deleted (204) and the chat then answered 404.");
 });
