@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { LogOut, Settings, ShieldCheck, UserRound } from "lucide-react";
+import { LogOut, Pencil, Settings, ShieldCheck, UserRound } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -35,6 +35,9 @@ export function AccountMenu({ user }: { user: ShellUser }) {
         <DropdownMenuSeparator />
         <DropdownMenuItem render={<Link href="/profile" />}>
           <UserRound aria-hidden /> My profile
+        </DropdownMenuItem>
+        <DropdownMenuItem render={<Link href="/profile/edit" />}>
+          <Pencil aria-hidden /> Edit profile
         </DropdownMenuItem>
         <DropdownMenuItem render={<Link href="/settings" />}>
           <Settings aria-hidden /> Settings
