@@ -63,4 +63,18 @@ describe("AlumniForm (US1.4)", () => {
     expect(screen.getByText("Passwords do not match")).toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
   });
+
+  it("TC-188: shows the password rules under the password and refuses a password that breaks them", async () => {
+    const user = userEvent.setup();
+    render(<AlumniForm />);
+    const rules = screen.getByRole("list", { name: "Password rules" });
+    expect(rules.querySelectorAll("[data-met='true']")).toHaveLength(0);
+    await user.type(screen.getByLabelText("Password"), "alllowercase");
+    expect(rules.querySelector("[data-rule='lower']")).toHaveAttribute("data-met", "true");
+    expect(rules.querySelector("[data-rule='upper']")).toHaveAttribute("data-met", "false");
+    await user.type(screen.getByLabelText("Confirm password"), "alllowercase");
+    await user.click(screen.getByRole("button", { name: "Verify and create account" }));
+    expect(screen.getByText("Password does not meet all the rules")).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
 });
