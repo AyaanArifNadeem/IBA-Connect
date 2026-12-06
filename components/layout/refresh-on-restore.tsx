@@ -3,15 +3,15 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 
-/** Refresh server-rendered counts when Next restores a previously hidden page. */
-export function RefreshOnRestore() {
+/** Refresh server-rendered counts when Next shows a page with potentially stale data. */
+export function RefreshOnRestore({ refreshOnMount = false }: { refreshOnMount?: boolean }) {
   const router = useRouter();
   const hasBeenVisible = useRef(false);
 
   useEffect(() => {
-    if (hasBeenVisible.current) router.refresh();
+    if (hasBeenVisible.current || refreshOnMount) router.refresh();
     hasBeenVisible.current = true;
-  }, [router]);
+  }, [router, refreshOnMount]);
 
   return null;
 }
