@@ -55,6 +55,19 @@ describe("ProfileView (US2.6)", () => {
     expect(screen.getByRole("link", { name: "Edit your profile" })).toHaveAttribute("href", "/profile/edit");
   });
 
+  it("TC-174: shows an Edit profile button next to your name on your own profile", () => {
+    render(<ProfileView profile={{ ...profile, isSelf: true, email: "me@khi.iba.edu.pk" }} />);
+    const button = screen.getByRole("link", { name: "Edit profile" });
+    expect(button).toHaveAttribute("href", "/profile/edit");
+    expect(button.parentElement).toContainElement(screen.getByRole("heading", { level: 1 }));
+  });
+
+  it("TC-176: has no Edit profile button on another member's profile", () => {
+    render(<ProfileView profile={profile} />);
+    expect(screen.queryByRole("link", { name: "Edit profile" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Edit your profile" })).not.toBeInTheDocument();
+  });
+
   it("shows a member's voluntarily shared gender", () => {
     render(<ProfileView profile={{ ...profile, gender: "FEMALE" }} />);
     expect(screen.getByText("BS Computer Science · Computer Science · Batch 2023 · Semester 7 · Female")).toBeInTheDocument();

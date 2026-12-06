@@ -1,9 +1,10 @@
-import { Lock, Mail } from "lucide-react";
+import { Lock, Mail, Pencil } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AdviseBadge } from "@/components/profile/advise-badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { initialsOf } from "@/lib/navigation";
 import type { MemberProfile } from "@/lib/services/member-profile";
@@ -34,6 +35,11 @@ export function ProfileView({ profile, actions }: { profile: MemberProfile; acti
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-2xl font-bold">{profile.name}</h1>
               <Badge variant="outline">{profile.isAlumnus ? "Alumnus" : "Student"}</Badge>
+              {profile.isSelf ? (
+                <Link href="/profile/edit" className={`${buttonVariants({ variant: "outline", size: "sm" })} ml-auto`}>
+                  <Pencil aria-hidden /> Edit profile
+                </Link>
+              ) : null}
             </div>
             <p className="text-sm text-muted-foreground">{details.join(" · ")}</p>
             {profile.isAlumnus && (profile.field || profile.company) ? (
