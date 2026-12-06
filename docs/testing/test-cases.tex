@@ -1,7 +1,7 @@
 \documentclass[9pt,a4paper]{extarticle}
 \usepackage{ibaconnect}
 \geometry{landscape,margin=12mm}
-\docinfo{Test Cases (All Sprints)}{1.1}{21 Nov 2026}
+\docinfo{Test Cases (All Sprints)}{1.2}{6 Dec 2026}
 
 \IfFileExists{generated/test-cases.tex}{\input{generated/test-cases.tex}}{%
   \PackageError{testcases}{Run npm run docs:build (it exports test-cases.json first)}{}}
@@ -9,7 +9,7 @@
 \begin{document}
 \makedoctitle
 
-Test cases for the delivered Sprint 1 requirements (F1--F4), the key non-functional requirements, and Sprint 2 gender search (FR1.11, FR2.4). They are written from the acceptance criteria in the Use Cases and User Stories document, with at least one positive and one negative case per requirement. The same cases are exported to \texttt{IBA\_Connect\_Test\_Cases.xlsx} in the template layout.
+Test cases for Sprint 1 (F1--F4), Sprint 2 (gender search, F5 groups and group chat, F6 files, F8 reporting and admin, and the bug sweep), and the key non-functional requirements. They are written from the acceptance criteria in the Use Cases and User Stories document, with at least one positive and one negative case per requirement. The same cases are exported to \texttt{IBA\_Connect\_Test\_Cases.xlsx} in the template layout.
 
 \textbf{Source:} \texttt{docs/testing/test-cases.json} (edit there; this table and the spreadsheet are generated). \textbf{Actual Output} and \textbf{Pass / Fail} are filled in only from real test runs; see the Test Results document.
 
