@@ -12,4 +12,12 @@ describe("AccountMenu", () => {
       expect(screen.getByRole("menuitem", { name: new RegExp(name) })).toBeInTheDocument();
     }
   });
+
+  it("TC-175: has an Edit profile item under My profile that opens the edit page", async () => {
+    render(<AccountMenu user={{ name: "Sara Raza", isAdmin: false }} />);
+    await userEvent.click(screen.getByRole("button", { name: "Account menu" }));
+    const items = (await screen.findAllByRole("menuitem")).map((i) => i.textContent?.trim());
+    expect(items.indexOf("Edit profile")).toBe(items.indexOf("My profile") + 1);
+    expect(screen.getByRole("menuitem", { name: /Edit profile/ })).toHaveAttribute("href", "/profile/edit");
+  });
 });
