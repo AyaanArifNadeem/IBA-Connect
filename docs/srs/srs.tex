@@ -1,6 +1,6 @@
 \documentclass[10pt,a4paper]{article}
 \usepackage{ibaconnect}
-\docinfo{Software Requirement Specification}{1.2}{3 Dec 2026}
+\docinfo{Software Requirement Specification}{1.5}{6 Dec 2026}
 
 % \fr{id}{title}{description}{inputs}{outputs}{rationale}{priority}{dependencies}
 \newcommand{\fr}[8]{%
@@ -21,7 +21,7 @@ Software Engineering, Fall 2026\\[14mm]
 \begin{tabular}{ll}
 \textbf{Team name:} NameNotFound & \textbf{Instructor:} Mr.\ Ahsan Jawed\\
 \textbf{Class section:} 102110 & \textbf{Milestone:} Software Requirement Specification\\
-\textbf{Version:} 1.4 & \textbf{Date:} 5 Dec 2026\\
+\textbf{Version:} 1.5 & \textbf{Date:} 6 Dec 2026\\
 \end{tabular}\\[10mm]
 \textbf{Team members}\\[2mm]
 \begin{tabular}{rll}
@@ -44,6 +44,7 @@ Software Engineering, Fall 2026\\[14mm]
 1.2 & 3 Dec 2026 & Team NameNotFound & Add optional self-declared gender profile value and combinable directory filter (FR1.11, FR2.4); existing values remain unset and are never inferred.\\
 1.3 & 5 Dec 2026 & Ahmed Abdul Rahim & F7 is now the alumni features already built in Sprint 1 (FR1.3, FR1.4, FR1.9, FR2.3); practice quizzes and their requirements are removed (FR7.1 to FR7.5, quiz entities, and quiz mentions in FR5.3, FR8.1, scope, interfaces and data). Group details added to FR5.2, FR5.4, FR6.1, FR8.2, FR8.3 and the data entities. Microsoft sign-in status added to Constraints.\\
 1.4 & 5 Dec 2026 & Ahmed Abdul Rahim & Added at Sprint 2, team decision: group chat (FR5.6, US5.5). Group chat messages can be reported (FR8.1) and hidden by an admin (FR8.2). New entity GroupMessage; GroupMember gets last\_read\_at.\\
+1.5 & 6 Dec 2026 & Ahmed Abdul Rahim & Bug fixes from team testing: FR1.2 now says that the community rules are shown on a public page, and that the password rules are shown while the user types. A reset link that has expired or is not valid sends the user back to Forgot password.\\
 \end{revisions}
 
 \newpage
@@ -167,7 +168,7 @@ This section defines the functional capabilities that IBA Connect shall provide.
 
 \subsection{Identity and Verified Profile}
 \fr{FR1.1}{University Sign-In}{The system shall allow users to sign up and sign in with their university email or Microsoft sign-in (Microsoft Entra ID OAuth). The IBA email domain shall be enforced server-side on the returned verified email claim, and all other accounts shall be rejected.}{Microsoft account credentials (entered at Microsoft, never handled by the system).}{Authenticated session and a user profile record.}{The trust model rests on membership being limited to real IBA accounts.}{High}{Microsoft Entra ID, Supabase Auth.}
-\fr{FR1.2}{Email and Password Fallback}{The system shall provide an email-plus-password fallback with email verification, forgot-password, and change-password flows for people who cannot use the university account. It shall produce the same kind of profile as Microsoft sign-in.}{Email, password, verification link, reset request.}{Verified account, confirmation or reset emails.}{Ensures access for people who cannot use the university account and serves as the fallback if Entra ID integration fails.}{High}{Transactional email service (Brevo \vone{was Resend}).}
+\fr{FR1.2}{Email and Password Fallback}{The system shall provide an email-plus-password fallback with email verification, forgot-password, and change-password flows for people who cannot use the university account. It shall produce the same kind of profile as Microsoft sign-in. To sign up, the user shall agree to the community rules, which are shown on a public page that opens without signing in. The password rules shall be shown under every password field and ticked as they are met. A reset link that has expired or is not valid shall lead back to the forgot-password page with a clear message.}{Email, password, agreement to the community rules, verification link, reset request.}{Verified account, confirmation or reset emails.}{Ensures access for people who cannot use the university account and serves as the fallback if Entra ID integration fails.}{High}{Transactional email service (Brevo \vone{was Resend}).}
 \fr{FR1.3}{Alumni Verification}{The system shall verify alumni without requiring an active IBA email, either through a code or invite issued by the administration or by matching a personal email against an alumni list supplied by the university.}{Alumni code or invite, or personal email address.}{Verified alumnus account.}{Alumni typically no longer hold active IBA email accounts.}{High}{Administration-issued codes or invites; university-supplied alumni list.}
 \fr{FR1.4}{Profile Creation and Editing}{The system shall let users create and edit a profile. Required fields: name, batch, programme and department, current semester, short bio, and skills. Optional but encouraged: courses taken, avatar, and the available-to-advise flag with courses. Alumni profiles shall also hold field and company. All data is self-declared and not verified.}{Profile field values and an optional avatar image.}{Saved profile and a profile view for other verified users.}{Structured profiles are what make search by course and skill possible.}{High}{Course list (seeded), object storage for avatars.}
 \fr{FR1.5}{Available to Advise}{The system shall provide an available-to-advise toggle that also lets users select the specific courses they can help with. It shall be shown as a badge on profiles and as a search filter, not as a separate list.}{Toggle state and selected courses.}{Badge on profile and results; filterable attribute.}{Course-level availability is what makes advisor search useful.}{High}{FR1.4.}
