@@ -21,6 +21,15 @@ async function fill(current: string, next: string, confirm: string) {
 }
 
 describe("ChangePasswordForm", () => {
+  it("TC-189: shows the password rules under the new password and ticks them as they are met", async () => {
+    const user = userEvent.setup();
+    render(<ChangePasswordForm />);
+    const rules = screen.getByRole("list", { name: "Password rules" });
+    expect(rules.querySelectorAll("[data-met='true']")).toHaveLength(0);
+    await user.type(screen.getByLabelText("New password"), "Pass1!aaaa");
+    expect(rules.querySelectorAll("[data-met='true']")).toHaveLength(6);
+  });
+
   it("TC-014: catches a mismatched confirmation without calling the server", async () => {
     await fill("Old!Pass123", "Pass1!aaaa", "Pass2!bbbb");
     expect(await screen.findByText("Passwords do not match")).toBeInTheDocument();

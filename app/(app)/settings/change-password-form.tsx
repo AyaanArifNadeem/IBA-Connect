@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PasswordRules } from "@/components/ui/password-rules";
 import { postJson } from "@/lib/client/api";
 
 type FieldErrors = Partial<Record<"currentPassword" | "newPassword" | "confirmPassword", string>>;
@@ -69,10 +70,8 @@ export function ChangePasswordForm() {
     <form onSubmit={onSubmit} className="space-y-4" noValidate>
       {field("currentPassword", "Current password", "current-password")}
       {field("newPassword", "New password", "new-password")}
+      <PasswordRules password={values.newPassword} />
       {field("confirmPassword", "Confirm new password", "new-password")}
-      <p className="text-xs text-muted-foreground">
-        At least 8 characters, with upper and lower case letters, a number and a symbol. No spaces.
-      </p>
       {formError ? (
         <p role="alert" className="text-sm text-destructive">
           {formError}

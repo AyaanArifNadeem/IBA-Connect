@@ -42,4 +42,14 @@ describe("Register page", () => {
     expect(fetchMock).not.toHaveBeenCalled();
     vi.unstubAllGlobals();
   });
+
+  it("TC-183: shows the password rules under the password field from the start and ticks them as they are met", async () => {
+    const user = userEvent.setup();
+    render(<Register />);
+    const rules = screen.getByRole("list", { name: "Password rules" });
+    expect(rules.querySelectorAll("[data-met='true']")).toHaveLength(0);
+    const [password] = document.querySelectorAll<HTMLInputElement>("input[type='password']");
+    await user.type(password, "Abcdef1!");
+    expect(rules.querySelectorAll("[data-met='true']")).toHaveLength(6);
+  });
 });
