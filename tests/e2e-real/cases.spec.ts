@@ -426,7 +426,8 @@ test("TC-033 main screens within three clicks of the dashboard", async ({ browse
     await page.goto("/dashboard");
     await page.getByRole("button", { name: "Account menu" }).click();
     await page.getByRole("menuitem", { name: new RegExp(name) }).first().click();
-    await expect(page).toHaveURL(new RegExp(`${path}$`));
+    // /profile sends the member on to their own page (/members/<id>); either address is the profile
+    await expect(page).toHaveURL(path === "/profile" ? /\/(profile|members\/[0-9a-f-]{36})$/ : new RegExp(`${path}$`));
     reached.push(`${path.slice(1)} 2`);
   }
   await page.goto("/dashboard");
