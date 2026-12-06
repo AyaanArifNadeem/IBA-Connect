@@ -1,7 +1,7 @@
 \documentclass[10pt,a4paper]{article}
 \usepackage{ibaconnect}
 \usepackage{float}
-\docinfo{User Manual (Sprint 1--2)}{1.2}{5 Dec 2026}
+\docinfo{User Manual (Sprint 1--2)}{1.3}{6 Dec 2026}
 
 \graphicspath{{figures/}}
 % \screen{file}{width}{caption}
@@ -31,7 +31,8 @@ Open the IBA Connect address in your browser. The home page explains what the ne
 \subsection{Create an account with your IBA email (US1.2)}
 \begin{enumerate}
 \item Click \ui{Create account}.
-\item Enter your full name, your IBA email and a password. The password needs at least 8 characters with an uppercase letter, a lowercase letter, a number and a special character. Type it again to confirm.
+\item Enter your full name, your IBA email and a password. The password rules are listed under the password field, and each rule gets a tick when your password meets it: at least 8 characters, an uppercase letter, a lowercase letter, a number, a special character, and no spaces. Type the password again to confirm.
+\item Tick \ui{I agree to the community rules}. To read the rules first, click \ui{community rules}. They open in a new tab, so what you typed is not lost (section~\ref{sec:rules}).
 \item Click \ui{Create account}. A page asks you to check your email.
 \item Open the email from IBA Connect and click the verification link. You are taken to profile setup (section~\ref{sec:setup}).
 \end{enumerate}
@@ -50,16 +51,21 @@ Click \ui{Sign in}, enter your email and password and click \ui{Sign in}. After 
 \begin{enumerate}
 \item On the sign-in page click \ui{Forgot password?}.
 \item Enter your email and click \ui{Send reset link}.
-\item Open the email and click the link, then choose a new password and confirm it.
+\item Open the email and click the link, then choose a new password and confirm it. The password rules are listed under the new password, with a tick for each rule you meet.
 \end{enumerate}
-\screen{forgot-password}{0.6}{Forgot password}
+A reset link works for a limited time and only once. If the link has expired or is not valid, you land on \ui{Forgot password} with a message that says so. Enter your email again and click \ui{Send reset link} to get a new one.
+\screen{forgot-password}{0.6}{Forgot password after an expired reset link}
+
+\subsection{Community rules (FR1.2)}\label{sec:rules}
+The community rules are a public page. You can open them without signing in, from the link on the \ui{Create account} page, or from a warning, or at any time at the address \texttt{/rules} on the IBA Connect site. There are seven rules (be respectful, be yourself, no spam, keep it honest, respect privacy, be careful with files, and use \ui{Report} if something is wrong). The page also says what happens when the rules are broken: the team reviews every report and can hide content, send a warning or suspend the account.
+\screen{rules}{0.7}{Community rules}
 
 \subsection{Alumni verification (US1.4)}
 Alumni no longer have an IBA mailbox, so they register with a personal email.
 \begin{enumerate}
 \item On the home page click \ui{I am an alumnus}.
 \item Choose how to verify: \ui{I have a code} (a code such as \texttt{IBA-7KQ2-M9XD} from the IBA Connect team) or \ui{My email is on the alumni list} (your personal email is already on the university's alumni list).
-\item Enter your name, personal email, password and, if you chose a code, the code. Click \ui{Verify and create account}.
+\item Enter your name, personal email, password and, if you chose a code, the code. The password rules are listed under the password, with a tick for each rule you meet. Click \ui{Verify and create account}.
 \item Confirm your email from the message you receive, then sign in.
 \end{enumerate}
 A code works once. Codes that are wrong, expired, revoked or already used are refused.
@@ -81,7 +87,7 @@ The first time you sign in you are asked to set up your profile. Members only ap
 \screen{profile-setup}{0.75}{Profile setup}
 
 \subsection{View and edit your profile (US1.6)}
-Open the account menu and choose \ui{My profile} to see your profile as other members see it. Click \ui{Edit profile} to change any field, then \ui{Save changes}. Changes show at once on your profile and in directory search.
+Open the account menu and choose \ui{My profile} to see your profile as other members see it. Click \ui{Edit profile}, the button next to your name, to change any field, then \ui{Save changes}. You can also choose \ui{Edit profile} in the account menu, just under \ui{My profile}. Changes show at once on your profile and in directory search.
 Male, Female and N/A choices appear on your profile and can be searched. Once saved, the value is locked. Existing profiles stay unset until their member chooses a value.
 \screen{profile}{0.8}{Your profile}
 \screen{profile-edit}{0.8}{Edit profile}
@@ -166,7 +172,7 @@ On a member's profile open the \ui{More actions} menu (\ldots) and choose \ui{Bl
 You can report a profile, a message, a Need Board post, a group file, a group chat message or a group. Click \ui{Report} on a member's profile, next to a message in a chat or in a group chat, on a post on the Need Board, next to a file, or on a group's \ui{Members \& settings} tab. Write the reason and click \ui{Send report}. A reason is needed. Only the IBA Connect team sees your report. The person is not told that you reported them. You cannot report your own content, and you cannot report the same thing twice while the first report is open.
 
 \subsection{Warnings (FR8.3)}
-If the team warns you, you see the warning right after your next sign-in. Read it and click \ui{I understand} to continue. If a member is suspended, they cannot sign in.
+If the team warns you, you see the warning right after your next sign-in. The warning links to the community rules (section~\ref{sec:rules}). Read it and click \ui{I understand} to continue. If a member is suspended, they cannot sign in.
 
 %-------------------------------------------------------------------------------------------
 \section{Need Board}
@@ -231,7 +237,7 @@ Open the \ui{Members \& settings} tab. The member list is on the left. The boxes
 \section{Settings and your account}
 
 \subsection{Change your password (US1.3)}
-Open the account menu and choose \ui{Settings}. Under \ui{Password}, enter your current password and the new one twice, then click \ui{Change password}. Other devices are signed out.
+Open the account menu and choose \ui{Settings}. Under \ui{Password}, enter your current password and the new one twice, then click \ui{Change password}. The password rules are listed under the new password, with a tick for each rule you meet. Other devices are signed out.
 \screen{settings}{0.85}{Settings}
 
 \subsection{Sign out and session expiry (FR1.6)}
