@@ -156,6 +156,24 @@ describe("GET /auth/confirm (email links)", () => {
     expect(res.headers.get("location")).toBe("http://localhost:3000/verify?error=expired");
   });
 
+  it("TC-180: sends an expired password reset link to Forgot password with the expired message", async () => {
+    auth.verifyOtp.mockResolvedValue({ data: { user: null }, error: { code: "otp_expired" } });
+    const res = await confirm(get("token_hash=old&type=recovery"));
+    expect(res.headers.get("location")).toBe("http://localhost:3000/forgot-password?error=expired");
+  });
+
+  it("TC-181: sends a wrong password reset link to Forgot password with the not valid message", async () => {
+    auth.verifyOtp.mockResolvedValue({ data: { user: null }, error: { code: "otp_invalid" } });
+    expect((await confirm(get("token_hash=bad&type=recovery"))).headers.get("location")).toBe("http://localhost:3000/forgot-password?error=invalid");
+    expect((await confirm(get("type=recovery"))).headers.get("location")).toBe("http://localhost:3000/forgot-password?error=invalid");
+  });
+
+  it("TC-182: a good password reset link still opens the reset page", async () => {
+    auth.verifyOtp.mockResolvedValue({ data: { user: authUser }, error: null });
+    const res = await confirm(get("token_hash=good&type=recovery"));
+    expect(res.headers.get("location")).toBe("http://localhost:3000/reset-password");
+  });
+
   it("rejects a link without a token or with an unknown type", async () => {
     expect((await confirm(get("type=signup"))).headers.get("location")).toContain("error=invalid");
     expect((await confirm(get("token_hash=a&type=hack"))).headers.get("location")).toContain("error=invalid");

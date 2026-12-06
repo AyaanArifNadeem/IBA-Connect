@@ -18,7 +18,9 @@ export async function GET(request: NextRequest) {
   const type = url.searchParams.get("type") as EmailOtpType | null;
   const next = safeNextPath(url.searchParams.get("next"));
 
-  const fail = (reason: string) => NextResponse.redirect(new URL(`/verify?error=${reason}`, url.origin));
+  // A bad password reset link goes back to "Forgot password"; bad sign-up links go to the verify page
+  const fail = (reason: string) =>
+    NextResponse.redirect(new URL(type === "recovery" ? `/forgot-password?error=${reason}` : `/verify?error=${reason}`, url.origin));
 
   if (!tokenHash || !type || !EMAIL_LINK_TYPES.includes(type)) return fail("invalid");
 

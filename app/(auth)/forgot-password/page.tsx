@@ -1,11 +1,27 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import { postJson } from '@/lib/client/api';
 
-export default function ForgotPassword() {
+const LINK_MESSAGES: Record<string, string> = {
+  expired: 'This reset link has expired. Enter your email to get a new one.',
+  invalid: 'This reset link is not valid. Enter your email to get a new one.',
+};
+
+export default function ForgotPasswordPage() {
+  return (
+    <Suspense>
+      <ForgotPassword />
+    </Suspense>
+  );
+}
+
+function ForgotPassword() {
+  const linkError = useSearchParams().get('error');
+  const linkMessage = linkError ? LINK_MESSAGES[linkError] ?? null : null;
   const [email, setEmail] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isSent, setIsSent] = useState(false);
@@ -94,6 +110,12 @@ export default function ForgotPassword() {
             <p className="text-xs text-gray-500 mt-1">Enter your email to receive a reset link</p>
           </div>
           
+          {linkMessage && (
+            <p role="alert" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-medium text-amber-800">
+              {linkMessage}
+            </p>
+          )}
+
           <form className="space-y-4" onSubmit={handleSubmit}>
             <div className="space-y-1">
               <label className="text-xs font-semibold text-gray-700 ml-1">Email address</label>

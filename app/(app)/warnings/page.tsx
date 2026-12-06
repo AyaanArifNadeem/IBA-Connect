@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AcknowledgeButton } from "@/components/reports/acknowledge-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -32,7 +33,13 @@ export default async function WarningsPage() {
             </li>
           ))}
         </ul>
-        <p className="text-sm text-muted-foreground">Please follow the community rules. If this continues, your account can be suspended.</p>
+        <p className="text-sm text-muted-foreground">
+          Please follow the{" "}
+          <Link href="/rules" target="_blank" rel="noopener noreferrer" className="underline">
+            community rules
+          </Link>
+          . If this continues, your account can be suspended.
+        </p>
         <AcknowledgeButton />
       </CardContent>
     </Card>
